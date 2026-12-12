@@ -50,6 +50,30 @@ export interface CamerasConfig {
   optimizare: { max_camere: number; tinta_acoperire: number; pas_yaw_deg: number; tilt_suplimentar_deg: number[]; pondere_calitate: number; castig_minim_m2: number; rezolutie_raster_m: number };
   zone_oarbe: { arie_minima_m2: number; simplificare_m: number };
   sugestii: { numar: number };
+  /** Crowd heatmap: colour scale and the simulated snapshot (npm run cameras:snapshot). */
+  aglomeratie?: CrowdConfig;
+}
+
+type Range = [number, number];
+export interface CrowdConfig {
+  /** Upper bound (exclusive) of each colour class, people per m². */
+  clase_pers_m2: { lime: number; verde: number; galben: number; portocaliu: number };
+  prag_alerta_pers_m2: number;
+  prag_monitorizare_pers_m2: number;
+  simulare: {
+    seed: number;
+    zgomot: number;
+    scena_principala: { obstacol: string; unghi_deschidere_deg: number; primii_m: number; densitate_primii_m: Range; pana_la_m: number; densitate_rest: Range; estompare_m: number };
+    alte_scene: { obstacole: string[]; unghi_deschidere_deg: number; pana_la_m: number; densitate: Range; estompare_m: number };
+    porti: { raza_m: number; densitate: Range; estompare_m: number };
+    baruri: { raza_m: number; densitate: Range; estompare_m: number };
+    food_court: { raza_m: number; densitate: Range; estompare_m: number };
+    toalete: { raza_m: number; densitate: Range; estompare_m: number };
+    alei: Range;
+    relaxare: Range;
+    margine_m: number;
+    margine: Range;
+  };
 }
 
 // ---------- official map (input) ----------
