@@ -9,10 +9,11 @@
     "build": "tsc --noEmit -p .",
     "seed": "node src/scripts/seed.ts",
     "simulate": "node src/scripts/simulate.ts",
-    "staff:demo": "node src/scripts/staff-demo.ts"
+    "staff:demo": "node src/scripts/staff-demo.ts",
+    "visitor:agent": "node src/scripts/visitor-agent.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
+    "@anthropic-ai/sdk": "^1.20.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@supabase/supabase-js": "^2.119.2",
     "express": "^5.3.0",

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "origin": {
+    "base_url": "https://api.anthropic.com",
+    "organization_id": "cb7be566-1c6e-4bb9-83f1-12492bca8106",
+    "workspace_id": "wrkspc_01JP2ZBfkFuiExUvYtNxJh6X"
+  },
+  "resources": {
+    "./agents/nibiru-visitor/agent.md": {
+      "kind": "agent",
+      "id": "agent_01JYe3t3Gq5uVey5XcA2uJe1",
+      "version": "1",
+      "hash": "4b51fc0b9730a60f084c7f654b885249",
+      "stamp": "1"
+    },
+    "./agents/nibiru-visitor/environment.yaml": {
+      "kind": "environment",
+      "id": "env_01F738heMTMwiWay2zyvVU6U",
+      "hash": "02b64defb534025b8eb2e1694f96dca8",
+      "stamp": "2026-12-12T13:17:31.917393Z"
+    },
+    "./agents/nibiru-visitor/vault.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChwtwTG2fcP6FLTmgpXAY",
+      "hash": "cbdc28df8b7d162312af426713b10068",
+      "stamp": "2026-12-12T13:17:32.324624Z"
+    }
+  }
+}

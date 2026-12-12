@@ -1,0 +1,4 @@
+# Container only. The MCP_TOKEN bearer credential is added separately (never stored in the repo):
+#   see agents/nibiru-visitor/README.md
+type: vault
+display_name: NIBIRU visitor assistant
