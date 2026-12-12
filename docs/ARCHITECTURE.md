@@ -98,3 +98,12 @@ largest connected region is kept, so endpoints never snap into isolated pockets;
 3D layer from its colours: pink/purple stall areas become instanced boxes (taller near the stages), dark-green tree
 areas become instanced low-poly trees. Pins, the route tube and the user marker use the same pixel coordinates
 (`x − W/2, y − H/2` in world units). It is procedural, not the official OMNIS model.
+
+Only the chat's destination (pink tag) and the route are highlighted by default. The `FILTERS` list in `Map3D.tsx`
+defines a top filter bar (icon + RO/EN name); each filter toggles a hidden `THREE.Group` of pins, so switching is instant.
+Place names are HTML tags drawn by three's `CSS2DRenderer`, decluttered every few frames (nearest first, overlapping
+or > 1500 units away hidden).
+
+## Planned: camera sensor
+AI crowd analytics from camera feeds (density, speed, bottleneck alerts into this signal engine) is planned in
+`docs/PLAN-camera-analytics.md`. Nothing of it is implemented yet.

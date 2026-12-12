@@ -6,6 +6,7 @@ Hackathon demo, 24h. Prefer fewer, working features. Keep the app runnable after
 - npm workspaces: `apps/web` (Next.js 16 App Router + React 19 + TS + Tailwind v4 + react-leaflet), `apps/server` (Express 5 + TS).
 - Supabase (Postgres + Realtime). Anthropic via `@anthropic-ai/sdk`: `claude-sonnet-5-5` chat agent, `claude-haiku-5-5` classification and alert copy.
 - Approved extra dependency: `three` (+ `@types/three`) for the 3D test view.
+- Approved for the planned camera feature, **offline Python scripts only** (`scripts/cv/`): opencv-python, numpy, torch, ultralytics, DM-Count weights. See `docs/PLAN-camera-analytics.md` (decisions log §0) before working on cameras.
 - **Ask before adding dependencies.** No dotenv (`process.loadEnvFile`), no tsx (Node runs `.ts` directly).
 
 ## Code rules

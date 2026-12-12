@@ -13,13 +13,14 @@ packages/shared      types, geometry, zone pressure, A* routing (plain TS, impor
 supabase/migrations  SQL schema (tables, FTS search_kb(), RLS, Realtime)
 data/                pois.json, zones.json, events.json, kb/*.md (seed sources), walkgrid.bin (routing grid)
 scripts/             dev runner, map stitcher, walk-grid builder, mock schedule generator
-docs/                ARCHITECTURE.md (design decisions), DEMO.md (golden path)
+docs/                ARCHITECTURE.md (design decisions), DEMO.md (golden path), PLAN-camera-analytics.md (next feature, plan only)
 ```
 
 ## Status (handoff)
 
 **Done and verified locally**
-- All 9 build phases, plus: Vite replaced by Next.js 16, walking routes along the alleys, experimental 3D map.
+- All 9 build phases, plus: Vite replaced by Next.js 16, walking routes along the alleys, experimental 3D map
+  (category filter bar with names, place-name labels), ← home buttons on `/app`, `/staff`, `/map3d`. The `/admin/pois` editor was removed.
 - Live chat agent (`claude-sonnet-5-5`) with the real API key: parallel tool calls, streaming through the Next `/api` rewrite, map cards with routes.
 - Haiku classification call works; keyword fallbacks for chat, classification and alert copy.
 - Staff dashboard, signal engine and the full 3-minute simulator (verified with the in-memory store and polling).
@@ -98,3 +99,10 @@ Distances are walking distances along the route grid × `PX_TO_M` (default 0.5 m
 
 The 3D view (`apps/web/src/components/Map3D.tsx`) is generated from the same image: the map is draped on the ground,
 pink/purple stall areas are extruded into buildings and tree areas into instanced trees. It is not the official OMNIS 3D model.
+By default it highlights only the route and the destination chosen in the chat; a filter bar (icon + name, RO/EN) shows
+other categories, and place names appear as labels (overlapping or far-away labels are hidden; zoom in for more).
+
+## Next feature (planned)
+
+AI crowd analytics from camera feeds: see `docs/PLAN-camera-analytics.md` (Option C, decisions log in §0). Not implemented;
+waiting for the footage hand-over.

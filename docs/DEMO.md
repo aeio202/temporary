@@ -15,7 +15,7 @@
 | 0s | laptop | Demo panel → set **2×**, then **▶ Start** | Calm map, KPIs ticking, "Semnale fani" feed filling |
 | 5s | phone | Chip **🎶 Ce e acum?** | Streaming answer: Alan Walker on the Arena, Topic on Central Stage, real times from the schedule |
 | 12s | phone | Chip **🚻 Toaletă aproape** | Answer + inline map card: you (blue dot), Toalete — Arena, walking route along the alleys, "158 m · 2 min" |
-| 18s | phone | Tap the card | Full-screen official map with the route. Optional: tap **3D** for the 3D view (route tube, pins, NIBIRU planet) |
+| 18s | phone | Tap the card | Full-screen official map with the route. Optional: tap **3D** for the 3D view (only the route + destination highlighted; tap e.g. **🚻 Toalete** in the filter bar to show more) |
 | ~35s | laptop | Food Corner turns red | **Alert "WATER · Food Corner"**: "18 întrebări despre apă… în 5 min" + suggested action (send N people from the calmest zone) |
 | ~40s | phone | Type **"e cineva leșinat lângă bar"** | Bot says call 112, files the report, shows the nearest medical point; on the laptop a 🚑 marker pulses and a MEDICAL alert appears |
 | ~50s | laptop | Click **Asignează → Echipa Medicală**, then **Rezolvă** | KPI "Timp mediu răspuns" updates |
