@@ -10,6 +10,7 @@ import type { MapCard, Poi, PoiCategory } from "../../../../packages/shared/type
 import { FILTERS, MAP_IMAGE, filterFor } from "../lib/map.ts";
 import { api } from "../lib/api.ts";
 import { useLang } from "../lib/i18n.ts";
+import { buildOfficialBuildings, loadOfficialScene } from "./officialBuildings3D.ts";
 
 type Pt = { x: number; y: number };
 const W = MAP_IMAGE.width;
@@ -235,6 +236,12 @@ type Props = {
   overlay?: (ctx: Overlay3D) => void | (() => void);
   /** false = hide the cubes and trees guessed from the map image (the overlay brings the official buildings). */
   procedural?: boolean;
+  /**
+   * The official buildings, planets and trees (data/cameras/scene.json) instead of the cubes guessed from the image.
+   * Default true; the cubes are only the fallback when the geometry can't be loaded. false = neither (an overlay
+   * draws its own, e.g. the CCTV planner).
+   */
+  official?: boolean;
 };
 
 /** What an overlay gets to draw with. Positions are image pixels, like everywhere else in the app. */
@@ -271,7 +278,8 @@ type Scene3D = {
   tintMap: (color: THREE.ColorRepresentation | null) => void;
 };
 
-export default function Map3D({ card, user, className, active: activeProp, selected, onSelect, hour, onAnchor, focusUserKey, homeKey, overlay, procedural: showProcedural }: Props) {
+export default function Map3D({ card, user, className, active: activeProp, selected, onSelect, hour, onAnchor, focusUserKey, homeKey, overlay, procedural: showProcedural, official = true }: Props) {
+  const officialRef = useRef(official); // read once, when the scene is built
   const host = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const { lang } = useLang();
@@ -507,10 +515,11 @@ export default function Map3D({ card, user, className, active: activeProp, selec
       }
     };
 
-    // Procedural buildings (cubes) + trees from the map image
+    // Buildings: the official geometry (real footprints and heights); the cubes guessed from the map image are the
+    // fallback. Both live in `procedural` so the `procedural` prop hides either.
     const procedural = new THREE.Group();
     scene.add(procedural);
-    voxelize(MAP_IMAGE.url).then(({ buildings, trees }) => {
+    const buildCubes = () => voxelize(MAP_IMAGE.url).then(({ buildings, trees }) => {
       if (disposed) return;
       // Stages are taller: NIBIRU Arena, Central Stage, Berăria
       const venueSpots = [toWorld(2584, 1623), toWorld(3209, 683), toWorld(1773, 731)];
@@ -549,6 +558,13 @@ export default function Map3D({ card, user, className, active: activeProp, selec
       crowns.castShadow = trunks.castShadow = true;
       procedural.add(crowns, trunks);
     });
+    if (officialRef.current) {
+      loadOfficialScene()
+        .then((sc) => { if (!disposed) procedural.add(buildOfficialBuildings(sc, toWorld, K, track)); })
+        .catch((err) => { console.warn("[map3d] official geometry unavailable, using cubes:", (err as Error).message); if (!disposed) void buildCubes(); });
+    } else if (showProcedural !== false) {
+      void buildCubes();
+    }
 
     // Pulsing objects (selection ring, user ring): scale = 1 + amp * sin(speed * t)
     const pulses = new Set<{ obj: THREE.Object3D; amp: number; speed: number }>();

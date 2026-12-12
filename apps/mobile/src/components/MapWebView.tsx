@@ -14,10 +14,12 @@ const WebView = RNWebView as unknown as ComponentType<WebViewProps & { ref?: Ref
 export interface MapWebViewHandle { send: (cmd: Record<string, unknown>) => void }
 
 export const MapWebView = forwardRef<MapWebViewHandle, {
-  path: "/embed/map" | "/embed/ops";
+  path: "/embed/map" | "/embed/ops" | "/staff/cameras";
+  /** Called with the new path when the page navigates away (e.g. a "back" link inside the page). */
+  onLeave?: (path: string) => void;
   params?: Record<string, string | number | undefined | null>;
   onMessage?: (msg: { type: string; [k: string]: unknown }) => void;
-}>(function MapWebView({ path, params, onMessage }, ref) {
+}>(function MapWebView({ path, params, onMessage, onLeave }, ref) {
   const web = useRef<WebViewRef>(null);
   const [error, setError] = useState<string | null>(null);
   useImperativeHandle(ref, () => ({
@@ -51,6 +53,10 @@ export const MapWebView = forwardRef<MapWebViewHandle, {
         )}
         onError={(e: { nativeEvent: { description: string } }) => setError(e.nativeEvent.description)}
         onHttpError={(e: { nativeEvent: { statusCode: number } }) => setError(`HTTP ${e.nativeEvent.statusCode}`)}
+        onNavigationStateChange={(nav: { url: string }) => {
+          const p = "/" + nav.url.split("://")[1]?.split("/").slice(1).join("/").split("?")[0];
+          if (onLeave && p && p !== path && !p.startsWith("/_next")) onLeave(p);
+        }}
         onMessage={(e: WebViewMessageEvent) => {
           try { onMessage?.(JSON.parse(e.nativeEvent.data)); } catch { /* not ours */ }
         }}

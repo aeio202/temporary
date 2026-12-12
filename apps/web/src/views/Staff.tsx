@@ -59,6 +59,8 @@ export function Staff() {
           <p className="text-lg font-bold">NIBIRU <span className="text-pink">Ops</span></p>
           <p className="text-[11px] uppercase tracking-widest text-white/50">Live Copilot · staff</p>
         </div>
+        <a href="/staff/cameras" title="Camere CCTV: acoperire, zone oarbe și heatmap de aglomerație (simulat)"
+          className="shrink-0 rounded-xl bg-night-3 px-3 py-2 text-sm font-semibold hover:bg-white/10">📹 Camere</a>
         <div className="ml-4 grid min-w-0 flex-1 grid-cols-5 gap-3">
           <Kpi label="Incidente deschise" value={String(openIncidents.length)} accent={openIncidents.some((i) => i.severity === 3) ? "text-red-400" : undefined} />
           <Kpi label="Alerte active" value={String(activeAlerts.length)} accent={activeAlerts.length ? "text-pink" : undefined} />

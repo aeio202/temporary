@@ -8,6 +8,7 @@ import type { Plan, PlanCamera } from "../../../../packages/shared/cameras/live.
 import { basis } from "../../../../packages/shared/cameras/camera.ts";
 import { DEG } from "../../../../packages/shared/cameras/geometry.ts";
 import type { HeatRaster } from "../../../../packages/shared/cameras/heatmap.ts";
+import { buildOfficialBuildings } from "./officialBuildings3D.ts";
 
 export interface Cameras3DState {
   down: ReadonlySet<string>;
@@ -25,10 +26,6 @@ export interface Cameras3D {
   dispose(): void;
 }
 
-const BUILDING_COLORS: Record<string, string> = {
-  scena: "#ec1c8c", bar: "#b02ad1", stand: "#c9a2ff", cort: "#f1eaff", toaleta: "#4cc3c9", intrare: "#f0b429", turn: "#8f5bd6",
-  cladire: "#8d7bb8", etaj: "#d9c2ff", sfera: "#ff5fb0", atractie: "#ff8cc6", mic: "#a99bc4",
-};
 
 /** The heatmap's RGBA buffer as a canvas (row 0 = north). */
 export function rasterCanvas(r: HeatRaster) {
@@ -80,45 +77,9 @@ export function buildCameras3D(ctx: Overlay3D, plan: Plan, onPick: (id: string |
   // The illustration is very bright: darken it so the coloured layers stay readable (same as the 2D view).
   ctx.tintMap("#857f9c");
 
-  // ---------- official buildings, planets and trees ----------
-  const buildings = new THREE.Group();
+  // ---------- official buildings, planets and trees (shared with the main 3D map) ----------
+  const buildings = buildOfficialBuildings(plan.scene, ctx.toWorld, ctx.unitsPerPx, keep);
   root.add(buildings);
-  const mats = new Map<string, THREE.Material>();
-  const matFor = (tip: string) => mats.get(tip) ?? mats.set(tip, keep(new THREE.MeshStandardMaterial({ color: BUILDING_COLORS[tip] ?? "#b9a4dd", roughness: 0.75 }))).get(tip)!;
-  const trees: { x: number; y: number; r: number; z0: number; z1: number }[] = [];
-  for (const o of plan.scene.obstacole) {
-    const ring = o.contur as Pt[];
-    const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cy = ring.reduce((s, p) => s + p[1], 0) / ring.length;
-    const r = Math.hypot(ring[0][0] - cx, ring[0][1] - cy);
-    if (o.tip === "copac") { trees.push({ x: cx, y: cy, r, z0: o.z0, z1: o.z1 }); continue; }
-    let mesh: THREE.Mesh;
-    if (o.tip === "sfera") {
-      const dome = o.nume === "dom";
-      mesh = new THREE.Mesh(keep(dome ? new THREE.SphereGeometry(r * U, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2) : new THREE.SphereGeometry(r * U, 24, 16)), matFor(o.tip));
-      mesh.position.copy(W(cx, cy, dome ? 0 : r));
-    } else {
-      mesh = new THREE.Mesh(keep(new THREE.ExtrudeGeometry(shapeOf([ring]), { depth: o.z1 * U, bevelEnabled: false })), matFor(o.tip));
-      mesh.rotation.x = -Math.PI / 2;
-    }
-    mesh.castShadow = mesh.receiveShadow = true;
-    buildings.add(mesh);
-  }
-  if (trees.length) {
-    const crown = keep(new THREE.IcosahedronGeometry(1, 1));
-    const trunk = keep(new THREE.CylinderGeometry(0.18 * U, 0.26 * U, 1, 6));
-    const crowns = new THREE.InstancedMesh(crown, keep(new THREE.MeshStandardMaterial({ color: "#4caf50", flatShading: true, roughness: 0.9 })), trees.length);
-    const trunks = new THREE.InstancedMesh(trunk, keep(new THREE.MeshStandardMaterial({ color: "#6b4226" })), trees.length);
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-    trees.forEach((t, i) => {
-      m.compose(W(t.x, t.y, (t.z0 + t.z1) / 2), q, new THREE.Vector3(t.r * U, ((t.z1 - t.z0) / 2) * U, t.r * U));
-      crowns.setMatrixAt(i, m);
-      m.compose(W(t.x, t.y, t.z0 / 2), q, new THREE.Vector3(1, t.z0 * U, 1));
-      trunks.setMatrixAt(i, m);
-    });
-    crowns.castShadow = trunks.castShadow = true;
-    buildings.add(crowns, trunks);
-    bin.push(crowns, trunks);
-  }
 
   // ---------- blind zones ----------
   const blind = new THREE.Group();

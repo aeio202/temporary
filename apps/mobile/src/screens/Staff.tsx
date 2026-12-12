@@ -1,11 +1,11 @@
 // Staff dashboard for phones: KPIs, bottom tabs (Hartă, Alerte, Incidente, Sarcini, Chat, Semnale).
 // Same data and actions as the web /staff page.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Modal, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
-import type { MapWebViewHandle } from "../components/MapWebView.tsx";
-import { Select, T } from "../components/ui.tsx";
+import { MapWebView, type MapWebViewHandle } from "../components/MapWebView.tsx";
+import { Btn, Select, T } from "../components/ui.tsx";
 import { STATUS_LABEL, staffApi, useMyChannels, useOps, useStaffOps, type StaffStatus, type StaffTask } from "../lib/staff.ts";
 import { C } from "../theme.ts";
 import { ChatTab } from "./staff/ChatTab.tsx";
@@ -28,6 +28,7 @@ export function Staff({ onHome }: { onHome: () => void }) {
   const [tab, setTab] = useState<Tab>("map");
   const [openChannel, setOpenChannel] = useState<string | null>(null);
   const mapRef = useRef<MapWebViewHandle>(null);
+  const [cameras, setCameras] = useState(false);
   const [, tick] = useState(0);
   useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 5000); return () => clearInterval(id); }, []);
 
@@ -68,6 +69,9 @@ export function Staff({ onHome }: { onHome: () => void }) {
             <T bold size={17}>NIBIRU <T bold size={17} color={C.pink}>Ops</T></T>
             <T dim size={10} style={{ letterSpacing: 1.5 }}>LIVE COPILOT · STAFF</T>
           </View>
+          <Pressable onPress={() => setCameras(true)} style={{ backgroundColor: C.night3, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6 }}>
+            <T bold size={12}>📹 Camere</T>
+          </Pressable>
           <View style={{ alignItems: "flex-end" }}>
             <T bold size={16}>{clock ? `${String(clock.getUTCHours()).padStart(2, "0")}:${String(clock.getUTCMinutes()).padStart(2, "0")}` : "--:--"}</T>
             <T size={10} color={ops.online === false ? C.red : ops.online ? "#34d399" : C.yellow}>● {ops.online === false ? "Server offline" : ops.online ? "Live (4 s)" : "Conectare…"}</T>
@@ -110,6 +114,17 @@ export function Staff({ onHome }: { onHome: () => void }) {
         {tab === "chat" && <ChatTab ops={staff.ops} me={me} channels={myChannels.channels} open={openChannel} setOpen={setOpenChannel} reloadChannels={myChannels.reload} />}
         {tab === "signals" && <SignalsTab messages={ops.messages} zoneName={zoneName} />}
       </View>
+
+      {/* CCTV planner (coverage, blind zones, crowd heatmap; simulated): the web page in a WebView */}
+      <Modal visible={cameras} animationType="slide" onRequestClose={() => setCameras(false)}>
+        <View style={{ flex: 1, backgroundColor: C.night, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 8 }}>
+            <T bold style={{ flex: 1 }}>📹 Camere CCTV (simulat)</T>
+            <Btn small kind="ghost" title="Închide" onPress={() => setCameras(false)} />
+          </View>
+          {cameras && <MapWebView path="/staff/cameras" onLeave={() => setCameras(false)} />}
+        </View>
+      </Modal>
 
       {/* Bottom tabs */}
       <View style={{ flexDirection: "row", borderTopWidth: 1, borderColor: C.line, backgroundColor: C.night2, paddingBottom: Math.max(insets.bottom, 6), paddingTop: 6 }}>

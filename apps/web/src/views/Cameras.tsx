@@ -158,7 +158,7 @@ export function Cameras() {
           </MapView>
         ) : (
           <Suspense fallback={<Centered>Se încarcă 3D…</Centered>}>
-            <Map3D active={NO_FILTERS} overlay={overlay} procedural={false} />
+            <Map3D active={NO_FILTERS} overlay={overlay} procedural={false} official={false} />
           </Suspense>
         )}
 

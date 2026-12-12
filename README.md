@@ -71,6 +71,13 @@ Without Supabase the fan chat still works from `data/*.json` (writes go to serve
 | `python scripts/gen-staff.py` | regenerate the mock staff `data/staff/{coordinators,employees}.json` |
 | `npm run staff:demo` | staff chat + task dispatch scenarios (in memory, demo clock, assertions); API in `docs/ARCHITECTURE.md` → "Staff chat & dispatch" |
 
+## CCTV planner and the official 3D buildings
+`/staff/cameras` (link **📹 Camere** on `/staff` and in the mobile app): a SIMULATED camera plan on the official map:
+coverage, blind zones, camera-down simulation and the crowd density heatmap. Data in `data/cameras/`, code in
+`packages/shared/cameras/`; `npm run cameras:build` rebuilds the plan, `npm run cameras:snapshot` the heatmap (with checks).
+The official map geometry (`data/cameras/scene.json`) also gives every 3D map its buildings, planets and trees at their
+real size (`apps/web/src/components/officialBuildings3D.ts`); the cubes guessed from the map image are only the fallback.
+
 ## Mobile app (Expo)
 `apps/mobile`: the whole site as a phone app (fan + staff), Expo SDK 58. `cd apps/mobile && npm install && npx expo start`, then scan the QR code with Expo Go. Details in `apps/mobile/README.md`.
 
