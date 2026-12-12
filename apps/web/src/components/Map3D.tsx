@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import type { MapCard, Poi, PoiCategory } from "../../../../packages/shared/types.ts";
 import { MAP_IMAGE } from "../lib/map.ts";
 import { api } from "../lib/api.ts";
@@ -109,6 +110,29 @@ function glowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+/** HTML name tag floating above a pin (CSS2DRenderer: crisp text, no textures). */
+function nameTag(text: string, kind: "target" | "suggestion" | "category", color: string) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  Object.assign(div.style, {
+    padding: kind === "target" ? "4px 10px" : "2px 8px",
+    borderRadius: "9999px",
+    background: kind === "target" ? "#ec1c8c" : "rgba(20,5,31,0.86)",
+    border: `1.5px solid ${kind === "target" ? "#ffffff" : color}`,
+    color: "#ffffff",
+    font: `${kind === "target" ? 700 : 600} ${kind === "target" ? 13 : 11}px/1.25 var(--font-space-grotesk), system-ui, sans-serif`,
+    whiteSpace: "nowrap",
+    maxWidth: "190px",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    boxShadow: "0 2px 8px rgba(0,0,0,.45)",
+    pointerEvents: "none",
+  });
+  const obj = new CSS2DObject(div);
+  obj.center.set(0.5, 1); // anchor: bottom-centre of the tag
+  return obj;
+}
+
 /** Classify the downsampled map image into building / tree voxels. */
 async function voxelize(url: string) {
   const img = new Image();
@@ -180,6 +204,14 @@ export default function Map3D({ card, user, className }: { card?: MapCard | null
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.domElement.style.display = "block";
     el.appendChild(renderer.domElement);
+
+    // Name tags (HTML) on top of the WebGL canvas
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.setSize(el.clientWidth, el.clientHeight);
+    Object.assign(labelRenderer.domElement.style, { position: "absolute", top: "0", left: "0", pointerEvents: "none" });
+    el.appendChild(labelRenderer.domElement);
+    /** Category name tags, decluttered every few frames (the destination's tag is never hidden). */
+    const tags: { obj: CSS2DObject; group: THREE.Object3D; w: number }[] = [];
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#1d0a3a");
@@ -291,7 +323,13 @@ export default function Map3D({ card, user, className }: { card?: MapCard | null
       return f?.label ?? p.legend_number ?? f?.icon ?? "★";
     };
     const targetIds = new Set(card?.pois.map((p) => p.id));
-    card?.pois.forEach((p, i) => scene.add(makePin(p.x, p.y, i === 0 ? "#ec1c8c" : "#b02ad1", pinLabel(p), i === 0)));
+    card?.pois.forEach((p, i) => {
+      const pin = makePin(p.x, p.y, i === 0 ? "#ec1c8c" : "#b02ad1", pinLabel(p), i === 0);
+      scene.add(pin);
+      const tag = nameTag(p.name, i === 0 ? "target" : "suggestion", "#b02ad1");
+      tag.position.copy(toWorld(p.x, p.y, i === 0 ? 100 : 68));
+      scene.add(tag);
+    });
 
     const groups = groupsRef.current;
     groups.clear();
@@ -306,9 +344,33 @@ export default function Map3D({ card, user, className }: { card?: MapCard | null
       for (const p of pois) {
         const f = filterFor(p.category);
         if (!f || p.x == null || p.y == null || targetIds.has(p.id)) continue;
-        groups.get(f.id)!.add(makePin(p.x, p.y, f.color, pinLabel(p)));
+        const group = groups.get(f.id)!;
+        group.add(makePin(p.x, p.y, f.color, pinLabel(p)));
+        const tag = nameTag(p.name, "category", f.color);
+        tag.position.copy(toWorld(p.x, p.y, 68));
+        group.add(tag);
+        tags.push({ obj: tag, group, w: Math.min(190, p.name.length * 6.6 + 18) });
       }
     });
+
+    // Declutter: nearest tags first; hide a tag if it would overlap one already placed or is too far away.
+    const proj = new THREE.Vector3();
+    const declutter = () => {
+      const w2 = el.clientWidth / 2, h2 = el.clientHeight / 2;
+      const placed: [number, number, number, number][] = [];
+      const shown = tags.filter((t) => t.group.visible);
+      const dist = new Map(shown.map((t) => [t, camera.position.distanceTo(t.obj.getWorldPosition(proj))]));
+      shown.sort((a, b) => dist.get(a)! - dist.get(b)!);
+      for (const t of shown) {
+        if (dist.get(t)! > 1500) { t.obj.visible = false; continue; }
+        proj.copy(t.obj.getWorldPosition(proj)).project(camera);
+        const x = proj.x * w2 + w2, y = -proj.y * h2 + h2;
+        const box: [number, number, number, number] = [x - t.w / 2 - 3, y - 22, x + t.w / 2 + 3, y + 2];
+        const hit = placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+        t.obj.visible = !hit;
+        if (!hit) placed.push(box);
+      }
+    };
 
     // Procedural buildings + trees from the map image
     voxelize(MAP_IMAGE.url).then(({ buildings, trees }) => {
@@ -351,6 +413,7 @@ export default function Map3D({ card, user, className }: { card?: MapCard | null
 
     // Render loop
     const timer = new THREE.Timer();
+    let frame = 0;
     renderer.setAnimationLoop((now) => {
       timer.update(now);
       const t = timer.getElapsed();
@@ -366,13 +429,16 @@ export default function Map3D({ card, user, className }: { card?: MapCard | null
         ((ring as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 1 - ((t * 0.8) % 1);
       }
       controls.update();
+      if (++frame % 6 === 0) declutter();
       renderer.render(scene, camera);
+      labelRenderer.render(scene, camera);
     });
 
     const ro = new ResizeObserver(() => {
       const w = el.clientWidth, h = el.clientHeight;
       if (!w || !h) return;
       renderer.setSize(w, h);
+      labelRenderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     });
@@ -387,6 +453,7 @@ export default function Map3D({ card, user, className }: { card?: MapCard | null
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
       renderer.domElement.remove();
+      labelRenderer.domElement.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card, user?.x, user?.y]);
