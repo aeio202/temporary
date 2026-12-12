@@ -1,0 +1,2934 @@
+[
+ {
+  "id": "loc-a",
+  "name": "NIBIRU Arena",
+  "category": "venue",
+  "legend_number": "A",
+  "x": 1710,
+  "y": 1097,
+  "zone_id": null,
+  "description": "Scena principală pentru concertele mari.",
+  "tags": [
+   "scena",
+   "concert",
+   "arena",
+   "main stage"
+  ]
+ },
+ {
+  "id": "loc-b",
+  "name": "NIBIRU Central Stage",
+  "category": "venue",
+  "legend_number": "B",
+  "x": 2132,
+  "y": 462,
+  "zone_id": null,
+  "description": "A doua scenă mare: DJ seturi și live-uri.",
+  "tags": [
+   "scena",
+   "concert",
+   "central stage",
+   "dj"
+  ]
+ },
+ {
+  "id": "loc-c",
+  "name": "Berăria NIBIRU by URSUS",
+  "category": "venue",
+  "legend_number": "C",
+  "x": 1162,
+  "y": 494,
+  "zone_id": null,
+  "description": "Berărie cu muzică live.",
+  "tags": [
+   "bere",
+   "beer",
+   "berarie",
+   "ursus",
+   "live"
+  ]
+ },
+ {
+  "id": "loc-d",
+  "name": "The Fool Stand-up Comedy",
+  "category": "venue",
+  "legend_number": "D",
+  "x": 1950,
+  "y": 880,
+  "zone_id": null,
+  "description": "Scena de stand-up comedy.",
+  "tags": [
+   "stand-up",
+   "comedy",
+   "umor"
+  ]
+ },
+ {
+  "id": "exp-e",
+  "name": "Hype Play",
+  "category": "experience",
+  "legend_number": "E",
+  "x": 2015,
+  "y": 950,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "gaming",
+   "jocuri",
+   "arcade"
+  ]
+ },
+ {
+  "id": "exp-f",
+  "name": "Parc de distracții",
+  "category": "experience",
+  "legend_number": "F",
+  "x": 1363,
+  "y": 371,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "carusel",
+   "distractie",
+   "rides",
+   "amusement park"
+  ]
+ },
+ {
+  "id": "exp-g",
+  "name": "Muzeul Planetelor",
+  "category": "experience",
+  "legend_number": "G",
+  "x": 1477,
+  "y": 910,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "muzeu",
+   "planete",
+   "museum",
+   "copii"
+  ]
+ },
+ {
+  "id": "exp-h",
+  "name": "Roata Panoramică",
+  "category": "experience",
+  "legend_number": "H",
+  "x": 1323,
+  "y": 601,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "roata",
+   "ferris wheel",
+   "panorama"
+  ]
+ },
+ {
+  "id": "exp-i",
+  "name": "NIBIRU Space Theatre",
+  "category": "experience",
+  "legend_number": "I",
+  "x": 1903,
+  "y": 727,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "teatru",
+   "theatre",
+   "show"
+  ]
+ },
+ {
+  "id": "exp-j",
+  "name": "Tiroliana Lidl",
+  "category": "experience",
+  "legend_number": "J",
+  "x": 1563,
+  "y": 790,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "tiroliana",
+   "zipline",
+   "adrenalina"
+  ]
+ },
+ {
+  "id": "exp-k",
+  "name": "Internet Cafe: ARYO Gaming / No Name Lounge",
+  "category": "experience",
+  "legend_number": "K",
+  "x": 2014,
+  "y": 706,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "gaming",
+   "internet",
+   "lounge"
+  ]
+ },
+ {
+  "id": "exp-l",
+  "name": "Expo Reptile",
+  "category": "experience",
+  "legend_number": "L",
+  "x": 1300,
+  "y": 743,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "reptile",
+   "expozitie",
+   "copii"
+  ]
+ },
+ {
+  "id": "exp-m",
+  "name": "Soundwaves Tattoo",
+  "category": "experience",
+  "legend_number": "M",
+  "x": 2059,
+  "y": 733,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "tatuaje",
+   "tattoo"
+  ]
+ },
+ {
+  "id": "exp-n",
+  "name": "Codițe Afro by Nazra",
+  "category": "experience",
+  "legend_number": "N",
+  "x": 1847,
+  "y": 658,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "codite",
+   "afro",
+   "braids",
+   "coafura"
+  ]
+ },
+ {
+  "id": "sport-o",
+  "name": "Teren de baschet by BT",
+  "category": "sport",
+  "legend_number": "O",
+  "x": 1525,
+  "y": 555,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "baschet",
+   "basketball",
+   "sport"
+  ]
+ },
+ {
+  "id": "sport-p",
+  "name": "Terenuri de padel by Lidl",
+  "category": "sport",
+  "legend_number": "P",
+  "x": 1595,
+  "y": 560,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "padel",
+   "sport"
+  ]
+ },
+ {
+  "id": "sport-q",
+  "name": "Roller Rink by Energy Games",
+  "category": "sport",
+  "legend_number": "Q",
+  "x": 1145,
+  "y": 686,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "role",
+   "roller",
+   "patinaj",
+   "sport"
+  ]
+ },
+ {
+  "id": "music-r",
+  "name": "Eclipse Music Spot",
+  "category": "music_spot",
+  "legend_number": "R",
+  "x": 1749,
+  "y": 612,
+  "zone_id": null,
+  "description": "Music spot: DJ / live.",
+  "tags": [
+   "muzica",
+   "music",
+   "dj"
+  ]
+ },
+ {
+  "id": "music-s",
+  "name": "Domeniile Mitroi",
+  "category": "music_spot",
+  "legend_number": "S",
+  "x": 1484,
+  "y": 417,
+  "zone_id": null,
+  "description": "Music spot: DJ / live.",
+  "tags": [
+   "muzica",
+   "music",
+   "dj"
+  ]
+ },
+ {
+  "id": "music-t",
+  "name": "The Bus",
+  "category": "music_spot",
+  "legend_number": "T",
+  "x": 1383,
+  "y": 683,
+  "zone_id": null,
+  "description": "Music spot: DJ / live.",
+  "tags": [
+   "muzica",
+   "music",
+   "dj"
+  ]
+ },
+ {
+  "id": "music-v",
+  "name": "Piațeta NIBIRU",
+  "category": "music_spot",
+  "legend_number": "V",
+  "x": 1857,
+  "y": 762,
+  "zone_id": null,
+  "description": "Music spot: DJ / live.",
+  "tags": [
+   "muzica",
+   "music",
+   "dj"
+  ]
+ },
+ {
+  "id": "music-17",
+  "name": "Pizza Mafia (Music Spot)",
+  "category": "music_spot",
+  "legend_number": "17",
+  "x": 1592,
+  "y": 602,
+  "zone_id": null,
+  "description": "Music spot: DJ / live.",
+  "tags": [
+   "muzica",
+   "music",
+   "dj"
+  ]
+ },
+ {
+  "id": "food-1",
+  "name": "American Ice Cream",
+  "category": "food",
+  "legend_number": "1",
+  "x": 1403,
+  "y": 511,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "inghetata",
+   "ice cream",
+   "desert"
+  ]
+ },
+ {
+  "id": "food-2",
+  "name": "Eat Here Donuts",
+  "category": "food",
+  "legend_number": "2",
+  "x": 1420,
+  "y": 511,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "gogosi",
+   "donuts",
+   "desert"
+  ]
+ },
+ {
+  "id": "food-3",
+  "name": "Famous Waffles",
+  "category": "food",
+  "legend_number": "3",
+  "x": 1438,
+  "y": 503,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "vafe",
+   "waffles",
+   "desert"
+  ]
+ },
+ {
+  "id": "food-4",
+  "name": "Pizza Vibe",
+  "category": "food",
+  "legend_number": "4",
+  "x": 1553,
+  "y": 412,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "pizza"
+  ]
+ },
+ {
+  "id": "food-5",
+  "name": "Nikos Greek Taverna",
+  "category": "food",
+  "legend_number": "5",
+  "x": 1581,
+  "y": 412,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "grecesc",
+   "greek",
+   "gyros",
+   "souvlaki"
+  ]
+ },
+ {
+  "id": "food-6",
+  "name": "Burgr Factory",
+  "category": "food",
+  "legend_number": "6",
+  "x": 1616,
+  "y": 412,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "burger",
+   "burgeri"
+  ]
+ },
+ {
+  "id": "food-7",
+  "name": "August Rumenit",
+  "category": "food",
+  "legend_number": "7",
+  "x": 1684,
+  "y": 412,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "gratar",
+   "grill",
+   "carne"
+  ]
+ },
+ {
+  "id": "food-8",
+  "name": "Splendid Chicken",
+  "category": "food",
+  "legend_number": "8",
+  "x": 1715,
+  "y": 412,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "pui",
+   "chicken"
+  ]
+ },
+ {
+  "id": "food-9",
+  "name": "Cartofisserie",
+  "category": "food",
+  "legend_number": "9",
+  "x": 1749,
+  "y": 412,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "cartofi",
+   "fries",
+   "cartofi prajiti"
+  ]
+ },
+ {
+  "id": "food-10",
+  "name": "La Mici",
+  "category": "food",
+  "legend_number": "10",
+  "x": 1782,
+  "y": 412,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "mici",
+   "gratar",
+   "grill",
+   "traditional"
+  ]
+ },
+ {
+  "id": "food-11",
+  "name": "Treevi & Bao House",
+  "category": "food",
+  "legend_number": "11",
+  "x": 1824,
+  "y": 412,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "bao",
+   "asiatic",
+   "asian"
+  ]
+ },
+ {
+  "id": "food-12",
+  "name": "The Food Story",
+  "category": "food",
+  "legend_number": "12",
+  "x": 1860,
+  "y": 412,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "street food"
+  ]
+ },
+ {
+  "id": "food-13",
+  "name": "Sea You Noodles",
+  "category": "food",
+  "legend_number": "13",
+  "x": 1894,
+  "y": 412,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "noodles",
+   "taitei",
+   "asiatic",
+   "asian"
+  ]
+ },
+ {
+  "id": "food-14",
+  "name": "Dominos",
+  "category": "food",
+  "legend_number": "14",
+  "x": 1575,
+  "y": 510,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "pizza"
+  ]
+ },
+ {
+  "id": "food-15",
+  "name": "Trenta Pizza",
+  "category": "food",
+  "legend_number": "15",
+  "x": 1672,
+  "y": 497,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "pizza"
+  ]
+ },
+ {
+  "id": "food-16",
+  "name": "Shaormeria Băneasa",
+  "category": "food",
+  "legend_number": "16",
+  "x": 1715,
+  "y": 505,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "shaorma",
+   "kebab",
+   "doner"
+  ]
+ },
+ {
+  "id": "food-17",
+  "name": "Pizza Mafia",
+  "category": "food",
+  "legend_number": "17",
+  "x": 1592,
+  "y": 602,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "pizza",
+   "music spot"
+  ]
+ },
+ {
+  "id": "food-18",
+  "name": "Burgerini",
+  "category": "food",
+  "legend_number": "18",
+  "x": 1766,
+  "y": 573,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "burger",
+   "burgeri"
+  ]
+ },
+ {
+  "id": "food-19",
+  "name": "Dabo",
+  "category": "food",
+  "legend_number": "19",
+  "x": 1789,
+  "y": 567,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "doner",
+   "kebab"
+  ]
+ },
+ {
+  "id": "food-20",
+  "name": "KFC",
+  "category": "food",
+  "legend_number": "20",
+  "x": 1814,
+  "y": 588,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "pui",
+   "chicken",
+   "fast food"
+  ]
+ },
+ {
+  "id": "food-21",
+  "name": "Taco Bell",
+  "category": "food",
+  "legend_number": "21",
+  "x": 1856,
+  "y": 578,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "tacos",
+   "mexican",
+   "fast food"
+  ]
+ },
+ {
+  "id": "food-22",
+  "name": "Cannoleria",
+  "category": "food",
+  "legend_number": "22",
+  "x": 1911,
+  "y": 553,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "cannoli",
+   "desert",
+   "italian"
+  ]
+ },
+ {
+  "id": "food-23",
+  "name": "Macaroni",
+  "category": "food",
+  "legend_number": "23",
+  "x": 1932,
+  "y": 566,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "paste",
+   "pasta",
+   "italian"
+  ]
+ },
+ {
+  "id": "food-24",
+  "name": "Reina",
+  "category": "food",
+  "legend_number": "24",
+  "x": 1960,
+  "y": 571,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "street food"
+  ]
+ },
+ {
+  "id": "food-25",
+  "name": "Bulevard Doner",
+  "category": "food",
+  "legend_number": "25",
+  "x": 1964,
+  "y": 598,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "doner",
+   "kebab",
+   "shaorma"
+  ]
+ },
+ {
+  "id": "food-26",
+  "name": "Texas BBQ",
+  "category": "food",
+  "legend_number": "26",
+  "x": 1988,
+  "y": 602,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "bbq",
+   "gratar",
+   "carne",
+   "coaste"
+  ]
+ },
+ {
+  "id": "food-27",
+  "name": "Meat Inc",
+  "category": "food",
+  "legend_number": "27",
+  "x": 2014,
+  "y": 652,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "carne",
+   "burger",
+   "steak"
+  ]
+ },
+ {
+  "id": "food-28",
+  "name": "Panadrino",
+  "category": "food",
+  "legend_number": "28",
+  "x": 2029,
+  "y": 666,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "patiserie",
+   "sandwich",
+   "covrigi"
+  ]
+ },
+ {
+  "id": "food-29",
+  "name": "Vafe Obraznice",
+  "category": "food",
+  "legend_number": "29",
+  "x": 1989,
+  "y": 685,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "vafe",
+   "waffles",
+   "desert"
+  ]
+ },
+ {
+  "id": "food-30",
+  "name": "Pure Vibe",
+  "category": "food",
+  "legend_number": "30",
+  "x": 2008,
+  "y": 682,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "smoothie",
+   "healthy",
+   "fresh"
+  ]
+ },
+ {
+  "id": "food-31",
+  "name": "Pokka Churros",
+  "category": "food",
+  "legend_number": "31",
+  "x": 2045,
+  "y": 682,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "churros",
+   "desert"
+  ]
+ },
+ {
+  "id": "food-32",
+  "name": "Buzz Over",
+  "category": "food",
+  "legend_number": "32",
+  "x": 2016,
+  "y": 739,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "street food"
+  ]
+ },
+ {
+  "id": "food-33",
+  "name": "Ruby",
+  "category": "food",
+  "legend_number": "33",
+  "x": 2016,
+  "y": 756,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "street food"
+  ]
+ },
+ {
+  "id": "food-34",
+  "name": "Kranz",
+  "category": "food",
+  "legend_number": "34",
+  "x": 2030,
+  "y": 727,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "patiserie",
+   "pretzel",
+   "covrigi"
+  ]
+ },
+ {
+  "id": "food-35",
+  "name": "Lotto",
+  "category": "food",
+  "legend_number": "35",
+  "x": 2051,
+  "y": 752,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "street food"
+  ]
+ },
+ {
+  "id": "food-36",
+  "name": "Dooz",
+  "category": "food",
+  "legend_number": "36",
+  "x": 2036,
+  "y": 793,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "street food"
+  ]
+ },
+ {
+  "id": "food-37",
+  "name": "Vitium Burgers",
+  "category": "food",
+  "legend_number": "37",
+  "x": 1994,
+  "y": 798,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "burger",
+   "burgeri"
+  ]
+ },
+ {
+  "id": "food-38",
+  "name": "Boutique Sweet",
+  "category": "food",
+  "legend_number": "38",
+  "x": 1970,
+  "y": 811,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "dulciuri",
+   "desert",
+   "sweets"
+  ]
+ },
+ {
+  "id": "food-39",
+  "name": "La Bălci",
+  "category": "food",
+  "legend_number": "39",
+  "x": 1978,
+  "y": 828,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "langosi",
+   "gogosi",
+   "traditional"
+  ]
+ },
+ {
+  "id": "food-40",
+  "name": "Galactic Popcorn",
+  "category": "food",
+  "legend_number": "40",
+  "x": 1354,
+  "y": 419,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "popcorn",
+   "snacks"
+  ]
+ },
+ {
+  "id": "food-41",
+  "name": "Japanos",
+  "category": "food",
+  "legend_number": "41",
+  "x": 1681,
+  "y": 668,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "japonez",
+   "sushi",
+   "asian"
+  ]
+ },
+ {
+  "id": "food-42",
+  "name": "Gold Baklava",
+  "category": "food",
+  "legend_number": "42",
+  "x": 1690,
+  "y": 683,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "baklava",
+   "desert"
+  ]
+ },
+ {
+  "id": "food-43",
+  "name": "Sombrero",
+  "category": "food",
+  "legend_number": "43",
+  "x": 1709,
+  "y": 674,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "mexican",
+   "tacos",
+   "burrito"
+  ]
+ },
+ {
+  "id": "food-44",
+  "name": "Ikaria",
+  "category": "food",
+  "legend_number": "44",
+  "x": 1802,
+  "y": 675,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "grecesc",
+   "greek"
+  ]
+ },
+ {
+  "id": "food-45",
+  "name": "Le Jambon",
+  "category": "food",
+  "legend_number": "45",
+  "x": 1822,
+  "y": 675,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "sandwich",
+   "jambon"
+  ]
+ },
+ {
+  "id": "food-46",
+  "name": "Transalpina",
+  "category": "food",
+  "legend_number": "46",
+  "x": 1838,
+  "y": 675,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "traditional",
+   "romanesc",
+   "ciorba"
+  ]
+ },
+ {
+  "id": "food-47",
+  "name": "Krust",
+  "category": "food",
+  "legend_number": "47",
+  "x": 1856,
+  "y": 683,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "pizza",
+   "patiserie"
+  ]
+ },
+ {
+  "id": "food-48",
+  "name": "Plescavița",
+  "category": "food",
+  "legend_number": "48",
+  "x": 1141,
+  "y": 422,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "mancare",
+   "food",
+   "plescavita",
+   "burger",
+   "gratar",
+   "sarbesc"
+  ]
+ },
+ {
+  "id": "cafe-49",
+  "name": "5 To Go",
+  "category": "cafe",
+  "legend_number": "49",
+  "x": 1735,
+  "y": 577,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "cafenea",
+   "cafea",
+   "coffee"
+  ]
+ },
+ {
+  "id": "cafe-50",
+  "name": "Pick Up Coffee",
+  "category": "cafe",
+  "legend_number": "50",
+  "x": 1989,
+  "y": 705,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "cafenea",
+   "cafea",
+   "coffee"
+  ]
+ },
+ {
+  "id": "cafe-51",
+  "name": "Tanz",
+  "category": "cafe",
+  "legend_number": "51",
+  "x": 1860,
+  "y": 608,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "cafenea",
+   "bar",
+   "cocktail"
+  ]
+ },
+ {
+  "id": "cafe-52",
+  "name": "KAF",
+  "category": "cafe",
+  "legend_number": "52",
+  "x": 1503,
+  "y": 512,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "cafenea",
+   "cafea",
+   "coffee"
+  ]
+ },
+ {
+  "id": "cafe-53",
+  "name": "Daiana Dines",
+  "category": "cafe",
+  "legend_number": "53",
+  "x": 1883,
+  "y": 566,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "cafenea",
+   "cafea",
+   "brunch"
+  ]
+ },
+ {
+  "id": "cafe-54",
+  "name": "Book Zone + Cafenea",
+  "category": "cafe",
+  "legend_number": "54",
+  "x": 1667,
+  "y": 530,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "cafenea",
+   "cafea",
+   "carti",
+   "books"
+  ]
+ },
+ {
+  "id": "cafe-55",
+  "name": "Domeniile Ostrov",
+  "category": "cafe",
+  "legend_number": "55",
+  "x": 1712,
+  "y": 648,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "cafenea",
+   "vin",
+   "wine"
+  ]
+ },
+ {
+  "id": "cafe-56",
+  "name": "Altos Bar",
+  "category": "cafe",
+  "legend_number": "56",
+  "x": 1736,
+  "y": 598,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "cafenea",
+   "bar",
+   "cocktail"
+  ]
+ },
+ {
+  "id": "fashion-1",
+  "name": "Porc",
+  "category": "fashion",
+  "legend_number": "1",
+  "x": 1607,
+  "y": 514,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-2",
+  "name": "Bogas",
+  "category": "fashion",
+  "legend_number": "2",
+  "x": 1546,
+  "y": 606,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-3",
+  "name": "Neovista",
+  "category": "fashion",
+  "legend_number": "3",
+  "x": 1907,
+  "y": 584,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-4",
+  "name": "Made by Society",
+  "category": "fashion",
+  "legend_number": "4",
+  "x": 2058,
+  "y": 799,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-5",
+  "name": "Noriel",
+  "category": "fashion",
+  "legend_number": "5",
+  "x": 2173,
+  "y": 819,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-6",
+  "name": "Young Rich White",
+  "category": "fashion",
+  "legend_number": "6",
+  "x": 1674,
+  "y": 648,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-7",
+  "name": "Ice Concept",
+  "category": "fashion",
+  "legend_number": "7",
+  "x": 1693,
+  "y": 648,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-8",
+  "name": "Eau Dubai",
+  "category": "fashion",
+  "legend_number": "8",
+  "x": 1728,
+  "y": 648,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-9",
+  "name": "Flash Art",
+  "category": "fashion",
+  "legend_number": "9",
+  "x": 1740,
+  "y": 648,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-10",
+  "name": "Secret Fashion Society",
+  "category": "fashion",
+  "legend_number": "10",
+  "x": 1753,
+  "y": 648,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-11",
+  "name": "Signature by G",
+  "category": "fashion",
+  "legend_number": "11",
+  "x": 1766,
+  "y": 648,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-12",
+  "name": "Modish",
+  "category": "fashion",
+  "legend_number": "12",
+  "x": 1781,
+  "y": 654,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-13",
+  "name": "Lainer",
+  "category": "fashion",
+  "legend_number": "13",
+  "x": 1791,
+  "y": 641,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-14",
+  "name": "FDA",
+  "category": "fashion",
+  "legend_number": "14",
+  "x": 1798,
+  "y": 655,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-15",
+  "name": "Party Shop",
+  "category": "fashion",
+  "legend_number": "15",
+  "x": 1809,
+  "y": 641,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-16",
+  "name": "Urban Brands",
+  "category": "fashion",
+  "legend_number": "16",
+  "x": 1823,
+  "y": 641,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-17",
+  "name": "Maws Shop",
+  "category": "fashion",
+  "legend_number": "17",
+  "x": 1830,
+  "y": 657,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-18",
+  "name": "Waves",
+  "category": "fashion",
+  "legend_number": "18",
+  "x": 1866,
+  "y": 654,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-19",
+  "name": "Girl Code",
+  "category": "fashion",
+  "legend_number": "19",
+  "x": 1882,
+  "y": 654,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-20",
+  "name": "Hamza",
+  "category": "fashion",
+  "legend_number": "20",
+  "x": 1880,
+  "y": 608,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-21",
+  "name": "Miniso",
+  "category": "fashion",
+  "legend_number": "21",
+  "x": 1829,
+  "y": 608,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-22",
+  "name": "Dahlia",
+  "category": "fashion",
+  "legend_number": "22",
+  "x": 1812,
+  "y": 608,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-23",
+  "name": "Art Area",
+  "category": "fashion",
+  "legend_number": "23",
+  "x": 1797,
+  "y": 608,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-24",
+  "name": "Southside",
+  "category": "fashion",
+  "legend_number": "24",
+  "x": 1782,
+  "y": 603,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-25",
+  "name": "Barner",
+  "category": "fashion",
+  "legend_number": "25",
+  "x": 1767,
+  "y": 608,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-26",
+  "name": "Grim",
+  "category": "fashion",
+  "legend_number": "26",
+  "x": 1761,
+  "y": 623,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "fashion-27",
+  "name": "Miniso (2)",
+  "category": "fashion",
+  "legend_number": "27",
+  "x": 1844,
+  "y": 608,
+  "zone_id": null,
+  "description": "Fashion Street",
+  "tags": [
+   "fashion",
+   "haine",
+   "shopping",
+   "magazin"
+  ]
+ },
+ {
+  "id": "partner-a",
+  "name": "Ursus Cooler",
+  "category": "partner",
+  "legend_number": "A",
+  "x": 1471,
+  "y": 515,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-b",
+  "name": "Ursus Sports Bar",
+  "category": "partner",
+  "legend_number": "B",
+  "x": 1550,
+  "y": 514,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand",
+   "bar",
+   "bere",
+   "sport"
+  ]
+ },
+ {
+  "id": "partner-c",
+  "name": "Ursus Remix",
+  "category": "partner",
+  "legend_number": "C",
+  "x": 2173,
+  "y": 705,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-d",
+  "name": "Lidl",
+  "category": "partner",
+  "legend_number": "D",
+  "x": 1416,
+  "y": 650,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-e",
+  "name": "Magazin Lidl",
+  "category": "partner",
+  "legend_number": "E",
+  "x": 2220,
+  "y": 577,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand",
+   "magazin",
+   "supermarket",
+   "apa",
+   "water",
+   "shop"
+  ]
+ },
+ {
+  "id": "partner-f",
+  "name": "Coca-Cola",
+  "category": "partner",
+  "legend_number": "F",
+  "x": 1212,
+  "y": 661,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-g",
+  "name": "Glo Hilo Join the Circle",
+  "category": "partner",
+  "legend_number": "G",
+  "x": 1587,
+  "y": 1019,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-h",
+  "name": "BT",
+  "category": "partner",
+  "legend_number": "H",
+  "x": 1311,
+  "y": 678,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-j",
+  "name": "eMAG",
+  "category": "partner",
+  "legend_number": "J",
+  "x": 1320,
+  "y": 537,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-k",
+  "name": "Essence",
+  "category": "partner",
+  "legend_number": "K",
+  "x": 1307,
+  "y": 566,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-l",
+  "name": "Sprite",
+  "category": "partner",
+  "legend_number": "L",
+  "x": 1343,
+  "y": 559,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-m",
+  "name": "Bump App",
+  "category": "partner",
+  "legend_number": "M",
+  "x": 1390,
+  "y": 579,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-n",
+  "name": "Takis",
+  "category": "partner",
+  "legend_number": "N",
+  "x": 1371,
+  "y": 604,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-o",
+  "name": "Bumbu",
+  "category": "partner",
+  "legend_number": "O",
+  "x": 1420,
+  "y": 609,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-p",
+  "name": "OPPO",
+  "category": "partner",
+  "legend_number": "P",
+  "x": 1455,
+  "y": 614,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-q",
+  "name": "Velo",
+  "category": "partner",
+  "legend_number": "Q",
+  "x": 1430,
+  "y": 535,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-r",
+  "name": "Head & Shoulders + Old Spice",
+  "category": "partner",
+  "legend_number": "R",
+  "x": 1463,
+  "y": 553,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-s",
+  "name": "Jägermeister",
+  "category": "partner",
+  "legend_number": "S",
+  "x": 1594,
+  "y": 767,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-t",
+  "name": "Stay Fit",
+  "category": "partner",
+  "legend_number": "T",
+  "x": 1603,
+  "y": 799,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-u",
+  "name": "Red Bull",
+  "category": "partner",
+  "legend_number": "U",
+  "x": 1598,
+  "y": 865,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-v",
+  "name": "Kent",
+  "category": "partner",
+  "legend_number": "V",
+  "x": 1887,
+  "y": 804,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "partner-y",
+  "name": "Promotors",
+  "category": "partner",
+  "legend_number": "Y",
+  "x": 1940,
+  "y": 597,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "partener",
+   "partner",
+   "stand"
+  ]
+ },
+ {
+  "id": "bar-berarie-v",
+  "name": "Bar — Berăria (vest)",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1099,
+  "y": 497,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-berarie-e",
+  "name": "Bar — Berăria (est)",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1206,
+  "y": 498,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-parc",
+  "name": "Bar — Parc de distracții",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1408,
+  "y": 374,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-nord",
+  "name": "Bar — Promenada Nord",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1458,
+  "y": 400,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-mitroi",
+  "name": "Bar — Domeniile Mitroi",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1509,
+  "y": 417,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-sport",
+  "name": "Bar — Terenuri sport",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1527,
+  "y": 520,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-planete",
+  "name": "Bar — Parcul Planetelor",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1487,
+  "y": 668,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-tiroliana",
+  "name": "Bar — Tiroliana",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1580,
+  "y": 722,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-promenada-v",
+  "name": "Bar — Promenada Arenei (vest)",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1557,
+  "y": 877,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-arena-v",
+  "name": "Bar — Arena (vest)",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1605,
+  "y": 965,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-uvip",
+  "name": "Bar — Ultra VIP",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1601,
+  "y": 1083,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-vip",
+  "name": "Bar — VIP Arena",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1822,
+  "y": 1075,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-fool",
+  "name": "Bar — The Fool",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1886,
+  "y": 846,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-food-e",
+  "name": "Bar — Food Corner (est)",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 2054,
+  "y": 775,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-piateta",
+  "name": "Bar — Piațeta (sud)",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 2017,
+  "y": 837,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-food-n",
+  "name": "Bar — Food Corner (nord)",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1964,
+  "y": 645,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-central",
+  "name": "Bar — Central Stage",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 1998,
+  "y": 470,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-lidl",
+  "name": "Bar — Lidl",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 2122,
+  "y": 598,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-promenada-e1",
+  "name": "Bar — Promenada Est",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 2177,
+  "y": 743,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-promenada-e2",
+  "name": "Bar — Promenada Est (sud)",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 2142,
+  "y": 871,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "bar-autobuz",
+  "name": "Bar — Stația de autobuz",
+  "category": "facility_bar",
+  "legend_number": null,
+  "x": 868,
+  "y": 258,
+  "zone_id": null,
+  "description": "Bar: băuturi, apă la sticlă.",
+  "tags": [
+   "bar",
+   "bauturi",
+   "drinks",
+   "apa",
+   "bere"
+  ]
+ },
+ {
+  "id": "wc-berarie",
+  "name": "Toalete — Berăria",
+  "category": "facility_toilet",
+  "legend_number": null,
+  "x": 1063,
+  "y": 485,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "toaleta",
+   "toalete",
+   "wc",
+   "baie",
+   "toilet",
+   "restroom"
+  ]
+ },
+ {
+  "id": "wc-central",
+  "name": "Toalete — Central Stage",
+  "category": "facility_toilet",
+  "legend_number": null,
+  "x": 1943,
+  "y": 408,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "toaleta",
+   "toalete",
+   "wc",
+   "baie",
+   "toilet",
+   "restroom"
+  ]
+ },
+ {
+  "id": "wc-arena",
+  "name": "Toalete — Arena",
+  "category": "facility_toilet",
+  "legend_number": null,
+  "x": 1846,
+  "y": 1006,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "toaleta",
+   "toalete",
+   "wc",
+   "baie",
+   "toilet",
+   "restroom"
+  ]
+ },
+ {
+  "id": "med-spital",
+  "name": "Spital (punct medical principal)",
+  "category": "facility_medical",
+  "legend_number": null,
+  "x": 1048,
+  "y": 645,
+  "zone_id": null,
+  "description": "Punct medical permanent.",
+  "tags": [
+   "medical",
+   "spital",
+   "prim ajutor",
+   "first aid",
+   "doctor",
+   "hospital"
+  ]
+ },
+ {
+  "id": "med-caravana",
+  "name": "Caravana cu medici",
+  "category": "facility_medical",
+  "legend_number": null,
+  "x": null,
+  "y": null,
+  "zone_id": null,
+  "description": "Caravană medicală mobilă (poziție de confirmat pe hartă).",
+  "tags": [
+   "medical",
+   "medici",
+   "prim ajutor",
+   "first aid",
+   "ambulanta"
+  ]
+ },
+ {
+  "id": "water-food",
+  "name": "Punct apă potabilă — Food Corner",
+  "category": "facility_water",
+  "legend_number": null,
+  "x": 1700,
+  "y": 560,
+  "zone_id": null,
+  "description": "MOCK: punct de apă gratuită (nu apare pe harta oficială).",
+  "tags": [
+   "apa",
+   "water",
+   "apa potabila",
+   "refill",
+   "mock"
+  ]
+ },
+ {
+  "id": "water-arena",
+  "name": "Punct apă potabilă — Arena",
+  "category": "facility_water",
+  "legend_number": null,
+  "x": 1660,
+  "y": 1000,
+  "zone_id": null,
+  "description": "MOCK: punct de apă gratuită (nu apare pe harta oficială).",
+  "tags": [
+   "apa",
+   "water",
+   "apa potabila",
+   "refill",
+   "mock"
+  ]
+ },
+ {
+  "id": "water-central",
+  "name": "Punct apă potabilă — Central Stage",
+  "category": "facility_water",
+  "legend_number": null,
+  "x": 2060,
+  "y": 500,
+  "zone_id": null,
+  "description": "MOCK: punct de apă gratuită (nu apare pe harta oficială).",
+  "tags": [
+   "apa",
+   "water",
+   "apa potabila",
+   "refill",
+   "mock"
+  ]
+ },
+ {
+  "id": "water-parc",
+  "name": "Punct apă potabilă — Parcul Planetelor",
+  "category": "facility_water",
+  "legend_number": null,
+  "x": 1250,
+  "y": 650,
+  "zone_id": null,
+  "description": "MOCK: punct de apă gratuită (nu apare pe harta oficială).",
+  "tags": [
+   "apa",
+   "water",
+   "apa potabila",
+   "refill",
+   "mock"
+  ]
+ },
+ {
+  "id": "atm-vest",
+  "name": "ATM — Parc de distracții",
+  "category": "facility_atm",
+  "legend_number": null,
+  "x": 1300,
+  "y": 423,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "atm",
+   "bancomat",
+   "cash",
+   "bani"
+  ]
+ },
+ {
+  "id": "atm-est",
+  "name": "ATM — Acces Est",
+  "category": "facility_atm",
+  "legend_number": null,
+  "x": 2143,
+  "y": 1032,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "atm",
+   "bancomat",
+   "cash",
+   "bani"
+  ]
+ },
+ {
+  "id": "topup-vest",
+  "name": "Top-up — Acces Vest",
+  "category": "facility_atm",
+  "legend_number": null,
+  "x": 1150,
+  "y": 327,
+  "zone_id": null,
+  "description": "Reîncărcare card cashless.",
+  "tags": [
+   "top-up",
+   "topup",
+   "reincarcare",
+   "cashless",
+   "card"
+  ]
+ },
+ {
+  "id": "topup-central",
+  "name": "Top-up — Central Stage",
+  "category": "facility_atm",
+  "legend_number": null,
+  "x": 1940,
+  "y": 457,
+  "zone_id": null,
+  "description": "Reîncărcare card cashless.",
+  "tags": [
+   "top-up",
+   "topup",
+   "reincarcare",
+   "cashless",
+   "card"
+  ]
+ },
+ {
+  "id": "topup-promenada",
+  "name": "Top-up — Promenada Arenei",
+  "category": "facility_atm",
+  "legend_number": null,
+  "x": 1610,
+  "y": 884,
+  "zone_id": null,
+  "description": "Reîncărcare card cashless.",
+  "tags": [
+   "top-up",
+   "topup",
+   "reincarcare",
+   "cashless",
+   "card"
+  ]
+ },
+ {
+  "id": "topup-est1",
+  "name": "Top-up — Promenada Est",
+  "category": "facility_atm",
+  "legend_number": null,
+  "x": 2171,
+  "y": 647,
+  "zone_id": null,
+  "description": "Reîncărcare card cashless.",
+  "tags": [
+   "top-up",
+   "topup",
+   "reincarcare",
+   "cashless",
+   "card"
+  ]
+ },
+ {
+  "id": "topup-est2",
+  "name": "Top-up — Acces Est",
+  "category": "facility_atm",
+  "legend_number": null,
+  "x": 2125,
+  "y": 960,
+  "zone_id": null,
+  "description": "Reîncărcare card cashless.",
+  "tags": [
+   "top-up",
+   "topup",
+   "reincarcare",
+   "cashless",
+   "card"
+  ]
+ },
+ {
+  "id": "locker-vest",
+  "name": "Locker Fanbox — Acces Vest",
+  "category": "facility_locker",
+  "legend_number": null,
+  "x": 1105,
+  "y": 387,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "locker",
+   "fanbox",
+   "dulap",
+   "bagaje",
+   "incarcare telefon"
+  ]
+ },
+ {
+  "id": "locker-est",
+  "name": "Locker Fanbox — Acces Est",
+  "category": "facility_locker",
+  "legend_number": null,
+  "x": 2118,
+  "y": 1240,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "locker",
+   "fanbox",
+   "dulap",
+   "bagaje",
+   "incarcare telefon"
+  ]
+ },
+ {
+  "id": "info-helpdesk",
+  "name": "Help Desk",
+  "category": "facility_info",
+  "legend_number": null,
+  "x": 2165,
+  "y": 667,
+  "zone_id": null,
+  "description": "Informații, obiecte pierdute, copii pierduți.",
+  "tags": [
+   "help desk",
+   "info",
+   "informatii",
+   "lost and found",
+   "obiecte pierdute"
+  ]
+ },
+ {
+  "id": "info-garantie",
+  "name": "Sistem de garanție (returnare pahare)",
+  "category": "facility_info",
+  "legend_number": null,
+  "x": 2193,
+  "y": 607,
+  "zone_id": null,
+  "description": "Returnezi paharul reutilizabil și primești garanția.",
+  "tags": [
+   "garantie",
+   "pahare",
+   "deposit",
+   "cup return"
+  ]
+ },
+ {
+  "id": "info-bilete",
+  "name": "Bilete",
+  "category": "facility_info",
+  "legend_number": null,
+  "x": 2165,
+  "y": 1262,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "bilete",
+   "tickets",
+   "casa de bilete"
+  ]
+ },
+ {
+  "id": "info-checkin",
+  "name": "Check-in (Stația de autobuz)",
+  "category": "facility_info",
+  "legend_number": null,
+  "x": 830,
+  "y": 180,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "check-in",
+   "bratara",
+   "wristband"
+  ]
+ },
+ {
+  "id": "mai-vest",
+  "name": "MAI — Acces Vest",
+  "category": "facility_info",
+  "legend_number": null,
+  "x": 1185,
+  "y": 413,
+  "zone_id": null,
+  "description": "Poliție / Ministerul Afacerilor Interne.",
+  "tags": [
+   "mai",
+   "politie",
+   "police",
+   "jandarmerie",
+   "securitate"
+  ]
+ },
+ {
+  "id": "mai-est",
+  "name": "MAI — Acces Est",
+  "category": "facility_info",
+  "legend_number": null,
+  "x": 2172,
+  "y": 1105,
+  "zone_id": null,
+  "description": "Poliție / Ministerul Afacerilor Interne.",
+  "tags": [
+   "mai",
+   "politie",
+   "police",
+   "jandarmerie",
+   "securitate"
+  ]
+ },
+ {
+  "id": "shop-lovebeach",
+  "name": "Sex Shop by Love Beach",
+  "category": "partner",
+  "legend_number": null,
+  "x": 1987,
+  "y": 828,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "shop"
+  ]
+ },
+ {
+  "id": "vip-uvip",
+  "name": "Zona Ultra VIP",
+  "category": "facility_info",
+  "legend_number": null,
+  "x": 1590,
+  "y": 1050,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "vip",
+   "zona vip"
+  ]
+ },
+ {
+  "id": "vip-vip",
+  "name": "Zona VIP Arena",
+  "category": "facility_info",
+  "legend_number": null,
+  "x": 1835,
+  "y": 1040,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "vip",
+   "zona vip"
+  ]
+ },
+ {
+  "id": "entry-vest",
+  "name": "Acces Rapid Vest (dinspre gară și parcare)",
+  "category": "entrance",
+  "legend_number": null,
+  "x": 1020,
+  "y": 300,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "intrare",
+   "acces",
+   "entrance",
+   "acces rapid"
+  ]
+ },
+ {
+  "id": "entry-est",
+  "name": "Acces Rapid Est (Str. Henri Coandă)",
+  "category": "entrance",
+  "legend_number": null,
+  "x": 2250,
+  "y": 1215,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "intrare",
+   "acces",
+   "entrance",
+   "acces rapid"
+  ]
+ },
+ {
+  "id": "transport-bus",
+  "name": "Stația de autobuz",
+  "category": "transport",
+  "legend_number": null,
+  "x": 720,
+  "y": 250,
+  "zone_id": null,
+  "description": "Autobuze spre Constanța / Mangalia (vezi orarul din KB).",
+  "tags": [
+   "autobuz",
+   "bus",
+   "statie",
+   "constanta",
+   "naveta",
+   "shuttle"
+  ]
+ },
+ {
+  "id": "transport-gara",
+  "name": "Gara Costinești",
+  "category": "transport",
+  "legend_number": null,
+  "x": 860,
+  "y": 1255,
+  "zone_id": null,
+  "description": "Tren spre Constanța / Mangalia.",
+  "tags": [
+   "tren",
+   "train",
+   "gara",
+   "cfr",
+   "constanta"
+  ]
+ },
+ {
+  "id": "transport-heliport",
+  "name": "Heliport",
+  "category": "transport",
+  "legend_number": null,
+  "x": 460,
+  "y": 220,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "heliport",
+   "elicopter"
+  ]
+ },
+ {
+  "id": "parking-1",
+  "name": "Parcare (nord)",
+  "category": "parking",
+  "legend_number": null,
+  "x": 300,
+  "y": 90,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "parcare",
+   "parking",
+   "masina"
+  ]
+ },
+ {
+  "id": "parking-2",
+  "name": "Parcare (sud)",
+  "category": "parking",
+  "legend_number": null,
+  "x": 150,
+  "y": 240,
+  "zone_id": null,
+  "description": null,
+  "tags": [
+   "parcare",
+   "parking",
+   "masina"
+  ]
+ }
+]

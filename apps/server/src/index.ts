@@ -2,6 +2,8 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { env, hasAnthropic, hasSupabase } from "./env.ts";
 import { cache, reloadCache } from "./data.ts";
 import { now, isDemoClock } from "./clock.ts";
+import { ZodError } from "zod";
+import { adminRouter } from "./routes/admin.ts";
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -35,7 +37,10 @@ app.get("/api/config", (_req, res) => {
   res.json({ px_to_m: env.pxToM });
 });
 
+app.use("/api", adminRouter);
+
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof ZodError) return void res.status(400).json({ error: "invalid input", issues: err.issues });
   console.error("[api]", err);
   res.status(500).json({ error: err.message });
 });

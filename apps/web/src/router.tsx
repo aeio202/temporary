@@ -1,9 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Home } from "./pages/Home.tsx";
+import { AdminPois } from "./pages/AdminPois.tsx";
 
-// Tiny path router (no react-router dependency). Pages are added per phase.
+// Tiny path router (no react-router dependency).
 const routes: Record<string, () => ReactNode> = {
   "/": () => <Home />,
+  "/admin/pois": () => <AdminPois />,
 };
 
 export function navigate(to: string) {
