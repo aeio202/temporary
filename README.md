@@ -27,7 +27,7 @@ docs/                ARCHITECTURE.md (design decisions), DEMO.md (golden path)
 **Not yet verified / open items**
 1. **Supabase migration not run.** The tables don't exist yet, so `npm run seed`, Realtime on `/staff` and persistence are untested
    against the real project. Run `supabase/migrations/20261126000000_init.sql` in the Supabase SQL editor, then `npm run seed`.
-2. **POI positions** are estimates from the screenshots; do the ~20 min correction pass in `/admin/pois`, then **Sync Supabase**.
+2. **POI positions** are estimates from the screenshots. To fix one, edit its `x`/`y` (image pixels) in `data/pois.json`, then run `npm run seed`.
 3. **Deploy** (Netlify + Railway) is configured but has never been run.
 4. **3D view** is a test: tested on desktop Chrome only, not on phones (shadows + ~10k instanced meshes may be heavy).
 5. Chat latency: ~7–8 s to the first tool call with `effort: "low"`; worth watching on stage.
@@ -52,7 +52,6 @@ Pages at <http://localhost:5173>:
 |---|---|
 | `/app` | fan chat (mobile); full-screen map with **3D / 2D** toggle |
 | `/staff` | ops dashboard · `/staff?demo=1` adds the hidden simulator panel |
-| `/admin/pois` | POI placement + zone polygon editor (no auth) |
 | `/map3d` | standalone 3D map test with a route picker |
 
 Without Supabase the fan chat still works from `data/*.json` (writes go to server memory). Without an Anthropic key the chat runs on the offline keyword router and classification on keyword rules.
@@ -86,7 +85,7 @@ or run `npm run simulate -- --speed 2 --reset` against a running server.
 - **Offline fallback:** with no `ANTHROPIC_API_KEY`, or if the API call fails mid-demo, the chat answers through a keyword router over the
   same tools (same map cards, same incident reports). Classification falls back to keyword rules, and alert copy to templates.
 - **No Supabase:** the fan app reads `data/*.json` and keeps messages, incidents and alerts in server memory; the dashboard polls instead of using Realtime.
-- **No auth on `/admin`, `/map3d` and the demo endpoints.** Fine for a hackathon; don't share those URLs. Fan message text is readable with the anon key (RLS `select` for the dashboard).
+- **No auth on `/map3d` and the demo endpoints.** Fine for a hackathon; don't share those URLs. Fan message text is readable with the anon key (RLS `select` for the dashboard).
 - Chat history lives in server memory per session (lost on restart).
 - Routes come from the map image's colours, so a few go along the street outside the tree line (e.g. Str. Emil Costinescu on the east side).
 

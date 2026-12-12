@@ -1,4 +1,4 @@
-// Upserts the data/ sources into Supabase. Used by the admin "Sync" button and `npm run seed`.
+// Upserts the data/ sources into Supabase. Used by `npm run seed`.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { EventItem, Poi, Zone } from "../../../packages/shared/types.ts";

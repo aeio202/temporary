@@ -1,6 +1,6 @@
 // In-memory cache of the (small, mostly static) reference data: POIs, zones, events.
 // Source of truth: Supabase when configured, otherwise data/*.json (so the fan app works offline).
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { EventItem, Poi, Zone } from "../../../packages/shared/types.ts";
@@ -26,10 +26,6 @@ export const cache = {
 export async function readJson<T>(file: string, fallback: T): Promise<T> {
   if (!existsSync(file)) return fallback;
   return JSON.parse(await readFile(file, "utf8")) as T;
-}
-
-export async function writeJson(file: string, data: unknown) {
-  await writeFile(file, JSON.stringify(data, null, 2) + "\n", "utf8");
 }
 
 /** Assigns zone_id to every placed POI from the zone polygons. */

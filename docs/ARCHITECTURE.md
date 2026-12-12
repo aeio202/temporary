@@ -84,7 +84,7 @@ toilet 1 …) × (1 + 0.5·urgency) over the window, plus 2.5 × severity per op
 ## Map
 `CRS.Simple` + the stitched official 2D map as an `ImageOverlay`. Coordinates are image pixels and nothing is
 geo-referenced (deliberate: 24 h, simulated positions). POI positions were estimated from the screenshots and are
-meant to be corrected by hand in `/admin/pois`.
+corrected by editing `data/pois.json` (zones: `data/zones.json`) and re-running `npm run seed`.
 
 ### Walking routes
 `scripts/build-walkgrid.py` classifies the map image into a 4-px grid (`data/walkgrid.bin`, 603×340): beige alleys and

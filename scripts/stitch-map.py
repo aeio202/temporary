@@ -6,7 +6,7 @@ The official 2D map only exists as app screenshots, so we stitch them:
   - railway column from v1 is repeated on the west strip's right edge
   - "GARA COSTINESTI" label from legend-2.png (1.62x zoom) scaled down, bottom of west strip
 Run: python scripts/stitch-map.py   (needs Pillow)
-If you get the real full-resolution map, drop it in at the same path and re-place POIs in /admin/pois.
+If you get the real full-resolution map, drop it in at the same path and re-check the POI positions in data/pois.json.
 """
 from pathlib import Path
 from PIL import Image

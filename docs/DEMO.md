@@ -1,7 +1,7 @@
 # Demo — golden path (~60–80 s, simulator at 2×)
 
 **Setup (before going on stage)**
-- [ ] One-time: migration run in Supabase, `npm run seed` done, POI positions checked in `/admin/pois` (see README → Status).
+- [ ] One-time: migration run in Supabase, `npm run seed` done, POI positions checked (see README → Status).
 - [ ] `npm run dev` running (or the Railway + Netlify deploy), `/api/health` shows `supabase: true, anthropic: true`.
 - [ ] Laptop: `/staff?demo=1` full screen. Phone: `/app` (same session for the whole demo).
 - [ ] Demo panel → **↺ Reset** (deletes simulated rows, clock back to Saturday 22:30). Use **Șterge tot** only to wipe test data.
@@ -31,6 +31,6 @@
 **What's mocked** (say it if asked)
 - Line-up and set times (fictional), bus/train times, prices, some procedures (`[MOCK]` in `data/kb/*.md`).
 - Free water points (not on the official map), user positions (tap / presets), simulated crowd traffic.
-- The map image is stitched from app screenshots; POI positions are estimates corrected by hand in `/admin/pois`.
+- The map image is stitched from app screenshots; POI positions are estimates from the screenshots.
 - Routes are computed from the map image's colours (walk grid), and distances use a rough 0.5 m/px scale.
 - The 3D view is generated from our 2D map (extruded stalls, procedural trees); it is not the official 3D model.
