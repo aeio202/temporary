@@ -25,6 +25,8 @@ export const env = {
   pxToM: num(process.env.PX_TO_M, DEFAULT_PX_TO_M),
   signalIntervalSec: num(process.env.SIGNAL_INTERVAL_SEC, 30),
   signalWindowMin: num(process.env.SIGNAL_WINDOW_MIN, 5),
+  // Optional bearer token for the public MCP endpoint (/mcp). Unset -> open (demo).
+  mcpToken: process.env.MCP_TOKEN || "",
 };
 
 export const hasSupabase = Boolean(env.supabaseUrl && env.supabaseServiceKey && !env.supabaseUrl.includes("YOUR-PROJECT"));

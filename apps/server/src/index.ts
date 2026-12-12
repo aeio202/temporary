@@ -10,6 +10,7 @@ import { engineStatus, runSignals, startSignalEngine } from "./signals/engine.ts
 import { demoRouter } from "./routes/demo.ts";
 import { staffChatRouter } from "./routes/staffchat.ts";
 import { startStaffTicker } from "./staff/dispatch.ts";
+import { mcpRouter } from "./mcp.ts";
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -48,6 +49,7 @@ app.use("/api", chatRouter);
 app.use("/api", staffRouter);
 app.use("/api", staffChatRouter);
 app.use("/api", demoRouter);
+app.use(mcpRouter); // POST /mcp: tools for external agents (see src/mcp.ts)
 
 app.post("/api/signals/run", async (_req, res) => void res.json(await runSignals()));
 app.get("/api/signals/status", (_req, res) => void res.json(engineStatus()));

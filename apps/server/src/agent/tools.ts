@@ -115,7 +115,8 @@ async function searchKbLocal(query: string, k: number) {
 // ---------- tool definitions ----------
 const xy = { x: z.number().optional().describe("Image-pixel x; omit to use the user's position"), y: z.number().optional() };
 
-const defs = {
+// Exported so the MCP server (src/mcp.ts) exposes the same tools without duplicating schemas.
+export const defs = {
   search_events: {
     description:
       "Search the festival schedule (artists, sets, shows). Use for any question about when/where someone plays or what's on later/tonight/tomorrow. Times are returned in local time (Europe/Bucharest). Never state a time that is not in a tool result.",

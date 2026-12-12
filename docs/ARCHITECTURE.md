@@ -176,6 +176,16 @@ against capacity). A worker becomes `ocupat` when active tasks reach capacity.
   zone coordinator is added (the head coordinator if the zone coordinator is already on it); one more period → head
   coordinator. Each escalation is a system message in the incident channel and in the `coordonatori` group.
 
+## MCP endpoint for external agents
+
+`POST /mcp` (apps/server/src/mcp.ts) is a stateless Streamable HTTP MCP server so other people's agents
+(Claude Managed Agents, the Agent SDK, Claude apps) can use NIBIRU data. It exposes the visitor chat's tools
+from `src/agent/tools.ts` (same schemas and implementations): `search_events`, `whats_on_now`, `get_poi`,
+`find_nearest`, `search_pois`, `search_kb`, `report_incident`. `show_on_map` is left out (it drives our own map UI).
+MCP callers have no user position, so location-based tools take image-pixel `x, y`.
+If `MCP_TOKEN` is set, clients must send `Authorization: Bearer <MCP_TOKEN>`; otherwise the endpoint is open,
+and `report_incident` from it creates real (fan_report) incidents.
+
 ## Planned: camera sensor
 AI crowd analytics from camera feeds (density, speed, bottleneck alerts into this signal engine) is planned in
 `docs/PLAN-camera-analytics.md`. Nothing of it is implemented yet.
