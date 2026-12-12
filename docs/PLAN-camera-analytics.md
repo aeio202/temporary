@@ -1,6 +1,8 @@
 # Plan: AI crowd analytics from camera feeds
 
-Status: **plan only**, nothing implemented. Fits the existing system described in `docs/ARCHITECTURE.md`.
+Status: **plan only** for the live CV pipeline. Since 12 Dec a **simulated** CCTV layer exists in the dashboard
+(camera plan, coverage, blind zones, camera-down simulation, crowd heatmap from a simulated snapshot; see
+`docs/ARCHITECTURE.md` → "CCTV layer"). The live pipeline below would feed real counts into it.
 
 **Goal.** Add a computer-vision sensor to the staff dashboard: a crowd heatmap on the map, people count and density per
 zone, and bottleneck ("dop") detection. Bottleneck alerts flow into the **existing** signal engine next to fan-message
