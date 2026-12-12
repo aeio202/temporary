@@ -54,26 +54,56 @@ export interface CamerasConfig {
   aglomeratie?: CrowdConfig;
 }
 
+/** [near, far] people per m². */
 type Range = [number, number];
+/** A crowd around something: [near, far] densities up to `raza_m`, then fading to 0 over `estompare_m`. */
+export interface CrowdSource { raza_m: number; densitate: Range; estompare_m: number }
+/** The crowd in front of a stage (inside an opening angle facing the audience). primii_m 0 = no packed first rows. */
+export interface StageCrowd { unghi_deschidere_deg: number; primii_m: number; densitate_primii_m?: Range; pana_la_m: number; densitate_rest: Range; estompare_m: number }
+/** An extra crowd: around the obstacles named (or of the type) `langa`, else along the festival edge; x_min_m keeps only x ≥ it. */
+export interface CrowdZone extends CrowdSource { nume: string; langa?: string; x_min_m?: number }
+export interface CrowdSim {
+  seed: number;
+  zgomot: number;
+  /** By obstacle name (scene.json). */
+  scene: Record<string, StageCrowd>;
+  porti: CrowdSource;
+  baruri: CrowdSource;
+  food_court: CrowdSource;
+  toalete: CrowdSource;
+  zone?: CrowdZone[];
+  alei: Range;
+  relaxare: Range;
+  margine_m: number;
+  margine: Range;
+  /** Multiplies the source confidence (rain, smoke). Default 1. */
+  incredere_factor?: number;
+}
+/** What a scenario changes in `simulare`: objects are merged key by key, arrays and numbers replace; a stage set to null is removed. */
+export type CrowdSimOverride =
+  { [K in Exclude<keyof CrowdSim, "scene">]?: CrowdSim[K] extends number | unknown[] | undefined ? CrowdSim[K] : Partial<CrowdSim[K]> }
+  & { scene?: Record<string, Partial<StageCrowd> | null> };
+export interface CrowdScenario {
+  /** Also the file name: data/cameras/scenarii/<id>.json. */
+  id: string;
+  nume: string;
+  ts: string;
+  descriere: string;
+  checkin_total_zi: number;
+  /** Obstacles each red zone must be next to (one red zone per name); [] = no red zone. Checked by snapshot-check.ts. */
+  zone_rosii: string[];
+  simulare?: CrowdSimOverride;
+}
 export interface CrowdConfig {
   /** Upper bound (exclusive) of each colour class, people per m². */
   clase_pers_m2: { lime: number; verde: number; galben: number; portocaliu: number };
   prag_alerta_pers_m2: number;
   prag_monitorizare_pers_m2: number;
-  simulare: {
-    seed: number;
-    zgomot: number;
-    scena_principala: { obstacol: string; unghi_deschidere_deg: number; primii_m: number; densitate_primii_m: Range; pana_la_m: number; densitate_rest: Range; estompare_m: number };
-    alte_scene: { obstacole: string[]; unghi_deschidere_deg: number; pana_la_m: number; densitate: Range; estompare_m: number };
-    porti: { raza_m: number; densitate: Range; estompare_m: number };
-    baruri: { raza_m: number; densitate: Range; estompare_m: number };
-    food_court: { raza_m: number; densitate: Range; estompare_m: number };
-    toalete: { raza_m: number; densitate: Range; estompare_m: number };
-    alei: Range;
-    relaxare: Range;
-    margine_m: number;
-    margine: Range;
-  };
+  /** Scenario shown first (and served by /api/cameras/snapshot). */
+  scenariu_implicit: string;
+  /** Common base of every scenario. */
+  simulare: CrowdSim;
+  scenarii: CrowdScenario[];
 }
 
 // ---------- official map (input) ----------

@@ -12,7 +12,8 @@ import { IMAGE_BOUNDS } from "../lib/map.ts";
 import { HomeButton } from "../components/HomeButton.tsx";
 import type { Overlay3D } from "../components/Map3D.tsx";
 import { buildCameras3D, rasterCanvas, type Cameras3D, type Cameras3DState } from "../components/Cameras3D.ts";
-import { densityClass, densityScale, heatRaster, hotspots, snapshotFields, type DensityScale, type HeatRaster, type Hotspot, type SnapshotCamera, type SnapshotFile } from "../../../../packages/shared/cameras/heatmap.ts";
+import { densityClass, densityScale, heatRaster, hotspots, snapshotFields, type DensityScale, type HeatRaster, type Hotspot, type ScenarioIndex, type SnapshotCamera, type SnapshotFile } from "../../../../packages/shared/cameras/heatmap.ts";
+import { distToRing, pointInRing } from "../../../../packages/shared/cameras/geometry.ts";
 
 const Map3D = lazy(() => import("../components/Map3D.tsx"));
 const NO_FILTERS = new Set<string>();
@@ -20,10 +21,12 @@ const NO_FILTERS = new Set<string>();
 type GridMode = "off" | "proprietar" | "calitate" | "redundanta";
 type Tab = "camere" | "aglomeratie" | "zone" | "sugestii" | "date";
 type CrowdField = ReturnType<typeof snapshotFields>[number];
-/** A group of cells above the alert threshold, with the camera that owns its densest cell. */
-type CrowdSpot = Hotspot & { owner: string | null; field: CrowdField | null };
+/** A group of cells above the alert threshold, with the camera that owns its densest cell and the landmark it is next to. */
+type CrowdSpot = Hotspot & { owner: string | null; field: CrowdField | null; place: string | null };
+/** Landmarks that name a red zone: stages, gates and toilets first (up to 40 m away), then bars, tents, rides (25 m). */
+const LANDMARKS: [string[], number][] = [[["scena", "intrare", "toaleta"], 40], [["bar", "cort", "atractie", "turn"], 25]];
 const ZONE_LABEL: Record<string, string> = {
-  main_stage: "Central Stage", arena: "Nibiru Arena", scena_promenada: "Scena 01", bar_main: "bar lângă Central Stage", bar_arena: "bar lângă Arena",
+  main_stage: "Center Stage", arena: "Nibiru Arena", scena_promenada: "Scena 01", bar_main: "bar lângă Center Stage", bar_arena: "bar lângă Arena",
   food_court: "food court", promenada: "promenadă", atractii: "atracții", poarta: "poartă", piata_intrare: "piața de la intrare", plaja: "spre plajă",
   toalete: "toalete", vip: "VIP", medical: "medical",
 };
@@ -45,7 +48,7 @@ const pct = (x: number) => `${fmt(x * 100, 1)}%`;
 const qualityColor = (q: number) => `hsl(${Math.round(q * 120)} 85% 50%)`; // red -> green
 
 export function Cameras() {
-  // Deep links for the demo: /staff/cameras?view=3d&cam=cam_007&down=cam_003,cam_010&grid=proprietar&heat=1
+  // Deep links for the demo: /staff/cameras?view=3d&cam=cam_007&down=cam_003,cam_010&grid=proprietar&heat=1&scenariu=0300-iesirea
   const url = useMemo(() => new URLSearchParams(window.location.search), []);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -59,14 +62,35 @@ export function Cameras() {
   const [focus, setFocus] = useState<Focus | null>(null);
   const [query, setQuery] = useState("");
   const [snap, setSnap] = useState<SnapshotFile | null>(null);
+  const [scenarios, setScenarios] = useState<ScenarioIndex | null>(null);
+  const [scenId, setScenId] = useState<string | null>(null);
+  const [scenLoading, setScenLoading] = useState(false);
+  const [scenErr, setScenErr] = useState(false);
+  const scenCache = useRef(new Map<string, SnapshotFile>());
 
   useEffect(() => {
     Promise.all([api<SceneFile>("/api/cameras/scene"), api<CamerasFile>("/api/cameras/cameras"), api<GridFile>("/api/cameras/grid"), api<ReportFile>("/api/cameras/report")])
       .then(([s, c, g, r]) => setPlan(loadPlan(s, c, g, r)))
       .catch((e) => setErr(String(e.message)));
-    // The crowd snapshot is optional: without it the page works, only the heatmap is off.
-    api<SnapshotFile>("/api/cameras/snapshot").then(setSnap).catch(() => setSnap(null));
-  }, []);
+    // The crowd scenarios are optional: without them the page works, only the heatmap is off.
+    api<ScenarioIndex>("/api/cameras/scenarii")
+      .then((ix) => { setScenarios(ix); const want = url.get("scenariu"); setScenId(ix.scenarii.some((s) => s.id === want) ? want : ix.implicit); })
+      .catch(() => setScenarios(null));
+  }, [url]);
+  // Switching scenario keeps the current heatmap on screen until the new one has arrived; loaded ones are cached.
+  useEffect(() => {
+    if (!scenId) return;
+    const hit = scenCache.current.get(scenId);
+    if (hit) { setSnap(hit); setScenLoading(false); setScenErr(false); return; }
+    let live = true;
+    setScenLoading(true);
+    setScenErr(false);
+    api<SnapshotFile>(`/api/cameras/scenarii/${encodeURIComponent(scenId)}`)
+      .then((s) => { scenCache.current.set(scenId, s); if (live) setSnap(s); })
+      .catch(() => { if (live) setScenErr(true); })
+      .finally(() => { if (live) setScenLoading(false); });
+    return () => { live = false; };
+  }, [scenId]);
 
   const outage = useMemo(() => (plan ? simulateOutage(plan, down) : null), [plan, down]);
   const camIndex = useMemo(() => new Map((plan?.cameras ?? []).map((c, i) => [c.id, i])), [plan]);
@@ -90,9 +114,21 @@ export function Cameras() {
   }, [plan, cellDens, down]);
   const hot = useMemo<CrowdSpot[]>(() => {
     if (!plan || !liveDens) return [];
+    const place = ([x, y]: Pt) => {
+      for (const [types, within] of LANDMARKS) {
+        let best: string | null = null, bd = within;
+        for (const o of plan.scene.obstacole) {
+          if (!types.includes(o.tip)) continue;
+          const r = o.contur as Pt[], d = pointInRing(r, x, y) ? 0 : distToRing(r, x, y);
+          if (d < bd) { bd = d; best = o.nume; }
+        }
+        if (best) return best;
+      }
+      return null;
+    };
     return hotspots(liveDens, plan.grid.coloane, plan.grid.randuri, plan.grid.celula_m, scale.alert).map((h) => {
       const owner = plan.grid.celule[plan.cellAt[h.maxCell]]?.proprietar ?? null;
-      return { ...h, owner, field: owner ? crowdBy.get(owner) ?? null : null };
+      return { ...h, owner, field: owner ? crowdBy.get(owner) ?? null : null, place: place(h.at) };
     });
   }, [plan, liveDens, scale, crowdBy]);
   const heat = useMemo(() => {
@@ -178,6 +214,7 @@ export function Cameras() {
           </div>
           <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl bg-night-2/95 p-1.5 text-xs shadow-xl">
             {snap && <Chip on={layers.heat} onClick={() => setHeat(!layers.heat)}>🔥 Heatmap aglomerație</Chip>}
+            {snap && layers.heat && scenarios && scenId && <ScenarioPicker list={scenarios} value={scenId} onChange={setScenId} loading={scenLoading} error={scenErr} />}
             <Chip on={layers.fov} onClick={() => setLayers((l) => ({ ...l, fov: !l.fov }))}>Câmpuri vizuale</Chip>
             <Chip on={layers.blind} onClick={() => setLayers((l) => ({ ...l, blind: !l.blind }))}>Zone oarbe</Chip>
             {mode === "2d" ? (
@@ -252,7 +289,8 @@ export function Cameras() {
 
           {tab === "aglomeratie" && snap && crowd && (
             <CrowdTab snap={snap} crowd={crowd} down={down} selected={selected} scale={scale} hot={hot}
-              onSelect={(id) => { setSelected(selected === id ? null : id); }} />
+              onSelect={(id) => { setSelected(selected === id ? null : id); }}
+              picker={scenarios && scenId ? <ScenarioPicker list={scenarios} value={scenId} onChange={setScenId} loading={scenLoading} error={scenErr} wide /> : null} />
           )}
 
           {tab === "zone" && (
@@ -349,7 +387,7 @@ function Legend({ layers, mode, lost, snap, scale }: { layers: Layers; mode: "2d
     <>
       {layers.heat && snap && (
         <div className="mb-1.5">
-          <p className="mb-1 font-semibold text-white">Aglomerație · snapshot {snap.ts.slice(11, 16)} <span className="font-normal text-white/50">(simulat) · persoane / m²</span></p>
+          <p className="mb-1 font-semibold text-white">Aglomerație · {snap.scenariu?.nume ?? `snapshot ${snap.ts.slice(11, 16)}`} <span className="font-normal text-white/50">(simulat) · persoane / m²</span></p>
           <div className="flex w-72 overflow-hidden rounded-sm">
             {scale.classes.map((c) => <span key={c.id} className="h-2.5 flex-1" style={{ background: c.color }} />)}
           </div>
@@ -397,7 +435,7 @@ function camIcon(yaw: number, state: "on" | "off" | "sel", label: string) {
   }
   return icon;
 }
-const spotName = (h: CrowdSpot) => (h.field ? ZONE_LABEL[h.field.cam.tip_zona] ?? h.field.cam.tip_zona : "zonă aglomerată");
+const spotName = (h: CrowdSpot) => h.place ?? (h.field ? ZONE_LABEL[h.field.cam.tip_zona] ?? h.field.cam.tip_zona : "zonă aglomerată");
 const hotspotIcon = (text: string) => L.divIcon({
   className: "", iconSize: [0, 0], iconAnchor: [0, 0],
   html: `<div style="width:max-content;transform:translate(-50%,-50%);white-space:nowrap;padding:3px 8px;border-radius:9999px;background:#7f1d1d;color:#fff;border:1.5px solid #fecaca;box-shadow:0 2px 10px rgba(0,0,0,.6);font:700 11px/1.2 inherit">⚠ ${text}</div>`,
@@ -615,7 +653,7 @@ function DataTab({ plan }: { plan: Plan }) {
     ["cameras.json", "/api/cameras/cameras", "poziție, orientare, câmp vizual, omografie pentru fiecare cameră"],
     ["grid.json", "/api/cameras/grid", "celulele cu camerele lor: proprietar și rezerve"],
     ["coverage_report.json", "/api/cameras/report", "procent acoperit, zone oarbe, sugestii"],
-    ["snapshot.json", "/api/cameras/snapshot", "aglomerația pe camere (snapshot simulat) pentru heatmap"],
+    ["scenarii/index.json", "/api/cameras/scenarii", "scenariile de aglomerație (simulate) pentru heatmap; fiecare e în scenarii/<id>.json, cu formatul snapshot-ului"],
   ];
   return (
     <div className="space-y-3 text-xs">
@@ -648,15 +686,36 @@ function DataTab({ plan }: { plan: Plan }) {
   );
 }
 
-function CrowdTab({ snap, crowd, down, selected, onSelect, scale, hot }: { snap: SnapshotFile; crowd: CrowdField[]; down: Set<string>; selected: string | null; onSelect: (id: string) => void; scale: DensityScale; hot: CrowdSpot[] }) {
+/** Scenario dropdown, with ‹ › to step through the day. */
+function ScenarioPicker({ list, value, onChange, loading, error, wide }: { list: ScenarioIndex; value: string; onChange: (id: string) => void; loading: boolean; error: boolean; wide?: boolean }) {
+  const all = list.scenarii, i = all.findIndex((s) => s.id === value);
+  const step = (d: number) => { const n = all[i + d]; if (n) onChange(n.id); };
+  const arrow = "rounded-full px-1.5 py-0.5 text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent";
+  return (
+    <div className={`flex items-center gap-1 rounded-full border border-orange-400/50 bg-orange-500/10 py-0.5 pl-2 pr-1 text-xs text-white/85 ${wide ? "w-full" : ""}`} title="Scenariu de aglomerare (simulat)">
+      <span className="shrink-0">Scenariu</span>
+      <button type="button" className={arrow} disabled={i <= 0} onClick={() => step(-1)} aria-label="Scenariul anterior">‹</button>
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Scenariu de aglomerare" className={`min-w-0 rounded bg-night px-1 py-0.5 text-white ${wide ? "flex-1" : "max-w-[16rem]"}`}>
+        {all.map((s) => <option key={s.id} value={s.id} title={s.descriere}>{s.nume}{s.zone_rosii ? ` · ⚠ ${s.zone_rosii}` : ""}</option>)}
+      </select>
+      <button type="button" className={arrow} disabled={i < 0 || i >= all.length - 1} onClick={() => step(1)} aria-label="Scenariul următor">›</button>
+      {loading && <span className="shrink-0 text-white/50">se încarcă…</span>}
+      {error && !loading && <span className="shrink-0 text-red-300">nu s-a putut încărca</span>}
+    </div>
+  );
+}
+
+function CrowdTab({ snap, crowd, down, selected, onSelect, scale, hot, picker }: { snap: SnapshotFile; crowd: CrowdField[]; down: Set<string>; selected: string | null; onSelect: (id: string) => void; scale: DensityScale; hot: CrowdSpot[]; picker: React.ReactNode }) {
   const live = crowd.filter((f) => !down.has(f.cam.camera_aplicatie));
   const people = live.reduce((s, f) => s + f.cam.persoane, 0), area = live.reduce((s, f) => s + f.cam.suprafata_detinuta_m2, 0);
   const rows = [...crowd].sort((a, b) => b.cam.densitate_max_m2 - a.cam.densitate_max_m2);
   const cellArea = snap.celula_m * snap.celula_m;
   return (
     <>
+      {picker && <div className="mb-2">{picker}</div>}
+      {snap.scenariu && <p className="mb-1.5 rounded-lg bg-orange-500/10 px-2.5 py-1.5 text-xs text-white/85"><b className="text-white">{snap.scenariu.nume}.</b> {snap.scenariu.descriere}</p>}
       <p className="mb-2 text-xs text-white/65">
-        Snapshot <b className="text-white">{new Date(snap.ts).toLocaleString("ro-RO", { dateStyle: "medium", timeStyle: "short" })}</b> (simulat, headliner pe scena principală). Densitatea e calculată local, pe celule de {snap.celula_m} × {snap.celula_m} m; fiecare cameră numără oamenii doar pe celulele pe care le deține, deci nimeni nu e numărat de două ori.
+        Snapshot <b className="text-white">{new Date(snap.ts).toLocaleString("ro-RO", { dateStyle: "medium", timeStyle: "short" })}</b> (simulat). Densitatea e calculată local, pe celule de {snap.celula_m} × {snap.celula_m} m; fiecare cameră numără oamenii doar pe celulele pe care le deține, deci nimeni nu e numărat de două ori.
       </p>
       <div className="mb-2 grid grid-cols-3 gap-1.5 text-center">
         <div className="rounded-lg bg-night/70 px-2 py-1.5"><p className="text-base font-bold">{fmt(people)}</p><p className="text-[10px] text-white/50">persoane (plafon {fmt(snap.checkin_total_zi)})</p></div>
@@ -688,7 +747,7 @@ function CrowdTab({ snap, crowd, down, selected, onSelect, scale, hot }: { snap:
           );
         })}
       </ul>
-      <p className="mt-2 text-[11px] text-white/40">Fișier: data/cameras/snapshot.json. Pragurile culorilor și scenariul simulat sunt în data/cameras/config.json → aglomeratie; după modificări rulează <code>npm run cameras:snapshot</code>.</p>
+      <p className="mt-2 text-[11px] text-white/40">Fișier: data/cameras/scenarii/{snap.scenariu?.id ?? "…"}.json. Pragurile culorilor și scenariile simulate sunt în data/cameras/config.json → aglomeratie; după modificări rulează <code>npm run cameras:snapshot</code>.</p>
     </>
   );
 }

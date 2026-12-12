@@ -117,20 +117,250 @@
     },
     "prag_alerta_pers_m2": 5,
     "prag_monitorizare_pers_m2": 3.5,
+    "scenariu_implicit": "2230-headliner-central-stage",
     "simulare": {
-      "_nota": "Snapshot simulat la 22:30, cu headliner pe scena principală. Perechile [aproape, departe] sunt densități orientative în pers/m², de la sursă spre exterior; o celulă ia valoarea cea mai mare dintre sursele din jur, apoi un zgomot mic (determinist, după seed). Fața unei scene = spre centrul incintei care o conține, altfel spre centrul festivalului.",
+      "_nota": "Baza comună a scenariilor (= 22:30, headliner pe Center Stage); fiecare scenariu din „scenarii” schimbă doar ce diferă. Perechile [aproape, departe] sunt densități orientative în pers/m², de la sursă spre exterior; o celulă ia valoarea cea mai mare dintre sursele din jur, apoi un zgomot mic (determinist, după seed). Fața unei scene = spre centrul incintei care o conține, altfel spre centrul festivalului. „zone” = aglomerări în plus: lângă obstacolele cu numele sau tipul din „langa”, altfel de-a lungul marginii festivalului (x_min_m = doar partea de est, spre plajă).",
       "seed": 2230,
       "zgomot": 0.08,
-      "scena_principala": { "obstacol": "Center Stage", "unghi_deschidere_deg": 140, "primii_m": 12, "densitate_primii_m": [6, 4.5], "pana_la_m": 45, "densitate_rest": [4, 2.5], "estompare_m": 15 },
-      "alte_scene": { "obstacole": ["Scena 02", "Scena 01"], "unghi_deschidere_deg": 140, "pana_la_m": 30, "densitate": [3, 1.5], "estompare_m": 15 },
+      "scene": {
+        "Center Stage": { "unghi_deschidere_deg": 140, "primii_m": 12, "densitate_primii_m": [6, 4.5], "pana_la_m": 45, "densitate_rest": [4, 2.5], "estompare_m": 15 },
+        "Scena 02": { "unghi_deschidere_deg": 140, "primii_m": 0, "pana_la_m": 30, "densitate_rest": [3, 1.5], "estompare_m": 15 },
+        "Scena 01": { "unghi_deschidere_deg": 140, "primii_m": 0, "pana_la_m": 30, "densitate_rest": [3, 1.5], "estompare_m": 15 }
+      },
       "porti": { "raza_m": 18, "densitate": [3.3, 2], "estompare_m": 20 },
       "baruri": { "raza_m": 5, "densitate": [3, 2], "estompare_m": 3 },
       "food_court": { "raza_m": 3, "densitate": [2.5, 1.5], "estompare_m": 2 },
       "toalete": { "raza_m": 6, "densitate": [2.5, 1.5], "estompare_m": 4 },
+      "zone": [],
       "alei": [0.3, 0.6],
       "relaxare": [0.2, 0.4],
       "margine_m": 12,
-      "margine": [0.2, 0.3]
-    }
+      "margine": [0.2, 0.3],
+      "incredere_factor": 1
+    },
+    "scenarii": [
+      {
+        "id": "1630-deschiderea-portilor",
+        "nume": "16:30 · Deschiderea porților",
+        "ts": "2026-08-15T16:30",
+        "descriere": "Porțile tocmai s-au deschis: coada intră toată odată, iar imediat după porți e înghesuială. În interior e aproape gol, scenele fac doar probe de sunet.",
+        "checkin_total_zi": 24000,
+        "zone_rosii": ["Poarta Acces 1", "Poarta Acces 2"],
+        "simulare": {
+          "seed": 1630,
+          "scene": {
+            "Center Stage": { "primii_m": 0, "pana_la_m": 15, "densitate_rest": [0.5, 0.2] },
+            "Scena 02": { "pana_la_m": 15, "densitate_rest": [0.4, 0.2] },
+            "Scena 01": { "pana_la_m": 15, "densitate_rest": [0.4, 0.2] }
+          },
+          "porti": { "raza_m": 16, "densitate": [6.4, 4.4], "estompare_m": 15 },
+          "baruri": { "densitate": [0.6, 0.3] },
+          "food_court": { "densitate": [0.5, 0.25] },
+          "toalete": { "densitate": [0.6, 0.3] },
+          "alei": [0.06, 0.14],
+          "relaxare": [0.03, 0.1],
+          "margine": [0.03, 0.08]
+        }
+      },
+      {
+        "id": "1830-apus-pe-plaja",
+        "nume": "18:30 · Apus pe plajă",
+        "ts": "2026-08-15T18:30",
+        "descriere": "Lumea stă pe iarbă și pe nisip și se uită la apus; marginea dinspre mare e plină. Pe Scena 01 cântă o trupă de deschidere. Nicio zonă de risc.",
+        "checkin_total_zi": 48000,
+        "zone_rosii": [],
+        "simulare": {
+          "seed": 1830,
+          "scene": {
+            "Center Stage": { "primii_m": 0, "pana_la_m": 20, "densitate_rest": [1, 0.5] },
+            "Scena 02": { "pana_la_m": 20, "densitate_rest": [1, 0.5] },
+            "Scena 01": { "pana_la_m": 25, "densitate_rest": [2.6, 1.4] }
+          },
+          "porti": { "raza_m": 15, "densitate": [1.6, 0.9], "estompare_m": 15 },
+          "baruri": { "densitate": [1.6, 1] },
+          "food_court": { "densitate": [1, 0.6] },
+          "toalete": { "densitate": [1.2, 0.7] },
+          "zone": [{ "nume": "plaja", "x_min_m": 470, "raza_m": 12, "densitate": [2.6, 1.5], "estompare_m": 10 }],
+          "alei": [0.15, 0.3],
+          "relaxare": [0.3, 0.55],
+          "margine": [0.3, 0.5]
+        }
+      },
+      {
+        "id": "2000-ora-cinei",
+        "nume": "20:00 · Ora cinei",
+        "ts": "2026-08-15T20:00",
+        "descriere": "Toată lumea mănâncă înainte de concertele mari: cozi la food court și la baruri, multe zone portocalii, dar nimic peste 5 pers/m².",
+        "checkin_total_zi": 78000,
+        "zone_rosii": [],
+        "simulare": {
+          "seed": 2000,
+          "scene": {
+            "Center Stage": { "primii_m": 0, "pana_la_m": 30, "densitate_rest": [2.5, 1.5] },
+            "Scena 02": { "pana_la_m": 25, "densitate_rest": [2.2, 1.2] },
+            "Scena 01": { "pana_la_m": 25, "densitate_rest": [2, 1.2] }
+          },
+          "porti": { "densitate": [2.6, 1.6] },
+          "baruri": { "densitate": [4, 2.6] },
+          "food_court": { "raza_m": 2, "densitate": [4.2, 2.6], "estompare_m": 2 },
+          "toalete": { "densitate": [3, 1.8] },
+          "alei": [0.35, 0.6],
+          "relaxare": [0.2, 0.4],
+          "margine": [0.2, 0.3]
+        }
+      },
+      {
+        "id": "2100-headliner-arena",
+        "nume": "21:00 · Headliner în Nibiru Arena",
+        "ts": "2026-08-15T21:00",
+        "descriere": "Concertul mare e pe Scena 02, în Nibiru Arena: primele rânduri de acolo trec de 5 pers/m². Center Stage are doar un DJ de încălzire.",
+        "checkin_total_zi": 80000,
+        "zone_rosii": ["Scena 02"],
+        "simulare": {
+          "seed": 2100,
+          "scene": {
+            "Center Stage": { "primii_m": 0, "pana_la_m": 25, "densitate_rest": [2.2, 1.2] },
+            "Scena 02": { "primii_m": 12, "densitate_primii_m": [6, 4.5], "pana_la_m": 40, "densitate_rest": [4, 2.5] },
+            "Scena 01": { "pana_la_m": 25, "densitate_rest": [2.5, 1.3] }
+          },
+          "alei": [0.25, 0.5]
+        }
+      },
+      {
+        "id": "2200-ploaie",
+        "nume": "22:00 · Ploaie de vară",
+        "ts": "2026-08-15T22:00",
+        "descriere": "O ploaie scurtă: oamenii se adună sub acoperișuri (baruri, corturi, standuri, clădiri), iar spațiile deschise se golesc. Camerele văd mai prost prin ploaie (încredere × 0,8).",
+        "checkin_total_zi": 82000,
+        "zone_rosii": [],
+        "simulare": {
+          "seed": 2200,
+          "scene": {
+            "Center Stage": { "primii_m": 0, "pana_la_m": 30, "densitate_rest": [3, 2] },
+            "Scena 02": { "pana_la_m": 20, "densitate_rest": [2, 1] },
+            "Scena 01": { "pana_la_m": 20, "densitate_rest": [2, 1] }
+          },
+          "baruri": { "raza_m": 4, "densitate": [4.3, 2.8], "estompare_m": 3 },
+          "food_court": { "raza_m": 3, "densitate": [3.8, 2.4], "estompare_m": 2 },
+          "zone": [
+            { "nume": "sub corturi", "langa": "cort", "raza_m": 5, "densitate": [4.3, 2.8], "estompare_m": 3 },
+            { "nume": "lângă clădiri", "langa": "cladire", "raza_m": 3, "densitate": [3.6, 2.2], "estompare_m": 2 }
+          ],
+          "alei": [0.15, 0.35],
+          "relaxare": [0.05, 0.15],
+          "margine": [0.05, 0.15],
+          "incredere_factor": 0.8
+        }
+      },
+      {
+        "id": "2230-headliner-central-stage",
+        "nume": "22:30 · Headliner pe Center Stage",
+        "ts": "2026-08-15T22:30",
+        "descriere": "Momentul de vârf: headliner pe scena principală. Primii 10–15 m din fața Center Stage au 4,5–6 pers/m²; e singura zonă roșie.",
+        "checkin_total_zi": 84700,
+        "zone_rosii": ["Center Stage"]
+      },
+      {
+        "id": "2345-doua-concerte",
+        "nume": "23:45 · Două concerte deodată",
+        "ts": "2026-08-15T23:45",
+        "descriere": "Programul s-a decalat: Center Stage și Scena 02 au amândouă headlineri în același timp. Două zone roșii, la cele două scene.",
+        "checkin_total_zi": 88500,
+        "zone_rosii": ["Center Stage", "Scena 02"],
+        "simulare": {
+          "seed": 2345,
+          "scene": {
+            "Scena 02": { "primii_m": 12, "densitate_primii_m": [6, 4.5], "pana_la_m": 40, "densitate_rest": [4, 2.5] },
+            "Scena 01": { "pana_la_m": 20, "densitate_rest": [2, 1] }
+          },
+          "food_court": { "densitate": [2.2, 1.3] },
+          "alei": [0.25, 0.5]
+        }
+      },
+      {
+        "id": "0000-artificii",
+        "nume": "00:00 · Artificii deasupra mării",
+        "ts": "2026-08-16T00:00",
+        "descriere": "Focul de artificii de la miezul nopții: lumea se strânge pe partea dinspre plajă și în jurul roții panoramice. Multe zone portocalii, niciuna roșie; fumul scade puțin încrederea camerelor.",
+        "checkin_total_zi": 89000,
+        "zone_rosii": [],
+        "simulare": {
+          "seed": 0,
+          "scene": {
+            "Center Stage": { "primii_m": 0, "pana_la_m": 20, "densitate_rest": [1.2, 0.6] },
+            "Scena 02": { "pana_la_m": 20, "densitate_rest": [1, 0.5] },
+            "Scena 01": { "pana_la_m": 20, "densitate_rest": [1, 0.5] }
+          },
+          "zone": [
+            { "nume": "plaja", "x_min_m": 470, "raza_m": 25, "densitate": [3.8, 2.6], "estompare_m": 15 },
+            { "nume": "roata panoramică", "langa": "Ferris Wheel", "raza_m": 15, "densitate": [3, 2], "estompare_m": 10 }
+          ],
+          "food_court": { "densitate": [2, 1.2] },
+          "alei": [0.4, 0.75],
+          "relaxare": [0.35, 0.6],
+          "incredere_factor": 0.9
+        }
+      },
+      {
+        "id": "0030-pauza-intre-concerte",
+        "nume": "00:30 · Pauză între concerte",
+        "ts": "2026-08-16T00:30",
+        "descriere": "Pauza dintre seturi: toată lumea pleacă de la scene spre toalete și baruri. Cozile de la cele două grupuri de toalete trec de 5 pers/m²; aleile sunt pline.",
+        "checkin_total_zi": 90000,
+        "zone_rosii": ["WC 1", "WC"],
+        "simulare": {
+          "seed": 30,
+          "scene": {
+            "Center Stage": { "primii_m": 0, "pana_la_m": 30, "densitate_rest": [2.5, 1.5] },
+            "Scena 02": { "pana_la_m": 25, "densitate_rest": [2, 1] },
+            "Scena 01": { "pana_la_m": 25, "densitate_rest": [2, 1] }
+          },
+          "baruri": { "densitate": [4.5, 3] },
+          "food_court": { "densitate": [2.2, 1.3] },
+          "toalete": { "raza_m": 8, "densitate": [6, 3.8], "estompare_m": 6 },
+          "alei": [0.55, 1]
+        }
+      },
+      {
+        "id": "0130-dj-set-scena-01",
+        "nume": "01:30 · DJ set pe Scena 01",
+        "ts": "2026-08-16T01:30",
+        "descriere": "După concertele mari, petrecerea se mută la Scena 01, lângă Beer Garden: acolo e singura zonă roșie. Restul festivalului începe să se golească.",
+        "checkin_total_zi": 91000,
+        "zone_rosii": ["Scena 01"],
+        "simulare": {
+          "seed": 130,
+          "scene": {
+            "Center Stage": { "primii_m": 0, "pana_la_m": 20, "densitate_rest": [0.8, 0.4] },
+            "Scena 02": { "pana_la_m": 25, "densitate_rest": [1.5, 0.8] },
+            "Scena 01": { "primii_m": 12, "densitate_primii_m": [5.8, 4.6], "pana_la_m": 35, "densitate_rest": [3.8, 2.2], "estompare_m": 12 }
+          },
+          "food_court": { "densitate": [1.8, 1] },
+          "alei": [0.3, 0.6]
+        }
+      },
+      {
+        "id": "0300-iesirea",
+        "nume": "03:00 · Ieșirea din festival",
+        "ts": "2026-08-16T03:00",
+        "descriere": "S-a terminat programul: toată lumea pleacă în același timp, iar la ambele porți se face înghesuială. Scenele sunt goale.",
+        "checkin_total_zi": 91500,
+        "zone_rosii": ["Poarta Acces 1", "Poarta Acces 2"],
+        "simulare": {
+          "seed": 300,
+          "scene": {
+            "Center Stage": { "primii_m": 0, "pana_la_m": 15, "densitate_rest": [0.3, 0.1] },
+            "Scena 02": { "pana_la_m": 15, "densitate_rest": [0.3, 0.1] },
+            "Scena 01": { "pana_la_m": 15, "densitate_rest": [0.3, 0.1] }
+          },
+          "porti": { "raza_m": 30, "densitate": [6.2, 4], "estompare_m": 30 },
+          "baruri": { "densitate": [1.5, 0.8] },
+          "food_court": { "densitate": [1.2, 0.6] },
+          "toalete": { "densitate": [2, 1] },
+          "alei": [0.6, 1.2],
+          "relaxare": [0.1, 0.3]
+        }
+      }
+    ]
   }
 }

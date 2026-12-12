@@ -2,7 +2,7 @@
 // (densitate_celule_m2); every camera counts the people on the cells it owns, so nobody is counted twice.
 // The owned ground is painted cell by cell, blurred a little and coloured, which gives the continuous gradient of
 // the plan in Beacon ("Heatmap Nibiru v2"). Pure code (no DOM): the page turns the RGBA buffer into an image/texture.
-import type { MultiPoly, Pt } from "./types.ts";
+import type { CrowdConfig, CrowdScenario, CrowdSim, MultiPoly, Pt } from "./types.ts";
 
 export interface SnapshotCamera {
   camera_id: string;
@@ -47,7 +47,37 @@ export interface SnapshotFile {
   /** People per m² of each owned cell, by grid.json cell id (rRcC). */
   densitate_celule_m2: Record<string, number>;
   camere: SnapshotCamera[];
+  /** Which crowd scenario this is (data/cameras/scenarii/<id>.json). */
+  scenariu?: { id: string; nume: string; descriere: string };
 }
+/** data/cameras/scenarii/index.json: the crowd scenarios, in time order. */
+export interface ScenarioInfo {
+  id: string;
+  nume: string;
+  ts: string;
+  descriere: string;
+  fisier: string;
+  total_persoane_camere: number;
+  checkin_total_zi: number;
+  zone_rosii: number;
+  scalat_de_plafon: boolean;
+}
+export interface ScenarioIndex { simulat: boolean; nota: string; implicit: string; scenarii: ScenarioInfo[] }
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+function merge<T>(base: T, over: unknown): T {
+  if (over === undefined) return base;
+  if (!isObj(base) || !isObj(over)) return over as T;
+  const out: Record<string, unknown> = { ...base };
+  for (const [k, v] of Object.entries(over)) {
+    if (k.startsWith("_")) continue;
+    if (v === null) delete out[k];
+    else out[k] = merge(out[k], v);
+  }
+  return out as T;
+}
+/** The simulation of a scenario: its overrides on top of the common base (objects merge key by key, the rest replaces, null removes). */
+export const scenarioSim = (crowd: CrowdConfig, sc: CrowdScenario): CrowdSim => merge(crowd.simulare, sc.simulare);
 
 // ---------- colour scale ----------
 
