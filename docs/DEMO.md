@@ -1,6 +1,7 @@
 # Demo — golden path (~60–80 s, simulator at 2×)
 
 **Setup (before going on stage)**
+- [ ] One-time: migration run in Supabase, `npm run seed` done, POI positions checked in `/admin/pois` (see README → Status).
 - [ ] `npm run dev` running (or the Railway + Netlify deploy), `/api/health` shows `supabase: true, anthropic: true`.
 - [ ] Laptop: `/staff?demo=1` full screen. Phone: `/app` (same session for the whole demo).
 - [ ] Demo panel → **↺ Reset** (deletes simulated rows, clock back to Saturday 22:30). Use **Șterge tot** only to wipe test data.
@@ -13,8 +14,8 @@
 |---|---|---|---|
 | 0s | laptop | Demo panel → set **2×**, then **▶ Start** | Calm map, KPIs ticking, "Semnale fani" feed filling |
 | 5s | phone | Chip **🎶 Ce e acum?** | Streaming answer: Alan Walker on the Arena, Topic on Central Stage, real times from the schedule |
-| 12s | phone | Chip **🚻 Toaletă aproape** | Answer + inline map card: you (blue dot), Toalete — Arena, dashed line, "75 m · 1 min" |
-| 18s | phone | Tap the card | Full-screen official map, route highlighted |
+| 12s | phone | Chip **🚻 Toaletă aproape** | Answer + inline map card: you (blue dot), Toalete — Arena, walking route along the alleys, "158 m · 2 min" |
+| 18s | phone | Tap the card | Full-screen official map with the route. Optional: tap **3D** for the 3D view (route tube, pins, NIBIRU planet) |
 | ~35s | laptop | Food Corner turns red | **Alert "WATER · Food Corner"**: "18 întrebări despre apă… în 5 min" + suggested action (send N people from the calmest zone) |
 | ~40s | phone | Type **"e cineva leșinat lângă bar"** | Bot says call 112, files the report, shows the nearest medical point; on the laptop a 🚑 marker pulses and a MEDICAL alert appears |
 | ~50s | laptop | Click **Asignează → Echipa Medicală**, then **Rezolvă** | KPI "Timp mediu răspuns" updates |
@@ -30,4 +31,6 @@
 **What's mocked** (say it if asked)
 - Line-up and set times (fictional), bus/train times, prices, some procedures (`[MOCK]` in `data/kb/*.md`).
 - Free water points (not on the official map), user positions (tap / presets), simulated crowd traffic.
-- The map image is stitched from app screenshots; POI positions were placed by hand.
+- The map image is stitched from app screenshots; POI positions are estimates corrected by hand in `/admin/pois`.
+- Routes are computed from the map image's colours (walk grid), and distances use a rough 0.5 m/px scale.
+- The 3D view is generated from our 2D map (extruded stalls, procedural trees); it is not the official 3D model.

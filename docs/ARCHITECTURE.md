@@ -2,7 +2,9 @@
 
 ```
  Fan (mobile web /app)                      Staff (desktop /staff)
+   |        apps/web: Next.js 16, client-rendered views (Leaflet / three.js)
    |  POST /api/chat (SSE stream)              ^  Supabase Realtime (incidents, alerts, fan_messages)
+   |  (Next rewrites /api -> Express)          |  (polling /api/staff/state when Realtime is unavailable)
    v                                           |
  +------------------------- apps/server (Express) --------------------------+
  | Chat agent    claude-sonnet-5-5, tool use, streaming                      |
@@ -10,6 +12,7 @@
  |          search_pois, search_kb, show_on_map, report_incident             |
  | Classifier    claude-haiku-5-5 -> fan_messages(intent, urgency, zone)     |
  | Signal engine every 30 s, 5-min window: rules -> Haiku copy -> alerts     |
+ | Routing       A* on a walk grid derived from the map image                |
  | Demo simulator (scripted timeline)                                        |
  +-------------------------------------+------------------------------------+
                                        v
@@ -27,9 +30,11 @@ and will happily return a set time from the wrong day. So the agent answers them
 |---|---|---|
 | when does X play / what's on now | `search_events`, `whats_on_now` | `events` + demo clock |
 | where is X | `get_poi` (fuzzy, diacritics-insensitive) | `pois` |
-| nearest toilet / bar / medical point | `find_nearest` (distance on map pixels × px→m) | `pois` + user position |
+| nearest toilet / bar / medical point | `find_nearest` (straight-line shortlist, re-ranked by walking distance) | `pois` + user position + walk grid |
 | who sells pizza / coffee | `search_pois` (name + tags) | `pois` |
 | rules, transport, prices, lockers… | `search_kb` | `kb_chunks` |
+| show it on the map | `show_on_map` (map card + walking route) | `pois` + walk grid |
+| report a problem | `report_incident` | writes `incidents` (`source = fan_report`) |
 
 Only genuinely free-text knowledge (FAQ, rules, transport, prices, accessibility) goes through retrieval. That corpus is
 small (a few dozen chunks), so we use **Postgres full-text search** (`tsvector` + `unaccent`, prefix terms OR-ed together,
@@ -70,7 +75,26 @@ unavailable, deterministic templates produce the same structure.
 Zone pressure (heat map) = `1 − exp(−w/12)`, where `w` sums intent weights (crowd/safety/medical 3, water/queue 1.5,
 toilet 1 …) × (1 + 0.5·urgency) over the window, plus 2.5 × severity per open incident (`packages/shared/pressure.ts`).
 
+### Model settings
+- Chat: `claude-sonnet-5-5`, manual streaming tool loop (`apps/server/src/agent/chat.ts`), `effort: "low"`, server-side
+  refusal fallback (`fallbacks: "default"`), prompt caching, per-session history in server memory. Tool inputs are zod-validated.
+- Classification and alert copy: `claude-haiku-5-5`, structured output (zod), thinking off, `effort: "low"`.
+- Offline fallback: a keyword router over the same tools (`agent/fallback.ts`) answers when there is no key or the API fails.
+
 ## Map
 `CRS.Simple` + the stitched official 2D map as an `ImageOverlay`. Coordinates are image pixels and nothing is
 geo-referenced (deliberate: 24 h, simulated positions). POI positions were estimated from the screenshots and are
-corrected by hand in `/admin/pois`.
+meant to be corrected by hand in `/admin/pois`.
+
+### Walking routes
+`scripts/build-walkgrid.py` classifies the map image into a 4-px grid (`data/walkgrid.bin`, 603×340): beige alleys and
+grey plazas = walkway (cost 1), lawns = walkable but costly (cost 4), stalls / trees / water / labels = blocked. Only the
+largest connected region is kept, so endpoints never snap into isolated pockets; the rail crossing is forced open.
+`packages/shared/route.ts` runs A* (octile heuristic, no corner cutting) and then line-of-sight smoothing, which takes
+2–11 ms per route. The server attaches the route to every map card, and all quoted distances are walking distances.
+
+### 3D view (experimental)
+`apps/web/src/components/Map3D.tsx` (three.js, lazy-loaded) drapes the same map image on a ground plane and derives the
+3D layer from its colours: pink/purple stall areas become instanced boxes (taller near the stages), dark-green tree
+areas become instanced low-poly trees. Pins, the route tube and the user marker use the same pixel coordinates
+(`x − W/2, y − H/2` in world units). It is procedural, not the official OMNIS model.

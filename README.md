@@ -2,33 +2,58 @@
 
 AI layer for the NIBIRU resort app (HACKSTAGE 2026 · Live & Festivals). **One brain, two faces:**
 
-- **Fan app** (`/app`, mobile web): chat assistant (RO/EN) that answers schedule, directions, food and transport questions, opens the map on the right POI, and takes problem reports.
+- **Fan app** (`/app`, mobile web): chat assistant (RO/EN) that answers schedule, directions, food and transport questions, shows the walking route on the map (2D, or an experimental 3D view), and takes problem reports.
 - **Staff dashboard** (`/staff`, desktop): live map with incidents, crowd pressure per zone and AI alerts.
 - **The pitch:** every fan message is a sensor. Messages are classified (intent, zone, urgency); spikes per zone raise alerts for the ops team.
 
 ```
-apps/web             Next.js 16 (App Router) + TS + Tailwind + react-leaflet   (Netlify)
-apps/server          Node + Express + TS, runs .ts directly         (Railway)
-packages/shared      types + geometry shared by both (plain TS, relative imports)
-supabase/migrations  SQL schema
-data/                pois.json, zones.json, events.json, kb/*.md (seed sources)
-scripts/             dev runner, map stitcher
+apps/web             Next.js 16 (App Router) + TS + Tailwind v4 + react-leaflet + three.js (3D test)   (Netlify)
+apps/server          Node + Express 5 + TS, runs .ts directly (Node type stripping)                    (Railway)
+packages/shared      types, geometry, zone pressure, A* routing (plain TS, imported by relative path)
+supabase/migrations  SQL schema (tables, FTS search_kb(), RLS, Realtime)
+data/                pois.json, zones.json, events.json, kb/*.md (seed sources), walkgrid.bin (routing grid)
+scripts/             dev runner, map stitcher, walk-grid builder, mock schedule generator
+docs/                ARCHITECTURE.md (design decisions), DEMO.md (golden path)
 ```
+
+## Status (handoff)
+
+**Done and verified locally**
+- All 9 build phases, plus: Vite replaced by Next.js 16, walking routes along the alleys, experimental 3D map.
+- Live chat agent (`claude-sonnet-5-5`) with the real API key: parallel tool calls, streaming through the Next `/api` rewrite, map cards with routes.
+- Haiku classification call works; keyword fallbacks for chat, classification and alert copy.
+- Staff dashboard, signal engine and the full 3-minute simulator (verified with the in-memory store and polling).
+
+**Not yet verified / open items**
+1. **Supabase migration not run.** The tables don't exist yet, so `npm run seed`, Realtime on `/staff` and persistence are untested
+   against the real project. Run `supabase/migrations/20261126000000_init.sql` in the Supabase SQL editor, then `npm run seed`.
+2. **POI positions** are estimates from the screenshots; do the ~20 min correction pass in `/admin/pois`, then **Sync Supabase**.
+3. **Deploy** (Netlify + Railway) is configured but has never been run.
+4. **3D view** is a test: tested on desktop Chrome only, not on phones (shadows + ~10k instanced meshes may be heavy).
+5. Chat latency: ~7–8 s to the first tool call with `effort: "low"`; worth watching on stage.
+6. **Rotate the Anthropic and Supabase service-role keys** after the hackathon: they were shared in a chat transcript. `.env` is gitignored and was never committed.
 
 ## Setup
 
-1. **Node >= 22.18** (uses Node's built-in TypeScript type stripping; tested on Node 24).
+1. **Node >= 22.18** (Node's built-in TypeScript type stripping; tested on Node 24). Python 3 + Pillow + numpy only for the map scripts.
 2. `npm install`
 3. **Supabase:** create a project, open the SQL editor and run `supabase/migrations/*.sql` (or `supabase db push` with the CLI).
    Project Settings → API: copy the URL, the `anon` key and the `service_role` key.
-4. `cp .env.example .env` and fill in:
+4. `cp .env.example .env` (single file at the repo root, read by both apps) and fill in:
    - `ANTHROPIC_API_KEY` (server only)
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server only)
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (browser, read-only via RLS)
 5. `npm run seed` loads zones, POIs, events and the KB into Supabase.
 6. `npm run dev` starts the server on :8787 and the web app on :5173 (Next rewrites `/api` to the server).
 
-Open <http://localhost:5173>: `/app` (fan), `/staff` (dashboard), `/staff?demo=1` (demo controls), `/admin/pois` (POI & zone editor).
+Pages at <http://localhost:5173>:
+
+| path | what |
+|---|---|
+| `/app` | fan chat (mobile); full-screen map with **3D / 2D** toggle |
+| `/staff` | ops dashboard · `/staff?demo=1` adds the hidden simulator panel |
+| `/admin/pois` | POI placement + zone polygon editor (no auth) |
+| `/map3d` | standalone 3D map test with a route picker |
 
 Without Supabase the fan chat still works from `data/*.json` (writes go to server memory). Without an Anthropic key the chat runs on the offline keyword router and classification on keyword rules.
 
@@ -38,31 +63,39 @@ Without Supabase the fan chat still works from `data/*.json` (writes go to serve
 |---|---|
 | `npm run dev` | server + web in watch mode |
 | `npm run typecheck` / `npm run build` | typecheck both, `next build` the web app (`apps/web/.next`) |
-| `npm run seed` | upsert `data/` into Supabase |
-| `npm run simulate` | start the scripted demo timeline on the running server (`-- --speed 2`, `-- --reset`) |
+| `npm run seed` | upsert `data/` into Supabase (idempotent) |
+| `npm run simulate` | start the scripted demo timeline on the running server (`-- --speed 2 --reset`) |
 | `python scripts/stitch-map.py` | rebuild the map image from the screenshots in `assets/` |
+| `python scripts/build-walkgrid.py` | rebuild `data/walkgrid.bin` from the map image (`--preview out.png --route x1,y1,x2,y2` to check routes) |
+| `python scripts/gen-events.py` | regenerate the mock schedule `data/events.json` |
 
 ## Deploy
 
-- **Railway (server):** root = repo, start command `npm run start`, set the server env vars and `CORS_ORIGINS=https://<your-site>.netlify.app`.
-- **Netlify (web):** `netlify.toml` at the repo root builds `apps/web` from the root (so workspaces resolve). Netlify detects Next.js automatically. Set `NEXT_PUBLIC_API_URL=https://<railway-app>.up.railway.app` (or `API_PROXY_TARGET` to keep same-origin `/api` via the rewrite) and the `NEXT_PUBLIC_SUPABASE_*` vars.
+- **Railway (server):** root = repo, start command `npm run start`; set the server env vars and `CORS_ORIGINS=https://<your-site>.netlify.app`.
+  The signal engine and simulator need this long-running process (that's why the API isn't Next serverless routes).
+- **Netlify (web):** `netlify.toml` builds `apps/web` (Next.js is detected automatically). Set `NEXT_PUBLIC_SUPABASE_*` and either
+  `NEXT_PUBLIC_API_URL=https://<railway-app>.up.railway.app` (browser calls Railway directly, CORS) or `API_PROXY_TARGET` (same-origin `/api` via the rewrite).
 
 ## Demo
 
-`docs/DEMO.md` has the golden-path checklist. Open `/staff?demo=1` for the hidden simulator panel (start / pause / reset / speed / clock),
+`docs/DEMO.md` has the golden-path checklist. Open `/staff?demo=1` for the simulator panel (start / pause / reset / speed / clock),
 or run `npm run simulate -- --speed 2 --reset` against a running server.
 
 ## Resilience and known limits
 
 - **Offline fallback:** with no `ANTHROPIC_API_KEY`, or if the API call fails mid-demo, the chat answers through a keyword router over the
   same tools (same map cards, same incident reports). Classification falls back to keyword rules, and alert copy to templates.
-- **No Supabase:** the fan app reads `data/*.json` and keeps messages/incidents/alerts in server memory; the dashboard polls instead of using Realtime.
-- **No auth on `/admin` and the demo endpoints.** Fine for a hackathon; don't share the admin URL. Fan message text is readable with the anon key (RLS `select` for the dashboard).
+- **No Supabase:** the fan app reads `data/*.json` and keeps messages, incidents and alerts in server memory; the dashboard polls instead of using Realtime.
+- **No auth on `/admin`, `/map3d` and the demo endpoints.** Fine for a hackathon; don't share those URLs. Fan message text is readable with the anon key (RLS `select` for the dashboard).
 - Chat history lives in server memory per session (lost on restart).
+- Routes come from the map image's colours, so a few go along the street outside the tree line (e.g. Str. Emil Costinescu on the east side).
 
 ## The map
 
 The official map only exists as app screenshots (`assets/`). `scripts/stitch-map.py` stitches them into
 `apps/web/public/map/nibiru-map.png` (2414×1363). Leaflet uses `CRS.Simple`; POIs and zones are stored as image
 pixels `x,y` (origin top-left) and converted to `[-y, x]` for Leaflet. Nothing is geo-referenced on purpose.
-Distances use `PX_TO_M` (default 0.5 m/px, rough).
+Distances are walking distances along the route grid × `PX_TO_M` (default 0.5 m/px, rough).
+
+The 3D view (`apps/web/src/components/Map3D.tsx`) is generated from the same image: the map is draped on the ground,
+pink/purple stall areas are extruded into buildings and tree areas into instanced trees. It is not the official OMNIS 3D model.
