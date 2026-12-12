@@ -1,9 +1,13 @@
+import { Suspense, lazy, useState } from "react";
 import { Marker, Polyline, Tooltip } from "react-leaflet";
 import type { MapCard } from "../../../../packages/shared/types.ts";
 import { MapView } from "./MapView.tsx";
 import { poiIcon, toLatLng, userIcon } from "../lib/map.ts";
 import { PRESETS } from "../lib/session.ts";
 import type { Strings } from "../lib/i18n.ts";
+
+// three.js is only downloaded when the 3D view is opened.
+const Map3D = lazy(() => import("./Map3D.tsx"));
 
 type Pt = { x: number; y: number };
 
@@ -81,10 +85,19 @@ export function FullMap({ card, user, mode, t, onClose, onPickPosition }: {
   onPickPosition: (p: Pt) => void;
 }) {
   const focus = card ? cardFocus(card, user) : user ? [user] : undefined;
+  const [dim, setDim] = useState<"2d" | "3d">("2d");
+  const show3d = mode === "view" && dim === "3d";
   return (
     <div className="fixed inset-0 z-[2000] flex flex-col bg-night">
       <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <p className="font-semibold">{mode === "pick" ? t.setLocation : (card?.pois[0]?.name ?? t.map)}</p>
+        <p className="min-w-0 truncate font-semibold">{mode === "pick" ? t.setLocation : (card?.pois[0]?.name ?? t.map)}</p>
+        {mode === "view" && (
+          <div className="ml-auto flex shrink-0 rounded-full bg-night-3 p-1 text-sm font-semibold">
+            {(["3d", "2d"] as const).map((d) => (
+              <button key={d} onClick={() => setDim(d)} className={`rounded-full px-3 py-1 ${dim === d ? "bg-pink-soft text-night" : "text-white/70"}`}>{d.toUpperCase()}</button>
+            ))}
+          </div>
+        )}
         <button onClick={onClose} className="rounded-full bg-night-3 px-4 py-1.5 text-sm">{t.close}</button>
       </div>
       {mode === "pick" && (
@@ -100,9 +113,15 @@ export function FullMap({ card, user, mode, t, onClose, onPickPosition }: {
         </div>
       )}
       <div className="relative flex-1">
-        <MapView focus={mode === "pick" ? undefined : focus} focusMaxZoom={0.5} onMapClick={mode === "pick" ? onPickPosition : undefined}>
-          {card ? <CardLayers card={card} user={user} big /> : user && <Marker position={toLatLng(user.x, user.y)} icon={userIcon()} />}
-        </MapView>
+        {show3d ? (
+          <Suspense fallback={<div className="grid h-full place-items-center text-white/60">3D…</div>}>
+            <Map3D card={card} user={user} />
+          </Suspense>
+        ) : (
+          <MapView focus={mode === "pick" ? undefined : focus} focusMaxZoom={0.5} onMapClick={mode === "pick" ? onPickPosition : undefined}>
+            {card ? <CardLayers card={card} user={user} big /> : user && <Marker position={toLatLng(user.x, user.y)} icon={userIcon()} />}
+          </MapView>
+        )}
         {card?.pois[0]?.distance_m != null && (
           <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-[1000] -translate-x-1/2 rounded-full bg-pink px-4 py-2 font-semibold shadow-xl">
             {card.pois[0].distance_m} m · {Math.max(1, Math.round(card.pois[0].distance_m / 75))} {t.walk}

@@ -6,6 +6,8 @@ import { POI_CATEGORIES, type Poi, type Zone } from "../../../../packages/shared
 import { cache, files, readJson, reloadCache, writeJson } from "../data.ts";
 import { syncZonesAndPois } from "../sync.ts";
 import { db } from "../db.ts";
+import { env } from "../env.ts";
+import { walkingRoute } from "../route.ts";
 
 const PoiSchema = z.object({
   id: z.string().min(1),
@@ -30,6 +32,14 @@ export const adminRouter = Router();
 // Public reads (fan app + dashboard use the cache).
 adminRouter.get("/pois", (_req, res) => void res.json(cache.pois));
 adminRouter.get("/zones", (_req, res) => void res.json(cache.zones));
+
+// Walking route between two image-pixel points: /api/route?from=x,y&to=x,y
+adminRouter.get("/route", (req, res) => {
+  const pt = z.string().regex(/^\d+(\.\d+)?,\d+(\.\d+)?$/).transform((s) => { const [x, y] = s.split(",").map(Number); return { x, y }; });
+  const q = z.object({ from: pt, to: pt }).parse(req.query);
+  const r = walkingRoute(q.from, q.to);
+  res.json(r ? { points: r.points.map(([x, y]) => [Math.round(x), Math.round(y)]), distance_m: Math.round(r.lengthPx * env.pxToM) } : null);
+});
 
 // Editor reads the files directly (what's in git), not Supabase.
 adminRouter.get("/admin/data", async (_req, res) => {
