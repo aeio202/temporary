@@ -16,6 +16,11 @@ body { @apply bg-night text-white font-sans antialiased; }
 .leaflet-container { background: #a4f590; font-family: inherit; }
 .leaflet-div-icon { background: transparent; border: none; }
 
+@keyframes photo-float {
+  0%, 100% { transform: rotateX(30deg) rotateZ(-5deg) translateY(0); }
+  50% { transform: rotateX(30deg) rotateZ(-4deg) translateY(-8px); }
+}
+
 @keyframes pulse-ring {
   0% { transform: scale(0.6); opacity: 0.9; }
   100% { transform: scale(2.4); opacity: 0; }

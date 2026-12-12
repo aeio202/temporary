@@ -46,7 +46,8 @@ docs/                ARCHITECTURE.md (design decisions), DEMO.md (golden path), 
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server only)
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (browser, read-only via RLS)
 5. `npm run seed` loads zones, POIs, events and the KB into Supabase.
-6. `npm run dev` starts the server on :8787 and the web app on :5173 (Next rewrites `/api` to the server).
+6. `python scripts/fetch-location-photos.py` downloads the photos for the location cards (they are not in git).
+7. `npm run dev` starts the server on :8787 and the web app on :5173 (Next rewrites `/api` to the server).
 
 Pages at <http://localhost:5173>:
 
@@ -69,6 +70,7 @@ Without Supabase the fan chat still works from `data/*.json` (writes go to serve
 | `python scripts/stitch-map.py` | rebuild the map image from the screenshots in `assets/` |
 | `python scripts/build-walkgrid.py` | rebuild `data/walkgrid.bin` from the map image (`--preview out.png --route x1,y1,x2,y2` to check routes) |
 | `python scripts/gen-events.py` | regenerate the mock schedule `data/events.json` |
+| `python scripts/fetch-location-photos.py` | download the location-card photos listed in `data/location-photos.json` (git-ignored) |
 
 ## Deploy
 
@@ -89,6 +91,8 @@ or run `npm run simulate -- --speed 2 --reset` against a running server.
 - **No Supabase:** the fan app reads `data/*.json` and keeps messages, incidents and alerts in server memory; the dashboard polls instead of using Realtime.
 - **No auth on `/map3d` and the demo endpoints.** Fine for a hackathon; don't share those URLs. Fan message text is readable with the anon key (RLS `select` for the dashboard).
 - Chat history lives in server memory per session (lost on restart).
+- **Location-card photos are third-party** (zilesinopti.ro, "all rights reserved"): demo use only, credited on the card, kept out of git.
+  Get permission from Global Records / the publisher before any public deploy.
 - Routes come from the map image's colours, so a few go along the street outside the tree line (e.g. Str. Emil Costinescu on the east side).
 
 ## The map

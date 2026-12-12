@@ -16,6 +16,8 @@ export interface MajorLocation {
   accent: string;
   /** Short tagline under the title. */
   tagline: { ro: string; en: string };
+  /** Hero photo (apps/web/public/locations, fetched by scripts/fetch-location-photos.py) + credit shown on the card. */
+  photo: { src: string; credit: string };
 }
 
 export const MAJOR_LOCATIONS: MajorLocation[] = [
@@ -27,6 +29,7 @@ export const MAJOR_LOCATIONS: MajorLocation[] = [
     crop: [1500, 880, 1920, 1250],
     accent: "#ec1c8c",
     tagline: { ro: "Scena principală · concertele mari", en: "Main stage · the big concerts" },
+    photo: { src: "/locations/arena.webp", credit: "zilesinopti.ro" },
   },
 ];
 

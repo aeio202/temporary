@@ -7,3 +7,7 @@ dist/
 .DS_Store
 .next/
 *.tsbuildinfo
+
+# Location photos: third-party, all rights reserved. Fetched by scripts/fetch-location-photos.py (see data/location-photos.json).
+apps/web/public/locations/*.webp
+apps/web/public/locations/*.jpg
