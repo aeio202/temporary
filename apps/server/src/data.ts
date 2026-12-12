@@ -43,7 +43,7 @@ export function withZones(pois: Poi[], zones: Zone[]): Poi[] {
 export async function loadFromFiles() {
   const zones = await readJson<Zone[]>(files.zones, []);
   const pois = withZones(await readJson<Poi[]>(files.pois, []), zones);
-  const events = await readJson<EventItem[]>(files.events, []);
+  const events = (await readJson<EventItem[]>(files.events, [])).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   return { zones, pois, events };
 }
 

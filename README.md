@@ -45,7 +45,20 @@ Without Supabase the fan chat still works from `data/*.json` (writes are skipped
 ## Deploy
 
 - **Railway (server):** root = repo, start command `npm run start`, set the server env vars and `CORS_ORIGINS=https://<your-site>.netlify.app`.
-- **Netlify (web):** `netlify.toml` is at the repo root (base `apps/web`). Set `VITE_API_URL=https://<railway-app>.up.railway.app` and the `VITE_SUPABASE_*` vars.
+- **Netlify (web):** `netlify.toml` at the repo root builds `apps/web` from the root (so workspaces resolve). Set `VITE_API_URL=https://<railway-app>.up.railway.app` and the `VITE_SUPABASE_*` vars.
+
+## Demo
+
+`docs/DEMO.md` has the golden-path checklist. Open `/staff?demo=1` for the hidden simulator panel (start / pause / reset / speed / clock),
+or run `npm run simulate -- --speed 2 --reset` against a running server.
+
+## Resilience and known limits
+
+- **Offline fallback:** with no `ANTHROPIC_API_KEY`, or if the API call fails mid-demo, the chat answers through a keyword router over the
+  same tools (same map cards, same incident reports). Classification falls back to keyword rules, and alert copy to templates.
+- **No Supabase:** the fan app reads `data/*.json` and keeps messages/incidents/alerts in server memory; the dashboard polls instead of using Realtime.
+- **No auth on `/admin` and the demo endpoints.** Fine for a hackathon; don't share the admin URL. Fan message text is readable with the anon key (RLS `select` for the dashboard).
+- Chat history lives in server memory per session (lost on restart).
 
 ## The map
 

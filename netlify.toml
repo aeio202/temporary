@@ -1,7 +1,10 @@
+# Build from the repo root so npm workspaces + packages/shared resolve.
 [build]
-  base = "apps/web"
-  command = "npm run build"
-  publish = "dist"
+  command = "npm run build -w apps/web"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "24"
 
 [[redirects]]
   from = "/*"

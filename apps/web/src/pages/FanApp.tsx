@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { MapCard } from "../../../../packages/shared/types.ts";
+import type { MapCard, Zone } from "../../../../packages/shared/types.ts";
+import { zoneForPoint } from "../../../../packages/shared/geo.ts";
 import { useLang } from "../lib/i18n.ts";
 import { useSession } from "../lib/session.ts";
 import { streamChat } from "../lib/chat.ts";
@@ -20,21 +21,38 @@ interface Item {
 
 const uid = () => Math.random().toString(36).slice(2);
 
+// Chat survives a reload (the server keeps the model-side history per session).
+function loadItems(sessionId: string): Item[] {
+  try {
+    return JSON.parse(sessionStorage.getItem(`nibiru.chat.${sessionId}`) ?? "[]") as Item[];
+  } catch {
+    return [];
+  }
+}
+function saveItems(sessionId: string, items: Item[]) {
+  try { sessionStorage.setItem(`nibiru.chat.${sessionId}`, JSON.stringify(items.slice(-60))); } catch { /* storage full/blocked */ }
+}
+
 export function FanApp() {
   const { lang, setLang, t } = useLang();
   const { sessionId, position, setPosition, resetSession } = useSession();
-  const [items, setItems] = useState<Item[]>([]);
+  const [items, setItems] = useState<Item[]>(() => loadItems(sessionId));
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<null | { mode: "view"; card: MapCard | null } | { mode: "pick" }>(null);
   const [reportOpen, setReportOpen] = useState(false);
+  const [zones, setZones] = useState<Zone[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  useEffect(() => { api<Zone[]>("/api/zones").then(setZones).catch(() => {}); }, []);
+  const zoneName = position ? zoneForPoint(position.x, position.y, zones)?.name : null;
+
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [items]);
+    if (!items.some((i) => i.streaming)) saveItems(sessionId, items);
+  }, [items, sessionId]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -84,6 +102,7 @@ export function FanApp() {
   async function newChat() {
     abortRef.current?.abort();
     await api("/api/chat/reset", { method: "POST", json: { session_id: sessionId } }).catch(() => {});
+    try { sessionStorage.removeItem(`nibiru.chat.${sessionId}`); } catch { /* ignore */ }
     resetSession();
     setItems([]);
   }
@@ -92,15 +111,18 @@ export function FanApp() {
     <div className="mx-auto flex h-[100dvh] max-w-md flex-col bg-gradient-to-b from-night-2 via-night to-night">
       {/* Header */}
       <header className="flex items-center gap-2 border-b border-white/10 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <button onClick={newChat} title={t.newChat} className="text-left leading-tight">
+        <div className="shrink-0 leading-tight">
           <span className="block text-lg font-bold tracking-wide">NIBIRU</span>
           <span className="block text-[11px] uppercase tracking-[0.2em] text-pink-soft">Live Copilot</span>
-        </button>
+        </div>
         <div className="flex-1" />
-        <button onClick={() => setSheet({ mode: "pick" })}
-          className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium ${position ? "bg-night-3 text-white" : "bg-pink text-white animate-pulse"}`}>
-          📍 {position ? t.locationSet : t.imHere}
+        <button onClick={() => setSheet({ mode: "pick" })} title={t.setLocation}
+          className={`flex min-w-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium ${position ? "bg-night-3 text-white" : "animate-pulse bg-pink text-white"}`}>
+          <span>📍</span><span className="truncate">{position ? (zoneName ?? t.locationSet) : t.imHere}</span>
         </button>
+        {items.length > 0 && (
+          <button onClick={newChat} title={t.newChat} aria-label={t.newChat} className="rounded-full bg-night-3 px-2.5 py-1.5 text-sm">↺</button>
+        )}
         <button onClick={() => setSheet({ mode: "view", card: null })} className="rounded-full bg-night-3 px-3 py-1.5 text-sm" aria-label={t.map}>🗺️</button>
         <button onClick={() => setLang(lang === "ro" ? "en" : "ro")} className="rounded-full bg-night-3 px-2.5 py-1.5 text-xs font-bold">
           {lang === "ro" ? "EN" : "RO"}
