@@ -7,14 +7,31 @@ import type { Strings } from "../lib/i18n.ts";
 
 type Pt = { x: number; y: number };
 
+/** Points the map should frame: POIs, the user and the whole walking route. */
+function cardFocus(card: MapCard, user: Pt | null): Pt[] {
+  return [
+    ...card.pois.map((p) => ({ x: p.x, y: p.y })),
+    ...(user ? [user] : []),
+    ...(card.route?.points ?? []).map(([x, y]) => ({ x, y })),
+  ];
+}
+
 function CardLayers({ card, user, big }: { card: MapCard; user: Pt | null; big?: boolean }) {
   const target = card.pois[0];
   return (
     <>
-      {user && target && (
+      {user && target && card.route?.points.length ? (
+        <>
+          {/* walking path: white casing + pink line */}
+          <Polyline positions={card.route.points.map(([x, y]) => toLatLng(x, y))}
+            pathOptions={{ color: "#ffffff", weight: big ? 9 : 7, opacity: 0.9, lineCap: "round", lineJoin: "round" }} />
+          <Polyline positions={card.route.points.map(([x, y]) => toLatLng(x, y))}
+            pathOptions={{ color: "#ec1c8c", weight: big ? 5 : 4, opacity: 1, lineCap: "round", lineJoin: "round" }} />
+        </>
+      ) : user && target ? (
         <Polyline positions={[toLatLng(user.x, user.y), toLatLng(target.x, target.y)]}
           pathOptions={{ color: "#ec1c8c", weight: big ? 4 : 3, dashArray: "8 8", opacity: 0.95 }} />
-      )}
+      ) : null}
       {card.pois.map((p, i) => (
         <Marker key={p.id} position={toLatLng(p.x, p.y)} zIndexOffset={1000 - i}
           icon={poiIcon(p.category, null, { size: i === 0 ? (big ? 36 : 30) : 24, highlight: i === 0 })}>
@@ -30,7 +47,7 @@ function CardLayers({ card, user, big }: { card: MapCard; user: Pt | null; big?:
 export function MapCardView({ card, t, onOpen }: { card: MapCard; t: Strings; onOpen: () => void }) {
   const user = card.user;
   const target = card.pois[0];
-  const focus = [...card.pois.map((p) => ({ x: p.x, y: p.y })), ...(user ? [user] : [])];
+  const focus = cardFocus(card, user);
   const mins = target?.distance_m != null ? Math.max(1, Math.round(target.distance_m / 75)) : null;
   return (
     <button onClick={onOpen} className="block w-full overflow-hidden rounded-2xl border border-white/10 bg-night-3 text-left shadow-lg">
@@ -63,7 +80,7 @@ export function FullMap({ card, user, mode, t, onClose, onPickPosition }: {
   onClose: () => void;
   onPickPosition: (p: Pt) => void;
 }) {
-  const focus = card ? [...card.pois.map((p) => ({ x: p.x, y: p.y })), ...(user ? [user] : [])] : user ? [user] : undefined;
+  const focus = card ? cardFocus(card, user) : user ? [user] : undefined;
   return (
     <div className="fixed inset-0 z-[2000] flex flex-col bg-night">
       <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">

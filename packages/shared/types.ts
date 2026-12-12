@@ -109,6 +109,8 @@ export interface AlertEvidence {
 export interface MapCard {
   pois: { id: string; name: string; category: PoiCategory; x: number; y: number; distance_m: number | null }[];
   user: { x: number; y: number } | null;
+  /** Walking path from the user to pois[0] (image pixels), when the user's position is known. */
+  route?: { points: [number, number][]; distance_m: number } | null;
 }
 
 /** Server-sent events emitted by POST /api/chat */

@@ -10,6 +10,7 @@ import { fmtLocal, now } from "../clock.ts";
 import { db } from "../db.ts";
 import { loadKbChunks } from "../sync.ts";
 import { insertIncident } from "../store.ts";
+import { walkingMeters, walkingRoute } from "../route.ts";
 import { fuzzyScore } from "./fuzzy.ts";
 
 export interface ToolContext {
@@ -21,10 +22,10 @@ export interface ToolContext {
 
 // ---------- helpers ----------
 const WALK_M_PER_MIN = 75;
-const meters = (px: number) => Math.round(px * env.pxToM);
 
 function poiOut(p: Poi, user: ToolContext["user"]) {
-  const d = user && p.x != null && p.y != null ? meters(distancePx(user, { x: p.x, y: p.y })) : null;
+  // Walking distance along the alleys (A* on the walk grid), not the straight line.
+  const d = user && p.x != null && p.y != null ? walkingMeters(user, { x: p.x, y: p.y }) : null;
   return {
     id: p.id,
     name: p.name,
@@ -240,6 +241,9 @@ const impl: { [K in ToolName]: (input: z.infer<Defs[K]["schema"]>, ctx: ToolCont
       .filter((p) => p.category === input.category && p.x != null && p.y != null)
       .map((p) => ({ p, d: distancePx(origin, { x: p.x!, y: p.y! }) }))
       .sort((a, b) => a.d - b.d)
+      .slice(0, 6) // straight-line shortlist, then re-rank by real walking distance
+      .map(({ p }) => ({ p, w: walkingMeters(origin, { x: p.x!, y: p.y! }) }))
+      .sort((a, b) => a.w - b.w)
       .slice(0, input.limit ?? 3)
       .map(({ p }) => poiOut(p, origin));
     return list.length ? { from: origin, results: list } : { results: [], note: "Nu există astfel de locuri pe hartă." };
@@ -281,10 +285,12 @@ const impl: { [K in ToolName]: (input: z.infer<Defs[K]["schema"]>, ctx: ToolCont
         category: p.category,
         x: p.x!,
         y: p.y!,
-        distance_m: user ? meters(distancePx(user, { x: p.x!, y: p.y! })) : null,
+        distance_m: user ? walkingMeters(user, { x: p.x!, y: p.y! }) : null,
       }));
     if (!pois.length) return { error: "Niciun POI valid/plasat pe hartă pentru id-urile date." };
-    ctx.emitMap({ pois, user });
+    const r = user ? walkingRoute(user, pois[0]) : null;
+    const route = r ? { points: r.points.map(([x, y]) => [Math.round(x), Math.round(y)] as [number, number]), distance_m: Math.round(r.lengthPx * env.pxToM) } : null;
+    ctx.emitMap({ pois, user, route });
     return { shown: pois.map((p) => p.name) };
   },
 
