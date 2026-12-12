@@ -7,6 +7,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { MapCard, Poi, PoiCategory } from "../../../../packages/shared/types.ts";
 import { MAP_IMAGE } from "../lib/map.ts";
 import { api } from "../lib/api.ts";
+import { useLang } from "../lib/i18n.ts";
 
 type Pt = { x: number; y: number };
 const W = MAP_IMAGE.width;
@@ -21,22 +22,22 @@ const loadPois = () => (poisPromise ??= api<Poi[]>("/api/pois").catch(() => []))
  * Category filters (like the official app's top bar). All off by default: the map only highlights the route and the
  * destination chosen in the chat; tapping a filter shows that category's pins. `label: null` = use the legend number.
  */
-export const FILTERS: { id: string; icon: string; name: string; color: string; label: string | null; categories: PoiCategory[] }[] = [
-  { id: "venues", icon: "🎤", name: "Scene / arene", color: "#8b2fa8", label: null, categories: ["venue", "music_spot"] },
-  { id: "medical", icon: "➕", name: "Medical", color: "#ef4444", label: "+", categories: ["facility_medical"] },
-  { id: "food", icon: "🍴", name: "Mâncare", color: "#c2410c", label: null, categories: ["food"] },
-  { id: "cafe", icon: "☕", name: "Cafenele", color: "#92400e", label: null, categories: ["cafe"] },
-  { id: "shopping", icon: "🛍️", name: "Shopping", color: "#db2777", label: null, categories: ["fashion"] },
-  { id: "bars", icon: "🍸", name: "Baruri", color: "#6b1b7c", label: "🍸", categories: ["facility_bar"] },
-  { id: "toilets", icon: "🚻", name: "Toalete", color: "#4cc3c9", label: "WC", categories: ["facility_toilet"] },
-  { id: "water", icon: "💧", name: "Apă", color: "#1e9be0", label: "💧", categories: ["facility_water"] },
-  { id: "entrances", icon: "🚪", name: "Intrări", color: "#f0b429", label: "→", categories: ["entrance"] },
-  { id: "transport", icon: "🚌", name: "Transport / parcare", color: "#10b981", label: "🚌", categories: ["transport", "parking"] },
-  { id: "lockers", icon: "🔒", name: "Lockere", color: "#475569", label: "🔒", categories: ["facility_locker"] },
-  { id: "atm", icon: "💳", name: "ATM / Top-up", color: "#475569", label: "💳", categories: ["facility_atm"] },
-  { id: "info", icon: "ℹ️", name: "Info / MAI / VIP", color: "#475569", label: "i", categories: ["facility_info"] },
-  { id: "experiences", icon: "🎡", name: "Experiențe / sport", color: "#9b34c8", label: null, categories: ["experience", "sport"] },
-  { id: "partners", icon: "⭐", name: "Parteneri", color: "#ec1c8c", label: null, categories: ["partner"] },
+export const FILTERS: { id: string; icon: string; name: string; short: { ro: string; en: string }; color: string; label: string | null; categories: PoiCategory[] }[] = [
+  { id: "venues", icon: "🎤", name: "Scene / arene", short: { ro: "Scene", en: "Stages" }, color: "#8b2fa8", label: null, categories: ["venue", "music_spot"] },
+  { id: "medical", icon: "➕", name: "Medical", short: { ro: "Medical", en: "Medical" }, color: "#ef4444", label: "+", categories: ["facility_medical"] },
+  { id: "food", icon: "🍴", name: "Mâncare", short: { ro: "Mâncare", en: "Food" }, color: "#c2410c", label: null, categories: ["food"] },
+  { id: "cafe", icon: "☕", name: "Cafenele", short: { ro: "Cafenele", en: "Cafés" }, color: "#92400e", label: null, categories: ["cafe"] },
+  { id: "shopping", icon: "🛍️", name: "Shopping", short: { ro: "Shopping", en: "Shopping" }, color: "#db2777", label: null, categories: ["fashion"] },
+  { id: "bars", icon: "🍸", name: "Baruri", short: { ro: "Baruri", en: "Bars" }, color: "#6b1b7c", label: "🍸", categories: ["facility_bar"] },
+  { id: "toilets", icon: "🚻", name: "Toalete", short: { ro: "Toalete", en: "Toilets" }, color: "#4cc3c9", label: "WC", categories: ["facility_toilet"] },
+  { id: "water", icon: "💧", name: "Apă", short: { ro: "Apă", en: "Water" }, color: "#1e9be0", label: "💧", categories: ["facility_water"] },
+  { id: "entrances", icon: "🚪", name: "Intrări", short: { ro: "Intrări", en: "Entrances" }, color: "#f0b429", label: "→", categories: ["entrance"] },
+  { id: "transport", icon: "🚌", name: "Transport / parcare", short: { ro: "Transport", en: "Transport" }, color: "#10b981", label: "🚌", categories: ["transport", "parking"] },
+  { id: "lockers", icon: "🔒", name: "Lockere", short: { ro: "Lockere", en: "Lockers" }, color: "#475569", label: "🔒", categories: ["facility_locker"] },
+  { id: "atm", icon: "💳", name: "ATM / Top-up", short: { ro: "ATM", en: "ATM" }, color: "#475569", label: "💳", categories: ["facility_atm"] },
+  { id: "info", icon: "ℹ️", name: "Info / MAI / VIP", short: { ro: "Info", en: "Info" }, color: "#475569", label: "i", categories: ["facility_info"] },
+  { id: "experiences", icon: "🎡", name: "Experiențe / sport", short: { ro: "Experiențe", en: "Experiences" }, color: "#9b34c8", label: null, categories: ["experience", "sport"] },
+  { id: "partners", icon: "⭐", name: "Parteneri", short: { ro: "Parteneri", en: "Partners" }, color: "#ec1c8c", label: null, categories: ["partner"] },
 ];
 const filterFor = (c: PoiCategory) => FILTERS.find((f) => f.categories.includes(c));
 
@@ -145,6 +146,7 @@ async function voxelize(url: string) {
 
 export default function Map3D({ card, user, className }: { card?: MapCard | null; user?: Pt | null; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
+  const { lang } = useLang();
   const [active, setActive] = useState<Set<string>>(() => new Set()); // no category highlighted by default
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -392,15 +394,16 @@ export default function Map3D({ card, user, className }: { card?: MapCard | null
   return (
     <div className={`relative ${className ?? "h-full w-full"}`}>
       <div ref={host} className="h-full w-full overflow-hidden" />
-      {/* Category filters (official-app style): icon buttons, all off by default */}
+      {/* Category filters (official-app style): icon + name pills, all off by default */}
       <div className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto px-3 py-3 [scrollbar-width:none]">
         {FILTERS.map((f) => {
           const on = active.has(f.id);
           return (
-            <button key={f.id} onClick={() => toggle(f.id)} title={f.name} aria-label={f.name} aria-pressed={on}
-              className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-xl shadow-lg transition ${on ? "bg-night-2" : "bg-night-2/80 opacity-60 hover:opacity-90"}`}
-              style={{ border: `2px solid ${on ? f.color : "transparent"}`, boxShadow: on ? `0 0 14px ${f.color}` : undefined }}>
-              {f.icon}
+            <button key={f.id} onClick={() => toggle(f.id)} title={f.name} aria-pressed={on}
+              className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium shadow-lg transition ${on ? "bg-night-2 text-white" : "bg-night-2/85 text-white/75 hover:text-white"}`}
+              style={{ border: `2px solid ${on ? f.color : "rgba(255,255,255,0.12)"}`, boxShadow: on ? `0 0 14px ${f.color}` : undefined }}>
+              <span className="text-base leading-none">{f.icon}</span>
+              <span className="whitespace-nowrap">{f.short[lang]}</span>
             </button>
           );
         })}
