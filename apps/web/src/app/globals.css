@@ -1,8 +1,7 @@
 @import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
 
-@theme {
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+@theme inline {
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --color-night: #14051f;
   --color-night-2: #1f0a30;
   --color-night-3: #2c1145;
@@ -12,7 +11,7 @@
   --color-lime: #a4f590;
 }
 
-html, body, #root { height: 100%; }
+html, body { height: 100%; }
 body { @apply bg-night text-white font-sans antialiased; }
 .leaflet-container { background: #a4f590; font-family: inherit; }
 .leaflet-div-icon { background: transparent; border: none; }

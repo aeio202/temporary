@@ -49,7 +49,7 @@ export function poiIcon(
     className: "",
     iconSize: [s, s],
     iconAnchor: [s / 2, s / 2],
-    html: `<div style="width:${s}px;height:${s}px;border-radius:9999px;background:${st.color};color:#fff;display:flex;align-items:center;justify-content:center;font:600 ${fontSize}px/1 'Space Grotesk',sans-serif;border:2px solid #fff;${ring}opacity:${opts.dim ? 0.45 : 1}">${text}</div>`,
+    html: `<div style="width:${s}px;height:${s}px;border-radius:9999px;background:${st.color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:${fontSize}px;line-height:1;font-family:inherit;border:2px solid #fff;${ring}opacity:${opts.dim ? 0.45 : 1}">${text}</div>`,
   });
 }
 

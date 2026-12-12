@@ -1,12 +1,9 @@
-# Build from the repo root so npm workspaces + packages/shared resolve.
+# Next.js on Netlify (OpenNext adapter is applied automatically). The base is the web workspace;
+# Netlify installs from the repo root because of the npm workspaces lockfile.
 [build]
-  command = "npm run build -w apps/web"
-  publish = "apps/web/dist"
+  base = "apps/web"
+  command = "npm run build"
+  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "24"
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200

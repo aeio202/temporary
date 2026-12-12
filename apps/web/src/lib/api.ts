@@ -1,5 +1,5 @@
-// Base URL of the server. Empty in dev: Vite proxies /api to the server.
-export const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+// Base URL of the API server. Empty = same origin (Next rewrites /api to the Express server).
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 export async function api<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const { json, ...rest } = init ?? {};

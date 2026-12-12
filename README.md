@@ -7,7 +7,7 @@ AI layer for the NIBIRU resort app (HACKSTAGE 2026 · Live & Festivals). **One b
 - **The pitch:** every fan message is a sensor. Messages are classified (intent, zone, urgency); spikes per zone raise alerts for the ops team.
 
 ```
-apps/web             React + Vite + TS + Tailwind + react-leaflet   (Netlify)
+apps/web             Next.js 16 (App Router) + TS + Tailwind + react-leaflet   (Netlify)
 apps/server          Node + Express + TS, runs .ts directly         (Railway)
 packages/shared      types + geometry shared by both (plain TS, relative imports)
 supabase/migrations  SQL schema
@@ -24,20 +24,20 @@ scripts/             dev runner, map stitcher
 4. `cp .env.example .env` and fill in:
    - `ANTHROPIC_API_KEY` (server only)
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server only)
-   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (browser, read-only via RLS)
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (browser, read-only via RLS)
 5. `npm run seed` loads zones, POIs, events and the KB into Supabase.
-6. `npm run dev` starts the server on :8787 and the web app on :5173 (Vite proxies `/api`).
+6. `npm run dev` starts the server on :8787 and the web app on :5173 (Next rewrites `/api` to the server).
 
 Open <http://localhost:5173>: `/app` (fan), `/staff` (dashboard), `/staff?demo=1` (demo controls), `/admin/pois` (POI & zone editor).
 
-Without Supabase the fan chat still works from `data/*.json` (writes are skipped). Without an Anthropic key the chat is disabled and classification falls back to keyword rules.
+Without Supabase the fan chat still works from `data/*.json` (writes go to server memory). Without an Anthropic key the chat runs on the offline keyword router and classification on keyword rules.
 
 ## Scripts
 
 | command | what |
 |---|---|
 | `npm run dev` | server + web in watch mode |
-| `npm run typecheck` / `npm run build` | typecheck both, build web to `apps/web/dist` |
+| `npm run typecheck` / `npm run build` | typecheck both, `next build` the web app (`apps/web/.next`) |
 | `npm run seed` | upsert `data/` into Supabase |
 | `npm run simulate` | start the scripted demo timeline on the running server (`-- --speed 2`, `-- --reset`) |
 | `python scripts/stitch-map.py` | rebuild the map image from the screenshots in `assets/` |
@@ -45,7 +45,7 @@ Without Supabase the fan chat still works from `data/*.json` (writes are skipped
 ## Deploy
 
 - **Railway (server):** root = repo, start command `npm run start`, set the server env vars and `CORS_ORIGINS=https://<your-site>.netlify.app`.
-- **Netlify (web):** `netlify.toml` at the repo root builds `apps/web` from the root (so workspaces resolve). Set `VITE_API_URL=https://<railway-app>.up.railway.app` and the `VITE_SUPABASE_*` vars.
+- **Netlify (web):** `netlify.toml` at the repo root builds `apps/web` from the root (so workspaces resolve). Netlify detects Next.js automatically. Set `NEXT_PUBLIC_API_URL=https://<railway-app>.up.railway.app` (or `API_PROXY_TARGET` to keep same-origin `/api` via the rewrite) and the `NEXT_PUBLIC_SUPABASE_*` vars.
 
 ## Demo
 

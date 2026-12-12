@@ -1,7 +1,8 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+// Literal process.env.NEXT_PUBLIC_* accesses so Next inlines them at build time.
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 /** Browser client with the anon key: read-only (RLS), used for Realtime on the staff dashboard. */
 export const supabase: SupabaseClient | null =
