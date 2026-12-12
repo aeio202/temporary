@@ -1,31 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { MapContainer, TileLayer, Polygon, Circle, Marker, Tooltip, LayerGroup, useMap, useMapEvents } from 'react-leaflet';
+import { useEffect, useMemo } from 'react';
+import { MapContainer, ImageOverlay, Polygon, Circle, Marker, Tooltip, LayerGroup, useMap, useMapEvents } from 'react-leaflet';
 import L from '../lib/leafletGlobal.js';
 import HeatLayer from './HeatLayer.jsx';
 import CameraLayer from './CameraLayer.jsx';
 import IncidentLayer from './IncidentLayer.jsx';
 import { DENSITY_SCALE } from './HeatLayer.jsx';
 import { metersPerDegLon } from '../lib/geo.js';
-import { PERIMETER, LANDMARKS, landmarkName, landmarkPosition } from '../data/venue.js';
+import { PERIMETER, LANDMARKS, MAP_IMAGE, landmarkName, landmarkPosition } from '../data/venue.js';
 import { alertLabel, hotspotKey, layerByKey, clockAt } from '../lib/format.js';
-
-// Basemaps, both free and keyless. Esri Dark Gray is dark out of the box;
-// if its tiles fail, we switch to OpenStreetMap darkened with a CSS filter (.tiles-dark-fallback).
-const BASEMAPS = {
-  primary: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
-    maxNativeZoom: 16,
-    className: '',
-  },
-  fallback: {
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
-    maxNativeZoom: 19,
-    className: 'tiles-dark-fallback',
-  },
-};
-const TILE_ERRORS_BEFORE_FALLBACK = 4;
 
 const landmarkIcon = (name) =>
   L.divIcon({ className: 'landmark', html: `<span>${name}</span>`, iconSize: null });
@@ -43,27 +25,36 @@ function hotspotPosition(h) {
   return landmarkPosition(h.reper);
 }
 
-export function Basemap() {
-  const [mode, setMode] = useState('primary');
-  const errors = useRef(0);
-  const cfg = BASEMAPS[mode];
+// Official NIBIRU festival map as the basemap: one image, no tile server, works offline.
+// 'night' is recolored for the dark dashboard so the heatmap stays readable; 'day' keeps the original colors.
+export function Basemap({ variant = 'night' }) {
   return (
-    <TileLayer
-      key={mode}
-      url={cfg.url}
-      attribution={cfg.attribution}
-      maxNativeZoom={cfg.maxNativeZoom}
-      maxZoom={20}
-      className={cfg.className}
-      eventHandlers={{
-        tileerror: () => {
-          if (mode !== 'primary') return;
-          errors.current += 1;
-          if (errors.current >= TILE_ERRORS_BEFORE_FALLBACK) setMode('fallback');
-        },
-      }}
+    <ImageOverlay
+      url={MAP_IMAGE[variant]}
+      bounds={MAP_IMAGE.bounds}
+      attribution={MAP_IMAGE.attribution}
+      className={`venue-map ${variant}`}
+      interactive={false}
     />
   );
+}
+
+// Phone layout: once the container has its final size, fit the venue into the strip
+// between the Demo pill and the time slider + bottom sheet.
+function PhoneFit({ bounds }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!window.matchMedia('(max-width: 760px)').matches) return;
+    const t = setTimeout(() => {
+      map.invalidateSize();
+      const slider = document.querySelector('.timeslider')?.getBoundingClientRect();
+      const box = map.getContainer().getBoundingClientRect();
+      const bottom = slider ? Math.max(0, box.bottom - slider.top) + 8 : Math.round(box.height * 0.45);
+      map.fitBounds(bounds, { paddingTopLeft: [6, 48], paddingBottomRight: [6, bottom], animate: false });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [map, bounds]);
+  return null;
 }
 
 // Pans to the focused hotspot and clears focus when the empty map is clicked.
@@ -117,7 +108,12 @@ export function DensityLegend() {
 }
 
 export default function MapView({ tick, layerKey, layerOpacity, cameras, blindZones, analysis, show, focusedHotspot, onFocusHotspot, incidentFocus, dangerAlerts = [], acks = {} }) {
-  const bounds = useMemo(() => L.latLngBounds(PERIMETER).pad(0.08), []);
+  const bounds = useMemo(() => L.latLngBounds(PERIMETER).pad(0.04), []);
+  // Phone layout: fit the venue into the strip between the Demo pill and the time slider + bottom sheet,
+  // and let the view go past the map's south edge (that part sits under the sheet).
+  const isPhone = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
+  const maxBounds = useMemo(() => L.latLngBounds(MAP_IMAGE.bounds).pad(isPhone ? 3 : 0.03), [isPhone]);
+
   const points = tick?.straturi?.[layerKey];
   // Areas only seen by backup cameras / phone estimates (incredere_scazuta < 0.55) are drawn dimmer.
   const dimmedPoints = useMemo(() => {
@@ -138,11 +134,23 @@ export default function MapView({ tick, layerKey, layerOpacity, cameras, blindZo
   const focusedPos = focused ? hotspotPosition(focused) : null;
 
   return (
-    <MapContainer bounds={bounds} preferCanvas zoomControl={false} className="map" attributionControl>
-      <Basemap />
+    <MapContainer
+      bounds={bounds}
+      maxBounds={maxBounds}
+      maxBoundsViscosity={1}
+      minZoom={14.5}
+      maxZoom={19}
+      zoomSnap={0.25}
+      preferCanvas
+      zoomControl={false}
+      className="map"
+      attributionControl
+    >
+      <Basemap variant="night" />
+      <PhoneFit bounds={bounds} />
       <FocusController focusedPos={focusedPos} onClear={() => onFocusHotspot(null)} />
 
-      <Polygon positions={PERIMETER} interactive={false} pathOptions={{ color: '#94a3b8', weight: 1.5, dashArray: '2 6', fill: false }} />
+      <Polygon positions={PERIMETER} interactive={false} pathOptions={{ color: '#ffa0d1', weight: 1.5, opacity: 0.55, dashArray: '2 7', fill: false }} />
 
       {show.heat && <HeatLayer points={dimmedPoints} opacity={layerOpacity} />}
 
@@ -152,7 +160,7 @@ export default function MapView({ tick, layerKey, layerOpacity, cameras, blindZo
             key={`lc-${i}-${p.lat}-${p.lon}`}
             center={[p.lat, p.lon]}
             radius={35}
-            pathOptions={{ color: '#e2e8f0', weight: 1, dashArray: '3 4', fillColor: '#cbd5e1', fillOpacity: (1 - p.incredere) * 0.55 }}
+            pathOptions={{ color: '#e9dcf2', weight: 1, dashArray: '3 4', fillColor: '#bfaed0', fillOpacity: (1 - p.incredere) * 0.5 }}
           >
             <Tooltip>Low confidence: {Math.round(p.incredere * 100)}%</Tooltip>
           </Circle>

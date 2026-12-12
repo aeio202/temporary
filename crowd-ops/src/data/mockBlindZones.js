@@ -14,7 +14,7 @@ const ZONES = [
   {
     id: 'zo_02',
     poligon: [at(-115, 45), at(-60, 45), at(-60, 30), at(-105, -5), at(-120, 10)],
-    motiv: 'Between cam_01 and cam_02: Food Court tent blocks the view',
+    motiv: 'West of Central Bar: ride structures block the cam_01 and cam_02 view',
   },
   {
     id: 'zo_03',

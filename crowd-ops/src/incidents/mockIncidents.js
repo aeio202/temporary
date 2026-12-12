@@ -8,15 +8,15 @@ const at = (east, north) => offsetLatLng(VENUE_CENTER, east, north).map((v) => +
 // Staff is NOT part of the incident contract: it is the dispatcher's own roster.
 // busy_with = incident_id or null; availability = 'available' | 'busy' | 'break'.
 export const INITIAL_STAFF = [
-  { id: 'MED-1', name: 'Medic 1', role: 'medical', pos: at(-160, 85), busy_with: null, availability: 'available' },
+  { id: 'MED-1', name: 'Medic 1', role: 'medical', pos: at(-262, 62), busy_with: null, availability: 'available' },
   { id: 'MED-2', name: 'Medic 2', role: 'medical', pos: at(150, 20), busy_with: null, availability: 'available' },
   { id: 'MED-3', name: 'Medic 3', role: 'medical', pos: at(-60, -90), busy_with: null, availability: 'available' },
-  { id: 'MED-4', name: 'Medic 4', role: 'medical', pos: at(215, 75), busy_with: 'INC-1040', availability: 'busy' },
-  { id: 'SEC-1', name: 'Security 1', role: 'security', pos: at(-250, 140), busy_with: null, availability: 'available' },
+  { id: 'MED-4', name: 'Medic 4', role: 'medical', pos: at(215, 110), busy_with: 'INC-1040', availability: 'busy' },
+  { id: 'SEC-1', name: 'Security 1', role: 'security', pos: at(-250, 165), busy_with: null, availability: 'available' },
   { id: 'SEC-2', name: 'Security 2', role: 'security', pos: at(-200, 120), busy_with: 'INC-1042', availability: 'busy' },
-  { id: 'SEC-3', name: 'Security 3', role: 'security', pos: at(210, 100), busy_with: null, availability: 'available' },
+  { id: 'SEC-3', name: 'Security 3', role: 'security', pos: at(185, 135), busy_with: null, availability: 'available' },
   { id: 'SEC-4', name: 'Security 4', role: 'security', pos: at(120, -150), busy_with: 'INC-1040', availability: 'busy' },
-  { id: 'CLN-1', name: 'Cleaning 1', role: 'cleaning', pos: at(30, -10), busy_with: 'INC-1041', availability: 'busy' },
+  { id: 'CLN-1', name: 'Cleaning 1', role: 'cleaning', pos: at(-30, 15), busy_with: 'INC-1041', availability: 'busy' },
 ];
 
 // Exact team contract keys:
@@ -28,7 +28,7 @@ export const INITIAL_INCIDENTS = [
     incident_id: 'INC-1040',
     tip: 'medical',
     prioritate: 'normal',
-    ...latLon(at(225, 85)),
+    ...latLon(at(220, 108)),
     reper: 'Main Stage',
     status: 'on_site',
     atribuit_la: ['MED-4', 'SEC-4'],
@@ -47,7 +47,7 @@ export const INITIAL_INCIDENTS = [
     incident_id: 'INC-1041',
     tip: 'cleaning',
     prioritate: 'normal',
-    ...latLon(at(45, 5)),
+    ...latLon(at(-28, 20)),
     reper: 'Central Bar',
     status: 'in_progress',
     atribuit_la: ['CLN-1'],
@@ -64,7 +64,7 @@ export const INITIAL_INCIDENTS = [
     incident_id: 'INC-1042',
     tip: 'security',
     prioritate: 'high',
-    ...latLon(at(-255, 150)),
+    ...latLon(at(-255, 172)),
     reper: 'North Gate',
     status: 'en_route',
     atribuit_la: ['SEC-2'],
@@ -82,7 +82,7 @@ export const INITIAL_INCIDENTS = [
     incident_id: 'INC-1043',
     tip: 'cleaning',
     prioritate: 'normal',
-    ...latLon(at(-95, -55)),
+    ...latLon(at(60, 62)),
     reper: 'Food Court',
     status: 'queued',
     atribuit_la: [],

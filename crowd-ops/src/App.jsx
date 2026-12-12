@@ -22,7 +22,8 @@ export default function App() {
   const [layerKey, setLayerKey] = useState('acum');
   const [show, setShow] = useState({ heat: true, confidence: true, cameras: true, blind: true, incidents: true });
   const [focusedHotspot, setFocusedHotspot] = useState(null);
-  const [tab, setTab] = useState('alerts'); // right sidebar: 'alerts' | 'incidents'
+  const [tab, setTab] = useState('alerts'); // right sidebar: 'alerts' | 'incidents' | 'chat'
+  const [sheet, setSheet] = useState('peek'); // phone layout: sidebar is a bottom sheet, 'peek' | 'full'
   const [incidentFocus, setIncidentFocus] = useState(null); // { kind: 'incident', id, nonce }
   const { triggerMedical } = useIncidents();
 
@@ -81,7 +82,7 @@ export default function App() {
   const layerOpacity = 0.35 + 0.65 * confidence;
 
   return (
-    <div className="app">
+    <div className={`app sheet-${sheet}`}>
       <TopBar
         tick={tick}
         status={status}
@@ -128,6 +129,8 @@ export default function App() {
           dangerAlerts={dangerAlerts}
           acks={acks}
           onAck={ack}
+          sheet={sheet}
+          onSheet={setSheet}
         />
       </main>
     </div>

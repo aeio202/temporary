@@ -59,7 +59,7 @@ export default function IncidentLayer({ focus }) {
                 interactive={false}
                 pathOptions={{ color: '#f8fafc', weight: 1.5, opacity: 0.7, dashArray: '4 6' }}
               />
-              <CircleMarker center={s.pos} radius={5} pathOptions={{ color: '#0b1020', weight: 1.5, fillColor: '#f8fafc', fillOpacity: 1 }}>
+              <CircleMarker center={s.pos} radius={5} pathOptions={{ color: '#0a0613', weight: 1.5, fillColor: '#f8fafc', fillOpacity: 1 }}>
                 <Tooltip direction="top" offset={[0, -4]}>
                   {s.name} → {inc.incident_id}
                 </Tooltip>
