@@ -12,8 +12,7 @@ import { IMAGE_BOUNDS } from "../lib/map.ts";
 import { HomeButton } from "../components/HomeButton.tsx";
 import type { Overlay3D } from "../components/Map3D.tsx";
 import { buildCameras3D, rasterCanvas, type Cameras3D, type Cameras3DState } from "../components/Cameras3D.ts";
-import { ALERT_DENSITY, DENSITY_CLASSES, densityClass, heatRaster, snapshotFields, type HeatRaster, type SnapshotCamera, type SnapshotFile } from "../../../../packages/shared/cameras/heatmap.ts";
-import { multiCentroid } from "../../../../packages/shared/cameras/geometry.ts";
+import { densityClass, densityScale, heatRaster, hotspots, snapshotFields, type DensityScale, type HeatRaster, type Hotspot, type SnapshotCamera, type SnapshotFile } from "../../../../packages/shared/cameras/heatmap.ts";
 
 const Map3D = lazy(() => import("../components/Map3D.tsx"));
 const NO_FILTERS = new Set<string>();
@@ -21,6 +20,8 @@ const NO_FILTERS = new Set<string>();
 type GridMode = "off" | "proprietar" | "calitate" | "redundanta";
 type Tab = "camere" | "aglomeratie" | "zone" | "sugestii" | "date";
 type CrowdField = ReturnType<typeof snapshotFields>[number];
+/** A group of cells above the alert threshold, with the camera that owns its densest cell. */
+type CrowdSpot = Hotspot & { owner: string | null; field: CrowdField | null };
 const ZONE_LABEL: Record<string, string> = {
   main_stage: "Central Stage", arena: "Nibiru Arena", scena_promenada: "Scena 01", bar_main: "bar lângă Central Stage", bar_arena: "bar lângă Arena",
   food_court: "food court", promenada: "promenadă", atractii: "atracții", poarta: "poartă", piata_intrare: "piața de la intrare", plaja: "spre plajă",
@@ -72,11 +73,37 @@ export function Cameras() {
   // Owned fields of the snapshot in map metres; the heatmap leaves out the cameras that are down (no data there).
   const crowd = useMemo(() => (plan && snap ? snapshotFields(snap, plan.toMap) : null), [plan, snap]);
   const crowdBy = useMemo(() => new Map((crowd ?? []).map((f) => [f.cam.camera_aplicatie, f])), [crowd]);
+  const scale = useMemo(() => densityScale(snap), [snap]);
+  // Local density: one value per 5 m cell (by r·cols + c), NaN where there is no data. Cells of the cameras that are
+  // down lose their data (no count there), which is what the heatmap and the hotspots show.
+  const cellDens = useMemo(() => {
+    if (!plan || !snap) return null;
+    const a = new Float32Array(plan.grid.coloane * plan.grid.randuri).fill(NaN);
+    for (const c of plan.grid.celule) { const d = snap.densitate_celule_m2[c.id]; if (d !== undefined) a[c.r * plan.grid.coloane + c.c] = d; }
+    return a;
+  }, [plan, snap]);
+  const liveDens = useMemo(() => {
+    if (!plan || !cellDens || !down.size) return cellDens;
+    const a = Float32Array.from(cellDens);
+    for (const c of plan.grid.celule) if (c.proprietar && down.has(c.proprietar)) a[c.r * plan.grid.coloane + c.c] = NaN;
+    return a;
+  }, [plan, cellDens, down]);
+  const hot = useMemo<CrowdSpot[]>(() => {
+    if (!plan || !liveDens) return [];
+    return hotspots(liveDens, plan.grid.coloane, plan.grid.randuri, plan.grid.celula_m, scale.alert).map((h) => {
+      const owner = plan.grid.celule[plan.cellAt[h.maxCell]]?.proprietar ?? null;
+      return { ...h, owner, field: owner ? crowdBy.get(owner) ?? null : null };
+    });
+  }, [plan, liveDens, scale, crowdBy]);
   const heat = useMemo(() => {
-    if (!plan || !crowd || !layers.heat) return null;
+    if (!plan || !crowd || !cellDens || !layers.heat) return null;
     const [a, b, c, d] = festivalBounds(plan);
-    return heatRaster(crowd.filter((f) => !down.has(f.cam.camera_aplicatie)).map((f) => ({ poly: f.poly, d: f.cam.densitate_m2 })), [a - 12, b - 12, c + 12, d + 12]);
-  }, [plan, crowd, layers.heat, down]);
+    const { coloane: cols, celula_m: cm } = plan.grid;
+    return heatRaster(crowd.filter((f) => !down.has(f.cam.camera_aplicatie)).map((f) => ({
+      poly: f.poly,
+      d: (x: number, y: number) => { const v = cellDens[Math.floor(y / cm) * cols + Math.floor(x / cm)]; return Number.isNaN(v) ? f.cam.densitate_m2 : v; },
+    })), [a - 12, b - 12, c + 12, d + 12], scale);
+  }, [plan, crowd, cellDens, layers.heat, down, scale]);
   const setHeat = (on: boolean) => setLayers((l) => ({ ...l, heat: on, fov: !on, blind: !on }));
 
   const goTo = useCallback((x: number, y: number, r = 45, auto = false) => setFocus({ x, y, r, key: Date.now(), auto }), []);
@@ -127,7 +154,7 @@ export function Cameras() {
       <div className="relative min-h-0 min-w-0 flex-1">
         {mode === "2d" ? (
           <MapView zoomControl={false} focus={focusPts} focusMaxZoom={focus ? 1.25 : 0.25} onMapClick={(p) => { const [x, y] = plan.pxToMap(p.x, p.y); const i = cellIndex(plan, x, y); setCell(i >= 0 ? i : null); }}>
-            <Layers2D plan={plan} outage={outage} down={down} selected={selected} layers={layers} cell={cell} camIndex={camIndex} onSelect={select} heat={heat} crowd={crowd} />
+            <Layers2D plan={plan} outage={outage} down={down} selected={selected} layers={layers} cell={cell} camIndex={camIndex} onSelect={select} heat={heat} crowd={crowd} hot={hot} />
           </MapView>
         ) : (
           <Suspense fallback={<Centered>Se încarcă 3D…</Centered>}>
@@ -176,7 +203,7 @@ export function Cameras() {
 
         {/* legend */}
         <div className="pointer-events-none absolute bottom-3 right-3 z-[1000] max-w-[min(92%,36rem)] rounded-xl bg-night-2/90 px-3 py-2 text-[11px] text-white/80 shadow-xl">
-          <Legend layers={layers} mode={mode} lost={outage.lostArea > 0} snap={snap} />
+          <Legend layers={layers} mode={mode} lost={outage.lostArea > 0} snap={snap} scale={scale} />
         </div>
       </div>
 
@@ -224,7 +251,7 @@ export function Cameras() {
           )}
 
           {tab === "aglomeratie" && snap && crowd && (
-            <CrowdTab snap={snap} crowd={crowd} down={down} selected={selected}
+            <CrowdTab snap={snap} crowd={crowd} down={down} selected={selected} scale={scale} hot={hot}
               onSelect={(id) => { setSelected(selected === id ? null : id); }} />
           )}
 
@@ -270,7 +297,7 @@ export function Cameras() {
 
           {tab === "date" && <DataTab plan={plan} />}
         </div>
-        {sel && (tab === "camere" || tab === "aglomeratie") && <CameraDetail c={sel} plan={plan} off={down.has(sel.id)} onToggle={() => toggle(sel.id)} crowd={crowdBy.get(sel.id)?.cam ?? null} />}
+        {sel && (tab === "camere" || tab === "aglomeratie") && <CameraDetail c={sel} plan={plan} off={down.has(sel.id)} onToggle={() => toggle(sel.id)} crowd={crowdBy.get(sel.id)?.cam ?? null} scale={scale} />}
       </aside>
     </div>
   );
@@ -316,7 +343,7 @@ function Kpi({ label, value, delta, bad }: { label: string; value: string; delta
   );
 }
 
-function Legend({ layers, mode, lost, snap }: { layers: Layers; mode: "2d" | "3d"; lost: boolean; snap: SnapshotFile | null }) {
+function Legend({ layers, mode, lost, snap, scale }: { layers: Layers; mode: "2d" | "3d"; lost: boolean; snap: SnapshotFile | null; scale: DensityScale }) {
   const Sw = ({ c, children }: { c: string; children: React.ReactNode }) => <span className="mr-3 inline-flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: c }} />{children}</span>;
   return (
     <>
@@ -324,12 +351,12 @@ function Legend({ layers, mode, lost, snap }: { layers: Layers; mode: "2d" | "3d
         <div className="mb-1.5">
           <p className="mb-1 font-semibold text-white">Aglomerație · snapshot {snap.ts.slice(11, 16)} <span className="font-normal text-white/50">(simulat) · persoane / m²</span></p>
           <div className="flex w-72 overflow-hidden rounded-sm">
-            {DENSITY_CLASSES.map((c) => <span key={c.id} className="h-2.5 flex-1" style={{ background: c.color }} />)}
+            {scale.classes.map((c) => <span key={c.id} className="h-2.5 flex-1" style={{ background: c.color }} />)}
           </div>
           <div className="flex w-72 text-[10px] text-white/70">
-            {DENSITY_CLASSES.map((c, i) => <span key={c.id} className="flex-1 text-center">{i === 0 ? `< ${fmt(c.sub, 2)}` : c.sub === Infinity ? `≥ ${fmt(DENSITY_CLASSES[i - 1].sub, 2)}` : `${fmt(DENSITY_CLASSES[i - 1].sub, 2)}–${fmt(c.sub, 2)}`}</span>)}
+            {scale.classes.map((c, i) => <span key={c.id} className="flex-1 text-center">{i === 0 ? `< ${fmt(c.sub, 1)}` : c.sub === Infinity ? `≥ ${fmt(scale.classes[i - 1].sub, 1)}` : `${fmt(scale.classes[i - 1].sub, 1)}–${fmt(c.sub, 1)}`}</span>)}
           </div>
-          <p className="text-white/50">peste {ALERT_DENSITY} pers/m² = risc de aglomerare · cameră căzută = fără date în zona ei</p>
+          <p className="text-white/50">peste {fmt(scale.alert, 1)} pers/m² = risc de aglomerare · {fmt(scale.watch, 1)}–{fmt(scale.alert, 1)} = de monitorizat · densitate pe celule de 5 m · cameră căzută = fără date</p>
         </div>
       )}
       <Sw c="#22d3ee">cameră activă / ce vede</Sw>
@@ -370,6 +397,7 @@ function camIcon(yaw: number, state: "on" | "off" | "sel", label: string) {
   }
   return icon;
 }
+const spotName = (h: CrowdSpot) => (h.field ? ZONE_LABEL[h.field.cam.tip_zona] ?? h.field.cam.tip_zona : "zonă aglomerată");
 const hotspotIcon = (text: string) => L.divIcon({
   className: "", iconSize: [0, 0], iconAnchor: [0, 0],
   html: `<div style="width:max-content;transform:translate(-50%,-50%);white-space:nowrap;padding:3px 8px;border-radius:9999px;background:#7f1d1d;color:#fff;border:1.5px solid #fecaca;box-shadow:0 2px 10px rgba(0,0,0,.6);font:700 11px/1.2 inherit">⚠ ${text}</div>`,
@@ -427,14 +455,13 @@ const StaticLayers = memo(function StaticLayers({ plan, layers }: { plan: Plan; 
   );
 });
 
-function Layers2D({ plan, outage, down, selected, layers, cell, camIndex, onSelect, heat, crowd }: { plan: Plan; outage: Outage; down: Set<string>; selected: string | null; layers: Layers; cell: number | null; camIndex: Map<string, number>; onSelect: (id: string | null) => void; heat: HeatRaster | null; crowd: CrowdField[] | null }) {
+function Layers2D({ plan, outage, down, selected, layers, cell, camIndex, onSelect, heat, crowd, hot }: { plan: Plan; outage: Outage; down: Set<string>; selected: string | null; layers: Layers; cell: number | null; camIndex: Map<string, number>; onSelect: (id: string | null) => void; heat: HeatRaster | null; crowd: CrowdField[] | null; hot: CrowdSpot[] }) {
   const fields = useMemo(() => new Map(plan.cameras.map((c) => [c.id, { viz: polyLL(plan, c.vizibil), teo: polyLL(plan, c.teoretic) }])), [plan]);
   const gridUrl = useMemo(() => (layers.grid === "off" ? null : gridImage(plan, outage, layers.grid, selected, camIndex)), [plan, outage, layers.grid, selected, camIndex]);
   const gridBounds = useMemo<L.LatLngBoundsExpression>(() => [ll(plan, [0, 0]), ll(plan, [plan.grid.coloane * plan.grid.celula_m, plan.grid.randuri * plan.grid.celula_m])], [plan]);
   const lost = useMemo(() => polyLL(plan, outage.lost), [plan, outage.lost]);
   const heatUrl = useMemo(() => (heat ? rasterCanvas(heat).toDataURL() : null), [heat]);
   const heatBounds = useMemo<L.LatLngBoundsExpression | null>(() => (heat ? [ll(plan, [heat.x0, heat.y0]), ll(plan, [heat.x1, heat.y1])] : null), [plan, heat]);
-  const hotspots = useMemo(() => (crowd ?? []).filter((f) => f.cam.densitate_m2 >= ALERT_DENSITY && f.poly.length).map((f) => ({ f, at: ll(plan, multiCentroid(f.poly)) })), [plan, crowd]);
   const owned = useMemo(() => {
     const f = selected && layers.heat ? crowd?.find((q) => q.cam.camera_aplicatie === selected) : null;
     return f ? polyLL(plan, f.poly) : null;
@@ -468,9 +495,9 @@ function Layers2D({ plan, outage, down, selected, layers, cell, camIndex, onSele
       {owned && <Polygon positions={owned} interactive={false} pathOptions={{ color: "#ffffff", weight: 2.5, dashArray: "6 4", fill: false }} />}
       {c && <Rectangle bounds={[ll(plan, [c.c * s, c.r * s]), ll(plan, [(c.c + 1) * s, (c.r + 1) * s])]} interactive={false} pathOptions={{ color: "#ffffff", weight: 3, fill: false }} />}
       </Pane>
-      {layers.heat && hotspots.map(({ f, at }) => !down.has(f.cam.camera_aplicatie) && (
-        <Marker key={`h${f.cam.camera_id}`} position={at} icon={hotspotIcon(`${f.cam.camera_id} · ${fmt(f.cam.densitate_m2, 1)} pers/m²`)} zIndexOffset={800}
-          eventHandlers={{ click: () => onSelect(f.cam.camera_aplicatie) }} />
+      {layers.heat && hot.map((h) => (
+        <Marker key={`h${h.maxCell}`} position={ll(plan, h.at)} icon={hotspotIcon(`${spotName(h)} · până la ${fmt(h.max, 1)} pers/m²`)} zIndexOffset={800}
+          eventHandlers={{ click: () => h.owner && onSelect(h.owner) }} />
       ))}
       {layers.suggestions && plan.suggestions.map((g, i) => (
         <Marker key={`s${i}`} position={ll(plan, [g.x, g.y])} icon={suggestionIcon(i + 1)}>
@@ -512,7 +539,7 @@ function CameraRow({ c, color, off, selected, plan, outage, onSelect, onToggle }
   );
 }
 
-function CameraDetail({ c, plan, off, onToggle, crowd }: { c: PlanCamera; plan: Plan; off: boolean; onToggle: () => void; crowd: SnapshotCamera | null }) {
+function CameraDetail({ c, plan, off, onToggle, crowd, scale }: { c: PlanCamera; plan: Plan; off: boolean; onToggle: () => void; crowd: SnapshotCamera | null; scale: DensityScale }) {
   const j = c.json;
   const [copied, setCopied] = useState(false);
   const row = (k: string, v: React.ReactNode) => <><dt className="text-white/50">{k}</dt><dd className="text-right font-mono">{v}</dd></>;
@@ -531,7 +558,7 @@ function CameraDetail({ c, plan, off, onToggle, crowd }: { c: PlanCamera; plan: 
         {row("distanță utilă", `${j.distanta_max_m} m`)}
         {row("suprafață utilă", `${fmt(j.suprafata_utila_m2)} m²`)}
         {row("celule proprietar", `${j.celule_proprietar} (în plan)`)}
-        {crowd && row("aglomerație (snapshot)", <span style={{ color: densityClass(crowd.densitate_m2).color }}>{fmt(crowd.persoane)} pers · {fmt(crowd.densitate_m2, 2)} / m²</span>)}
+        {crowd && row("aglomerație (snapshot)", <>{fmt(crowd.persoane)} pers · medie <span style={{ color: densityClass(scale, crowd.densitate_m2).color }}>{fmt(crowd.densitate_m2, 2)}</span> · max <span style={{ color: densityClass(scale, crowd.densitate_max_m2).color }}>{fmt(crowd.densitate_max_m2, 2)}</span> / m²</>)}
         {crowd && row("în snapshot", `${crowd.camera_id} · ${ZONE_LABEL[crowd.tip_zona] ?? crowd.tip_zona} · ${fmt(crowd.suprafata_detinuta_m2)} m² deținuți`)}
       </dl>
       <details className="mt-2">
@@ -621,40 +648,47 @@ function DataTab({ plan }: { plan: Plan }) {
   );
 }
 
-function CrowdTab({ snap, crowd, down, selected, onSelect }: { snap: SnapshotFile; crowd: CrowdField[]; down: Set<string>; selected: string | null; onSelect: (id: string) => void }) {
+function CrowdTab({ snap, crowd, down, selected, onSelect, scale, hot }: { snap: SnapshotFile; crowd: CrowdField[]; down: Set<string>; selected: string | null; onSelect: (id: string) => void; scale: DensityScale; hot: CrowdSpot[] }) {
   const live = crowd.filter((f) => !down.has(f.cam.camera_aplicatie));
   const people = live.reduce((s, f) => s + f.cam.persoane, 0), area = live.reduce((s, f) => s + f.cam.suprafata_detinuta_m2, 0);
-  const hot = live.filter((f) => f.cam.densitate_m2 >= ALERT_DENSITY).length;
-  const rows = [...crowd].sort((a, b) => b.cam.densitate_m2 - a.cam.densitate_m2);
+  const rows = [...crowd].sort((a, b) => b.cam.densitate_max_m2 - a.cam.densitate_max_m2);
+  const cellArea = snap.celula_m * snap.celula_m;
   return (
     <>
       <p className="mb-2 text-xs text-white/65">
-        Snapshot <b className="text-white">{new Date(snap.ts).toLocaleString("ro-RO", { dateStyle: "medium", timeStyle: "short" })}</b> (simulat). Fiecare cameră numără oamenii doar pe solul pe care îl deține, deci nimeni nu e numărat de două ori; densitatea = persoane / suprafața deținută.
+        Snapshot <b className="text-white">{new Date(snap.ts).toLocaleString("ro-RO", { dateStyle: "medium", timeStyle: "short" })}</b> (simulat, headliner pe scena principală). Densitatea e calculată local, pe celule de {snap.celula_m} × {snap.celula_m} m; fiecare cameră numără oamenii doar pe celulele pe care le deține, deci nimeni nu e numărat de două ori.
       </p>
       <div className="mb-2 grid grid-cols-3 gap-1.5 text-center">
         <div className="rounded-lg bg-night/70 px-2 py-1.5"><p className="text-base font-bold">{fmt(people)}</p><p className="text-[10px] text-white/50">persoane (plafon {fmt(snap.checkin_total_zi)})</p></div>
         <div className="rounded-lg bg-night/70 px-2 py-1.5"><p className="text-base font-bold">{fmt(area ? people / area : 0, 2)}</p><p className="text-[10px] text-white/50">pers / m² în medie</p></div>
-        <div className={`rounded-lg px-2 py-1.5 ${hot ? "bg-red-500/20 ring-1 ring-red-500/50" : "bg-night/70"}`}><p className="text-base font-bold">{hot}</p><p className="text-[10px] text-white/50">zone peste {ALERT_DENSITY} pers/m²</p></div>
+        <div className={`rounded-lg px-2 py-1.5 ${hot.length ? "bg-red-500/20 ring-1 ring-red-500/50" : "bg-night/70"}`}><p className="text-base font-bold">{hot.length}</p><p className="text-[10px] text-white/50">{hot.length === 1 ? "zonă" : "zone"} peste {fmt(scale.alert, 1)} pers/m²</p></div>
       </div>
-      {down.size > 0 && <p className="mb-2 rounded-lg bg-red-500/10 px-2.5 py-1.5 text-xs text-red-200">{crowd.length - live.length} camere căzute: zona lor nu mai are date (gol în heatmap), oamenii de acolo nu mai sunt numărați.</p>}
+      {hot.map((h) => (
+        <button key={h.maxCell} onClick={() => h.owner && onSelect(h.owner)} className="mb-1 flex w-full items-center gap-2 rounded-lg border border-red-500/50 bg-red-500/15 px-2.5 py-1.5 text-left text-xs hover:bg-red-500/25">
+          <span className="text-base">⚠</span>
+          <span className="min-w-0 flex-1"><b>Risc de aglomerare: {spotName(h)}</b><span className="block text-[11px] text-white/60">până la {fmt(h.max, 2)} pers/m² · ~{fmt(h.cells.length * cellArea)} m²{h.owner ? ` · cameră ${h.field?.cam.camera_id ?? ""} (${h.owner})` : ""}</span></span>
+        </button>
+      ))}
+      {down.size > 0 && <p className="mb-2 rounded-lg bg-red-500/10 px-2.5 py-1.5 text-xs text-red-200">{crowd.length - live.length} {crowd.length - live.length === 1 ? "cameră căzută" : "camere căzute"}: zona lor nu mai are date (gol în heatmap), oamenii de acolo nu mai sunt numărați.</p>}
+      <p className="mb-1 mt-2 text-[11px] text-white/45">Camere, după cea mai aglomerată celulă (max) · media pe tot câmpul deținut</p>
       <ul className="space-y-1">
         {rows.map(({ cam: c }) => {
-          const off = down.has(c.camera_aplicatie), cls = densityClass(c.densitate_m2);
+          const off = down.has(c.camera_aplicatie), cls = densityClass(scale, c.densitate_max_m2);
           return (
             <li key={c.camera_id}>
               <button onClick={() => onSelect(c.camera_aplicatie)} className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left ${selected === c.camera_aplicatie ? "bg-yellow-300/15 ring-1 ring-yellow-300/60" : "bg-night/70 hover:bg-night"} ${off ? "opacity-50" : ""}`}>
                 <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: cls.color }} title={cls.label} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs"><b className="font-mono">{c.camera_id}</b> <span className="text-white/45">→ {c.camera_aplicatie}</span> · {ZONE_LABEL[c.tip_zona] ?? c.tip_zona}</span>
-                  <span className="block text-[11px] text-white/45">{off ? "căzută: fără date" : `${fmt(c.persoane)} pers pe ${fmt(c.suprafata_detinuta_m2)} m²`}{c.densitate_reestimata ? " · densitate reestimată" : ""}</span>
+                  <span className="block text-[11px] text-white/45">{off ? "căzută: fără date" : `${fmt(c.persoane)} pers pe ${fmt(c.suprafata_detinuta_m2)} m² · medie ${fmt(c.densitate_m2, 2)}`}</span>
                 </span>
-                <span className="shrink-0 text-xs font-semibold" style={{ color: cls.color }}>{fmt(c.densitate_m2, 2)}</span>
+                <span className="shrink-0 text-right text-xs font-semibold" style={{ color: cls.color }}>{fmt(c.densitate_max_m2, 2)}<span className="block text-[10px] font-normal text-white/40">max</span></span>
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="mt-2 text-[11px] text-white/40">Fișier: data/cameras/snapshot.json (regenerat cu <code>npm run cameras:snapshot</code> după un nou plan de camere).</p>
+      <p className="mt-2 text-[11px] text-white/40">Fișier: data/cameras/snapshot.json. Pragurile culorilor și scenariul simulat sunt în data/cameras/config.json → aglomeratie; după modificări rulează <code>npm run cameras:snapshot</code>.</p>
     </>
   );
 }

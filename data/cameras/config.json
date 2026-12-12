@@ -104,5 +104,33 @@
 
   "zone_oarbe": { "arie_minima_m2": 10, "simplificare_m": 0.3 },
 
-  "sugestii": { "numar": 8 }
+  "sugestii": { "numar": 8 },
+
+  "aglomeratie": {
+    "_nota": "Heatmap-ul de aglomerație (SIMULAT). Densitatea se calculează local, pe celulele de 5 × 5 m ale grid-ului; fiecare cameră adună oamenii din celulele pe care le deține. După modificări rulează: npm run cameras:snapshot",
+    "clase_pers_m2": {
+      "_nota": "Limita de sus a fiecărei culori, în persoane pe m² (fără ea). Roșu = de la limita portocaliului în sus.",
+      "lime": 1,
+      "verde": 2,
+      "galben": 3.5,
+      "portocaliu": 5
+    },
+    "prag_alerta_pers_m2": 5,
+    "prag_monitorizare_pers_m2": 3.5,
+    "simulare": {
+      "_nota": "Snapshot simulat la 22:30, cu headliner pe scena principală. Perechile [aproape, departe] sunt densități orientative în pers/m², de la sursă spre exterior; o celulă ia valoarea cea mai mare dintre sursele din jur, apoi un zgomot mic (determinist, după seed). Fața unei scene = spre centrul incintei care o conține, altfel spre centrul festivalului.",
+      "seed": 2230,
+      "zgomot": 0.08,
+      "scena_principala": { "obstacol": "Center Stage", "unghi_deschidere_deg": 140, "primii_m": 12, "densitate_primii_m": [6, 4.5], "pana_la_m": 45, "densitate_rest": [4, 2.5], "estompare_m": 15 },
+      "alte_scene": { "obstacole": ["Scena 02", "Scena 01"], "unghi_deschidere_deg": 140, "pana_la_m": 30, "densitate": [3, 1.5], "estompare_m": 15 },
+      "porti": { "raza_m": 18, "densitate": [3.3, 2], "estompare_m": 20 },
+      "baruri": { "raza_m": 5, "densitate": [3, 2], "estompare_m": 3 },
+      "food_court": { "raza_m": 3, "densitate": [2.5, 1.5], "estompare_m": 2 },
+      "toalete": { "raza_m": 6, "densitate": [2.5, 1.5], "estompare_m": 4 },
+      "alei": [0.3, 0.6],
+      "relaxare": [0.2, 0.4],
+      "margine_m": 12,
+      "margine": [0.2, 0.3]
+    }
+  }
 }
