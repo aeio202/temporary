@@ -77,6 +77,7 @@ export interface Incident {
   assigned_to: string | null;
   created_at: string;
   updated_at?: string | null;
+  assigned_at?: string | null;
   resolved_at?: string | null;
 }
 
@@ -89,6 +90,7 @@ export interface Alert {
   evidence: AlertEvidence;
   suggested_action: string;
   status: AlertStatus;
+  assigned_to?: string | null;
   created_at: string;
   updated_at?: string | null;
 }
