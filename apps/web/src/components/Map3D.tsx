@@ -8,12 +8,12 @@ import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRe
 import type { MapCard, Poi, PoiCategory } from "../../../../packages/shared/types.ts";
 import { MAP_IMAGE } from "../lib/map.ts";
 import { api } from "../lib/api.ts";
-import { SAMPLE, glowTexture, hash, pinTexture, voxelize } from "./three/procedural.ts";
 import { useLang } from "../lib/i18n.ts";
 
 type Pt = { x: number; y: number };
 const W = MAP_IMAGE.width;
 const H = MAP_IMAGE.height;
+const SAMPLE = 6; // image px per voxel
 const toWorld = (x: number, y: number, h = 0) => new THREE.Vector3(x - W / 2, h, y - H / 2);
 
 let poisPromise: Promise<Poi[]> | null = null;
@@ -42,6 +42,40 @@ export const FILTERS: { id: string; icon: string; name: string; short: { ro: str
 ];
 const filterFor = (c: PoiCategory) => FILTERS.find((f) => f.categories.includes(c));
 
+function hash(i: number) {
+  let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
+  x ^= x >>> 13;
+  x = Math.imul(x, 0xc2b2ae35);
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+}
+
+function pinTexture(color: string, label: string, highlight: boolean) {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 160;
+  const g = c.getContext("2d")!;
+  g.shadowColor = "rgba(0,0,0,.35)";
+  g.shadowBlur = 8;
+  g.fillStyle = color;
+  g.beginPath();
+  g.arc(64, 60, 50, Math.PI * 0.8, Math.PI * 2.2);
+  g.lineTo(64, 152);
+  g.closePath();
+  g.fill();
+  g.shadowBlur = 0;
+  g.lineWidth = highlight ? 10 : 5;
+  g.strokeStyle = "#ffffff";
+  g.stroke();
+  g.fillStyle = "#ffffff";
+  g.font = `700 ${label.length > 1 && !/\p{Extended_Pictographic}/u.test(label) ? 40 : 54}px sans-serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(label, 64, 62);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 function planetTexture() {
   const c = document.createElement("canvas");
   c.width = 512;
@@ -62,6 +96,18 @@ function planetTexture() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+function glowTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(128, 128, 30, 128, 128, 128);
+  r.addColorStop(0, "rgba(255,120,200,0.55)");
+  r.addColorStop(1, "rgba(255,120,200,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
 }
 
 /** HTML name tag floating above a pin (CSS2DRenderer: crisp text, no textures). */
@@ -87,10 +133,43 @@ function nameTag(text: string, kind: "target" | "suggestion" | "category", color
   return obj;
 }
 
-export default function Map3D({ card, user, className, onPoiClick }: { card?: MapCard | null; user?: Pt | null; className?: string; onPoiClick?: (poiId: string) => void }) {
+/** Classify the downsampled map image into building / tree voxels. */
+async function voxelize(url: string) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const w = Math.floor(W / SAMPLE);
+  const h = Math.floor(H / SAMPLE);
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const g = canvas.getContext("2d", { willReadFrequently: true })!;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, 0, 0, w, h);
+  const px = g.getImageData(0, 0, w, h).data;
+  const buildings: { x: number; y: number; color: THREE.Color }[] = [];
+  const trees: { x: number; y: number }[] = [];
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const x = (i + 0.5) * SAMPLE;
+      const y = (j + 0.5) * SAMPLE;
+      if (x < 930 && y > 400) continue; // the printed legend panel stays flat
+      if (x > 1780 && y < 290) continue; // so does the printed "NIBIRU · HARTA OFICIALA" title
+      const k = (j * w + i) * 4;
+      const r = px[k], gg = px[k + 1], b = px[k + 2];
+      const pink = r > 170 && b > 120 && gg < r - 45;
+      const purple = b > gg + 25 && r > gg + 15 && Math.max(r, gg, b) < 175;
+      // olive/dark-green tree crowns; r > 110 excludes black text antialiased onto the lawn
+      const tree = gg > r + 10 && gg > b + 30 && gg < 205 && r < 190 && r > 110;
+      if (pink || purple) buildings.push({ x, y, color: new THREE.Color(`rgb(${r},${gg},${b})`) });
+      else if (tree && hash(j * w + i) < 0.55) trees.push({ x, y });
+    }
+  }
+  return { buildings, trees };
+}
+
+export default function Map3D({ card, user, className }: { card?: MapCard | null; user?: Pt | null; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
-  const onPoiClickRef = useRef(onPoiClick);
-  onPoiClickRef.current = onPoiClick;
   const { lang } = useLang();
   const [active, setActive] = useState<Set<string>>(() => new Set()); // no category highlighted by default
   const activeRef = useRef(active);
@@ -230,9 +309,8 @@ export default function Map3D({ card, user, className, onPoiClick }: { card?: Ma
 
     // Pins: the chat's destination (and its other suggestions) are always shown, highlighted.
     // Everything else lives in one hidden group per category filter, toggled from the top bar.
-    const makePin = (x: number, y: number, color: string, label: string, highlight = false, poiId?: string) => {
+    const makePin = (x: number, y: number, color: string, label: string, highlight = false) => {
       const sp = new THREE.Sprite(track(new THREE.SpriteMaterial({ map: track(pinTexture(color, label, highlight)), depthWrite: false })));
-      sp.userData.poiId = poiId;
       const s = highlight ? 1.5 : 1;
       sp.scale.set(44 * s, 55 * s, 1);
       sp.center.set(0.5, 0.02);
@@ -246,7 +324,7 @@ export default function Map3D({ card, user, className, onPoiClick }: { card?: Ma
     };
     const targetIds = new Set(card?.pois.map((p) => p.id));
     card?.pois.forEach((p, i) => {
-      const pin = makePin(p.x, p.y, i === 0 ? "#ec1c8c" : "#b02ad1", pinLabel(p), i === 0, p.id);
+      const pin = makePin(p.x, p.y, i === 0 ? "#ec1c8c" : "#b02ad1", pinLabel(p), i === 0);
       scene.add(pin);
       const tag = nameTag(p.name, i === 0 ? "target" : "suggestion", "#b02ad1");
       tag.position.copy(toWorld(p.x, p.y, i === 0 ? 100 : 68));
@@ -267,30 +345,13 @@ export default function Map3D({ card, user, className, onPoiClick }: { card?: Ma
         const f = filterFor(p.category);
         if (!f || p.x == null || p.y == null || targetIds.has(p.id)) continue;
         const group = groups.get(f.id)!;
-        group.add(makePin(p.x, p.y, f.color, pinLabel(p), false, p.id));
+        group.add(makePin(p.x, p.y, f.color, pinLabel(p)));
         const tag = nameTag(p.name, "category", f.color);
         tag.position.copy(toWorld(p.x, p.y, 68));
         group.add(tag);
         tags.push({ obj: tag, group, w: Math.min(190, p.name.length * 6.6 + 18) });
       }
     });
-
-    // Tap a pin (not a drag): raycast the visible pins and report the POI id.
-    const raycaster = new THREE.Raycaster();
-    const ndc = new THREE.Vector2();
-    let down: { x: number; y: number } | null = null;
-    const isShown = (o: THREE.Object3D | null): boolean => !o || (o.visible && isShown(o.parent));
-    const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };
-    const onUp = (e: PointerEvent) => {
-      if (!down || !onPoiClickRef.current || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
-      const rect = renderer.domElement.getBoundingClientRect();
-      ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-      raycaster.setFromCamera(ndc, camera);
-      const hit = raycaster.intersectObjects(scene.children, true).find((h) => h.object instanceof THREE.Sprite && h.object.userData.poiId && isShown(h.object));
-      if (hit) onPoiClickRef.current(hit.object.userData.poiId as string);
-    };
-    renderer.domElement.addEventListener("pointerdown", onDown);
-    renderer.domElement.addEventListener("pointerup", onUp);
 
     // Declutter: nearest tags first; hide a tag if it would overlap one already placed or is too far away.
     const proj = new THREE.Vector3();
@@ -386,8 +447,6 @@ export default function Map3D({ card, user, className, onPoiClick }: { card?: Ma
     return () => {
       disposed = true;
       ro.disconnect();
-      renderer.domElement.removeEventListener("pointerdown", onDown);
-      renderer.domElement.removeEventListener("pointerup", onUp);
       renderer.setAnimationLoop(null);
       controls.dispose();
       scene.traverse((o) => { if (o instanceof THREE.InstancedMesh) o.dispose(); });

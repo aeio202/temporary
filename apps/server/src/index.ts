@@ -4,7 +4,6 @@ import { cache, reloadCache } from "./data.ts";
 import { now, isDemoClock } from "./clock.ts";
 import { ZodError } from "zod";
 import { dataRouter } from "./routes/data.ts";
-import { locationsRouter } from "./routes/locations.ts";
 import { chatRouter } from "./routes/chat.ts";
 import { staffRouter } from "./routes/staff.ts";
 import { engineStatus, runSignals, startSignalEngine } from "./signals/engine.ts";
@@ -43,7 +42,6 @@ app.get("/api/config", (_req, res) => {
 });
 
 app.use("/api", dataRouter);
-app.use("/api", locationsRouter);
 app.use("/api", chatRouter);
 app.use("/api", staffRouter);
 app.use("/api", demoRouter);
