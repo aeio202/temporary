@@ -1,0 +1,22 @@
+{
+  "_note": "Task type -> who gets it. Edit without touching code (POST /api/staff/reset reloads). department = primary pool; required_skills = hard filter; bonus_skills = score bonus; extra = additional assignees from other departments; notify = extra channels that get a system message; zone_coordinator = route to the zone coordinator instead of a department pool; urgent = always urgent priority.",
+  "toaleta": { "department": "curatenie" },
+  "curatenie": { "department": "curatenie" },
+  "medical": {
+    "department": "medical",
+    "required_skills": ["prim_ajutor"],
+    "extra": [{ "department": "securitate", "count": 1 }],
+    "urgent": true
+  },
+  "copil_pierdut": {
+    "department": "securitate",
+    "bonus_skills": ["comunicare_copii"],
+    "notify": ["zone", "neighbour_zones", "department:securitate"],
+    "urgent": true
+  },
+  "securitate": { "department": "securitate" },
+  "aglomeratie": { "department": "securitate" },
+  "tehnic": { "department": "tehnic", "bonus_skills": ["electrician"] },
+  "bar_logistica": { "department": "bar_logistica" },
+  "altele": { "department": "coordonare", "zone_coordinator": true }
+}

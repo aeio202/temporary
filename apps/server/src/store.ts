@@ -19,7 +19,34 @@ export async function insertIncident(input: {
   severity?: 1 | 2 | 3;
   source: IncidentSource;
   simulated?: boolean;
+  /** Staff id, or "fan:<session>" for fan reports (joins the incident channel). */
+  reporter_id?: string | null;
 }): Promise<Incident> {
+  const inc = await createIncidentRow(input);
+  // Every new incident becomes a staff task that is auto-assigned (staff/dispatch.ts). Fire-and-forget:
+  // dispatch never blocks or fails the report. Dynamic import avoids an import cycle (dispatch -> store).
+  import("./staff/dispatch.ts")
+    .then((d) => d.dispatchFromIncident({ ...inc, simulated: input.simulated ?? false }, input.reporter_id))
+    .catch((err) => console.error("[staff] dispatch from incident failed:", (err as Error).message ?? err));
+  return inc;
+}
+
+/** Update an incident row (status / assignee) in Supabase or memory. Used by the staff dispatcher. */
+export async function updateIncident(id: string, patch: { status?: Incident["status"]; assigned_to?: string | null }) {
+  const t = new Date().toISOString();
+  const update: Record<string, unknown> = { ...patch, updated_at: t };
+  if (patch.status === "assigned") update.assigned_at = t;
+  if (patch.status === "resolved") update.resolved_at = t;
+  if (db) {
+    const r = await db.from("incidents").update(update).eq("id", id);
+    if (r.error) throw r.error;
+    return;
+  }
+  const inc = memory.incidents.find((i) => i.id === id);
+  if (inc) Object.assign(inc, update);
+}
+
+async function createIncidentRow(input: Parameters<typeof insertIncident>[0]): Promise<Incident> {
   const row = {
     type: input.type,
     description: input.description.slice(0, 1000),

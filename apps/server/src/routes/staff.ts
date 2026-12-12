@@ -7,6 +7,7 @@ import { db } from "../db.ts";
 import { insertIncident, memory } from "../store.ts";
 import { alertsMemory } from "../signals/engine.ts";
 import { now } from "../clock.ts";
+import { resolveTaskByIncident } from "../staff/dispatch.ts";
 
 export const staffRouter = Router();
 
@@ -58,11 +59,13 @@ staffRouter.patch("/incidents/:id", async (req, res) => {
   if (db) {
     const r = await db.from("incidents").update(update).eq("id", req.params.id).select().single();
     if (r.error) throw r.error;
+    if (p.status === "resolved") await resolveTaskByIncident(req.params.id, null);
     return void res.json(r.data);
   }
   const inc = memory.incidents.find((i) => i.id === req.params.id);
   if (!inc) return void res.status(404).json({ error: "not found" });
   Object.assign(inc, update);
+  if (p.status === "resolved") await resolveTaskByIncident(inc.id, null);
   res.json(inc);
 });
 

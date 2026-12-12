@@ -305,6 +305,7 @@ const impl: { [K in ToolName]: (input: z.infer<Defs[K]["schema"]>, ctx: ToolCont
       y,
       severity: (input.severity ?? defaultSeverity[input.type]) as 1 | 2 | 3,
       source: "fan_report",
+      reporter_id: `fan:${ctx.sessionId}`,
     });
     ctx.emitIncident(inc.id);
     return {

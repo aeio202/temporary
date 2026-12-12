@@ -1,0 +1,44 @@
+[
+  {
+    "id": "securitate",
+    "name": "Securitate",
+    "icon": "🛡️",
+    "description": "Pază, control acces, gestionarea mulțimii, copii pierduți, intervenții la conflicte.",
+    "default_skills": ["stingator", "gestionare_multimi", "comunicare_radio"]
+  },
+  {
+    "id": "medical",
+    "name": "Medical",
+    "icon": "🩺",
+    "description": "Prim ajutor, echipaje mobile, legătura cu punctul medical principal (Spital).",
+    "default_skills": ["prim_ajutor", "defibrilator"]
+  },
+  {
+    "id": "curatenie",
+    "name": "Curățenie",
+    "icon": "🧹",
+    "description": "Toalete, deșeuri, curățenie pe alei și în zonele de mâncare.",
+    "default_skills": ["curatenie_sanitare", "gestionare_deseuri"]
+  },
+  {
+    "id": "bar_logistica",
+    "name": "Bar/Logistică",
+    "icon": "🍹",
+    "description": "Aprovizionare baruri, apă, transport marfă, stocuri.",
+    "default_skills": ["stoc_bar", "transport_marfa"]
+  },
+  {
+    "id": "tehnic",
+    "name": "Tehnic",
+    "icon": "🔧",
+    "description": "Electricitate, sunet, lumini, rețea, generatoare.",
+    "default_skills": ["electrician", "sunet", "lumini"]
+  },
+  {
+    "id": "coordonare",
+    "name": "Coordonare",
+    "icon": "🎧",
+    "description": "Coordonatori de zonă și coordonatorul șef. Primesc escaladările și scriu pe canalul de anunțuri.",
+    "default_skills": ["comunicare_radio", "gestionare_criza", "prim_ajutor"]
+  }
+]
