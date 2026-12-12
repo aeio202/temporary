@@ -68,6 +68,8 @@ Without Supabase the fan chat still works from `data/*.json` (writes go to serve
 | `npm run simulate` | start the scripted demo timeline on the running server (`-- --speed 2 --reset`) |
 | `python scripts/build-walkgrid.py` | rebuild `data/walkgrid.bin` from the map image (`--preview out.png --route x1,y1,x2,y2` to check routes) |
 | `python scripts/gen-events.py` | regenerate the mock schedule `data/events.json` |
+| `python scripts/gen-staff.py` | regenerate the mock staff `data/staff/{coordinators,employees}.json` |
+| `npm run staff:demo` | staff chat + task dispatch scenarios (in memory, demo clock, assertions); API in `docs/ARCHITECTURE.md` → "Staff chat & dispatch" |
 
 ## Deploy
 

@@ -1,0 +1,270 @@
+[
+  {
+    "id": "stf-001",
+    "name": "Andreea Ciobanu",
+    "role": "coordinator",
+    "department": "coordonare",
+    "skills": [
+      "comunicare_radio",
+      "gestionare_criza",
+      "prim_ajutor",
+      "comunicare_presa"
+    ],
+    "languages": [
+      "ro",
+      "en"
+    ],
+    "shift": {
+      "start": "2026-07-18T18:00:00+03:00",
+      "end": "2026-07-19T04:00:00+03:00"
+    },
+    "zone_assignment": {
+      "mode": "location",
+      "manual_zone_id": null,
+      "current_zone_id": "piateta"
+    },
+    "status": "liber",
+    "capacity": 3,
+    "active_task_ids": [],
+    "last_gps": {
+      "x": 2911,
+      "y": 1083,
+      "at": "2026-07-18T22:25:00+03:00"
+    },
+    "zone_history": [
+      {
+        "zone_id": "piateta",
+        "from": "2026-07-18T18:00:00+03:00",
+        "to": null,
+        "source": "shift_start",
+        "by": null
+      }
+    ],
+    "stats": {
+      "tasks_done": 0,
+      "tasks_received": 0
+    },
+    "simulated": true,
+    "coordinator_zone_ids": [
+      "arena",
+      "central-stage",
+      "food-corner",
+      "fashion-street",
+      "promenada-nord",
+      "sport",
+      "berarie-parc",
+      "parcul-planetelor",
+      "piateta",
+      "hype-acces-est",
+      "promenada-est",
+      "parcare-autobuz"
+    ],
+    "coordinator_level": "head"
+  },
+  {
+    "id": "stf-002",
+    "name": "Bianca Radu",
+    "role": "coordinator",
+    "department": "coordonare",
+    "skills": [
+      "comunicare_radio",
+      "gestionare_criza",
+      "prim_ajutor"
+    ],
+    "languages": [
+      "ro"
+    ],
+    "shift": {
+      "start": "2026-07-18T18:00:00+03:00",
+      "end": "2026-07-19T04:00:00+03:00"
+    },
+    "zone_assignment": {
+      "mode": "location",
+      "manual_zone_id": null,
+      "current_zone_id": "arena"
+    },
+    "status": "liber",
+    "capacity": 3,
+    "active_task_ids": [],
+    "last_gps": {
+      "x": 2695,
+      "y": 1418,
+      "at": "2026-07-18T22:25:00+03:00"
+    },
+    "zone_history": [
+      {
+        "zone_id": "arena",
+        "from": "2026-07-18T18:00:00+03:00",
+        "to": null,
+        "source": "shift_start",
+        "by": null
+      }
+    ],
+    "stats": {
+      "tasks_done": 0,
+      "tasks_received": 0
+    },
+    "simulated": true,
+    "coordinator_zone_ids": [
+      "arena",
+      "piateta",
+      "hype-acces-est"
+    ],
+    "coordinator_level": "zone"
+  },
+  {
+    "id": "stf-003",
+    "name": "Alexandra Stan",
+    "role": "coordinator",
+    "department": "coordonare",
+    "skills": [
+      "comunicare_radio",
+      "gestionare_criza",
+      "prim_ajutor"
+    ],
+    "languages": [
+      "ro",
+      "it",
+      "es"
+    ],
+    "shift": {
+      "start": "2026-07-18T18:00:00+03:00",
+      "end": "2026-07-19T04:00:00+03:00"
+    },
+    "zone_assignment": {
+      "mode": "location",
+      "manual_zone_id": null,
+      "current_zone_id": "food-corner"
+    },
+    "status": "liber",
+    "capacity": 3,
+    "active_task_ids": [],
+    "last_gps": {
+      "x": 2938,
+      "y": 949,
+      "at": "2026-07-18T22:25:00+03:00"
+    },
+    "zone_history": [
+      {
+        "zone_id": "food-corner",
+        "from": "2026-07-18T18:00:00+03:00",
+        "to": null,
+        "source": "shift_start",
+        "by": null
+      }
+    ],
+    "stats": {
+      "tasks_done": 0,
+      "tasks_received": 0
+    },
+    "simulated": true,
+    "coordinator_zone_ids": [
+      "central-stage",
+      "food-corner",
+      "promenada-est"
+    ],
+    "coordinator_level": "zone"
+  },
+  {
+    "id": "stf-004",
+    "name": "Daniel Matei",
+    "role": "coordinator",
+    "department": "coordonare",
+    "skills": [
+      "comunicare_radio",
+      "gestionare_criza",
+      "prim_ajutor"
+    ],
+    "languages": [
+      "ro"
+    ],
+    "shift": {
+      "start": "2026-07-18T18:00:00+03:00",
+      "end": "2026-07-19T04:00:00+03:00"
+    },
+    "zone_assignment": {
+      "mode": "location",
+      "manual_zone_id": null,
+      "current_zone_id": "promenada-nord"
+    },
+    "status": "liber",
+    "capacity": 3,
+    "active_task_ids": [],
+    "last_gps": {
+      "x": 2496,
+      "y": 660,
+      "at": "2026-07-18T22:25:00+03:00"
+    },
+    "zone_history": [
+      {
+        "zone_id": "promenada-nord",
+        "from": "2026-07-18T18:00:00+03:00",
+        "to": null,
+        "source": "shift_start",
+        "by": null
+      }
+    ],
+    "stats": {
+      "tasks_done": 0,
+      "tasks_received": 0
+    },
+    "simulated": true,
+    "coordinator_zone_ids": [
+      "fashion-street",
+      "promenada-nord",
+      "sport"
+    ],
+    "coordinator_level": "zone"
+  },
+  {
+    "id": "stf-005",
+    "name": "Simona Dobre",
+    "role": "coordinator",
+    "department": "coordonare",
+    "skills": [
+      "comunicare_radio",
+      "gestionare_criza",
+      "prim_ajutor"
+    ],
+    "languages": [
+      "ro"
+    ],
+    "shift": {
+      "start": "2026-07-18T18:00:00+03:00",
+      "end": "2026-07-19T04:00:00+03:00"
+    },
+    "zone_assignment": {
+      "mode": "location",
+      "manual_zone_id": null,
+      "current_zone_id": "parcul-planetelor"
+    },
+    "status": "liber",
+    "capacity": 3,
+    "active_task_ids": [],
+    "last_gps": {
+      "x": 1653,
+      "y": 1171,
+      "at": "2026-07-18T22:25:00+03:00"
+    },
+    "zone_history": [
+      {
+        "zone_id": "parcul-planetelor",
+        "from": "2026-07-18T18:00:00+03:00",
+        "to": null,
+        "source": "shift_start",
+        "by": null
+      }
+    ],
+    "stats": {
+      "tasks_done": 0,
+      "tasks_received": 0
+    },
+    "simulated": true,
+    "coordinator_zone_ids": [
+      "berarie-parc",
+      "parcul-planetelor",
+      "parcare-autobuz"
+    ],
+    "coordinator_level": "zone"
+  }
+]

@@ -104,6 +104,74 @@ defines a top filter bar (icon + RO/EN name); each filter toggles a hidden `THRE
 Place names are HTML tags drawn by three's `CSS2DRenderer`, decluttered every few frames (nearest first, overlapping
 or > 1500 units away hidden).
 
+## Staff chat & dispatch
+
+Backend only (JSON API under `/api/staff/*`, `apps/server/src/routes/staffchat.ts`); the chat UI comes later.
+Runtime state lives in server memory (`apps/server/src/staff/`), seeded from MOCK files in `data/staff/`
+(`coordinators.json`, `employees.json` from `python scripts/gen-staff.py`, plus `departments.json`, `routing-rules.json`,
+`zone-aliases.json`). No Supabase tables; a debounced debug snapshot goes to `data/staff/runtime-state.json` (gitignored,
+never read back). `POST /api/staff/reset` reloads the seeds. `npm run staff:demo` runs every scenario below with assertions.
+
+**People and zones.** 1 head coordinator + 4 zone coordinators (each of the 12 map zones has exactly one) and 46 employees.
+Effective zone = `manual_zone_id` when a coordinator pinned the person, otherwise `zoneForPoint(last_gps)`. When it
+changes, the open `zone_history` entry is closed, a new one is opened and the person auto-leaves/joins the zone channels.
+Zone adjacency is computed once from the polygons (min vertex-to-edge distance < 60 px).
+
+**Channels.** `broadcast` (one; only coordinators post, everyone acknowledges with "Am citit"; receipts list who has *not*
+read among on-shift staff), `zone` (one per zone, membership = on-shift staff whose effective zone it is + the zone's
+coordinator + the head), `department` (one per department), `incident` (one per task, created on its first assignee:
+reporter incl. `fan:<session>`, assignees, zone coordinator; every event is a system message; archived on resolve), `dm`
+(1:1 plus the `coordonatori` group). `GET /api/staff/report/night` turns the incident channels into the end-of-night report.
+
+### Routing (`data/staff/routing-rules.json`)
+
+| task type | pool | extras |
+|---|---|---|
+| `toaleta`, `curatenie` | curatenie | |
+| `medical` (always urgent) | medical, skill `prim_ajutor` required | + nearest 1 securitate |
+| `copil_pierdut` (always urgent) | securitate, bonus `comunicare_copii` | system message in the zone channel, the neighbour zone channels and the securitate channel |
+| `securitate`, `aglomeratie` | securitate | |
+| `tehnic` | tehnic, bonus `electrician` | |
+| `bar_logistica` | bar_logistica | |
+| `altele` | the zone coordinator (then the head) | |
+
+Incidents map as medical→medical, security→securitate, crowd→aglomeratie, lost_person→copil_pierdut,
+technical→tehnic, cleanliness→curatenie (→toaleta when the text mentions toilets), other→altele. Severity 3 or an
+always-urgent type → `urgent`. **Every `insertIncident`** (chat `report_incident`, `POST /api/incidents`, simulator)
+creates a task fire-and-forget; the incident's `status` / `assigned_to` (assignee names) are kept in sync.
+
+### Assignment (no accept step)
+Eligible = on shift at `now()`, status `liber`, active tasks < capacity, right department/skills. Shortlist the 10
+nearest by straight line, then score with the real walking distance (lower is better, constants `SCORE` in `dispatch.ts`):
+
+```
+score = walking_m × 1.0 + active_tasks × 80 − (same zone ? 60 : 0) − (has a required/bonus skill ? 50 : 0)
+```
+
+Normal → the best 1. Urgent → the top 3 at once, plus the zone coordinator as a `coordinator` assignee (doesn't count
+against capacity). A worker becomes `ocupat` when active tasks reach capacity.
+
+### Concurrency
+- **One critical section**: `withDispatchLock(fn)` is a promise-chain mutex. Every read+write of staff/task state
+  (dispatch, resolve, status, GPS, escalation, queue drain) runs inside it, so async DB writes can't interleave.
+- **Batches**: reports arriving within `STAFF_BATCH_MS` (300 ms), plus anything pending when the lock is acquired, are
+  dispatched together (`POST /api/staff/tasks/batch` forces one batch). Phase 1 scores candidates for every task
+  against the same state; phase 2 goes in rank order (urgent, then severity, then `created_at`).
+- **Optimistic check**: each staff record has a `version` (bumped on every assignment/release). A task takes a
+  candidate only if the version is unchanged and they are still free. Otherwise it's a **concurrency move**:
+  `concurrency.conflicted = true`, `moves++`, `lost_to += {staff_id, winning_task_id, at}`, the list is recomputed and
+  the task tries the next best person.
+
+### Queue and escalation
+- No eligible person left → `in_coada` (priority queue: urgent first, then oldest). Whenever someone becomes free
+  (task resolved, break over, shift start detected by the 15 s ticker), they take the first queued task they're eligible
+  for within `STAFF_QUEUE_MAX_M` (600 m walking; no limit for urgent). Marked `from_queue`.
+- Resolving (`PATCH /api/staff/tasks/:id {status:"rezolvat"}`, or resolving the linked incident) frees every worker,
+  archives the incident channel and drains the queue for the freed people.
+- The 15 s ticker escalates tasks not resolved within `STAFF_ESCALATE_MIN` (10 min; urgent 5): `escalated = true`, the
+  zone coordinator is added (the head coordinator if the zone coordinator is already on it); one more period → head
+  coordinator. Each escalation is a system message in the incident channel and in the `coordonatori` group.
+
 ## Planned: camera sensor
 AI crowd analytics from camera feeds (density, speed, bottleneck alerts into this signal engine) is planned in
 `docs/PLAN-camera-analytics.md`. Nothing of it is implemented yet.

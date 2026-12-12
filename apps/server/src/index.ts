@@ -8,6 +8,8 @@ import { chatRouter } from "./routes/chat.ts";
 import { staffRouter } from "./routes/staff.ts";
 import { engineStatus, runSignals, startSignalEngine } from "./signals/engine.ts";
 import { demoRouter } from "./routes/demo.ts";
+import { staffChatRouter } from "./routes/staffchat.ts";
+import { startStaffTicker } from "./staff/dispatch.ts";
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -44,6 +46,7 @@ app.get("/api/config", (_req, res) => {
 app.use("/api", dataRouter);
 app.use("/api", chatRouter);
 app.use("/api", staffRouter);
+app.use("/api", staffChatRouter);
 app.use("/api", demoRouter);
 
 app.post("/api/signals/run", async (_req, res) => void res.json(await runSignals()));
@@ -57,6 +60,7 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
 
 await reloadCache();
 startSignalEngine();
+startStaffTicker();
 app.listen(env.port, () => {
   console.log(
     `[server] http://localhost:${env.port}  supabase=${hasSupabase} anthropic=${hasAnthropic} data=${cache.source} (${cache.pois.length} POIs)`,
