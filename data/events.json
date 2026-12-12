@@ -1,0 +1,482 @@
+[
+ {
+  "id": "ev-001",
+  "title": "Alina Eremia",
+  "artist": "Alina Eremia",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-17T19:00:00+03:00",
+  "ends_at": "2026-07-17T20:00:00+03:00",
+  "genre": "pop",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-002",
+  "title": "The Motans",
+  "artist": "The Motans",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-17T20:30:00+03:00",
+  "ends_at": "2026-07-17T21:45:00+03:00",
+  "genre": "pop",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-003",
+  "title": "INNA",
+  "artist": "INNA",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-17T22:15:00+03:00",
+  "ends_at": "2026-07-17T23:45:00+03:00",
+  "genre": "dance-pop",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-004",
+  "title": "Purple Disco Machine",
+  "artist": "Purple Disco Machine",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-18T00:15:00+03:00",
+  "ends_at": "2026-07-18T02:00:00+03:00",
+  "genre": "nu-disco",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-005",
+  "title": "DJ set",
+  "artist": "Lupu",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-17T20:00:00+03:00",
+  "ends_at": "2026-07-17T21:30:00+03:00",
+  "genre": "house",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-006",
+  "title": "Killa Fonic",
+  "artist": "Killa Fonic",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-17T22:00:00+03:00",
+  "ends_at": "2026-07-17T23:30:00+03:00",
+  "genre": "hip-hop",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-007",
+  "title": "DJ set",
+  "artist": "Meduza",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-17T23:45:00+03:00",
+  "ends_at": "2026-07-18T01:15:00+03:00",
+  "genre": "house",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-008",
+  "title": "Closing set",
+  "artist": "Arapu",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-18T01:30:00+03:00",
+  "ends_at": "2026-07-18T02:45:00+03:00",
+  "genre": "techno",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-009",
+  "title": "Live la Berărie",
+  "artist": "Vama",
+  "venue_poi_id": "loc-c",
+  "starts_at": "2026-07-17T19:30:00+03:00",
+  "ends_at": "2026-07-17T21:30:00+03:00",
+  "genre": "rock",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-010",
+  "title": "Muzică de petrecere",
+  "artist": "Taraf de Costinești",
+  "venue_poi_id": "loc-c",
+  "starts_at": "2026-07-17T22:00:00+03:00",
+  "ends_at": "2026-07-18T00:00:00+03:00",
+  "genre": "folk",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-011",
+  "title": "Stand-up open mic",
+  "artist": "Open mic NIBIRU",
+  "venue_poi_id": "loc-d",
+  "starts_at": "2026-07-17T20:00:00+03:00",
+  "ends_at": "2026-07-17T21:15:00+03:00",
+  "genre": "comedy",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-012",
+  "title": "Stand-up show",
+  "artist": "Micutzu",
+  "venue_poi_id": "loc-d",
+  "starts_at": "2026-07-17T21:45:00+03:00",
+  "ends_at": "2026-07-17T23:00:00+03:00",
+  "genre": "comedy",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-013",
+  "title": "Călătorie spre Nibiru (show imersiv)",
+  "artist": "NIBIRU Space Theatre",
+  "venue_poi_id": "exp-i",
+  "starts_at": "2026-07-17T21:00:00+03:00",
+  "ends_at": "2026-07-17T21:50:00+03:00",
+  "genre": "show",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-014",
+  "title": "Party pe The Bus",
+  "artist": "DJ Bus Crew",
+  "venue_poi_id": "music-t",
+  "starts_at": "2026-07-17T22:00:00+03:00",
+  "ends_at": "2026-07-18T01:00:00+03:00",
+  "genre": "afro house",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-015",
+  "title": "Eclipse Night",
+  "artist": "Eclipse Residents",
+  "venue_poi_id": "music-r",
+  "starts_at": "2026-07-17T23:00:00+03:00",
+  "ends_at": "2026-07-18T02:30:00+03:00",
+  "genre": "techno",
+  "description": "MOCK — program fictiv pentru demo (ziua 1)."
+ },
+ {
+  "id": "ev-016",
+  "title": "Irina Rimes",
+  "artist": "Irina Rimes",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-18T19:00:00+03:00",
+  "ends_at": "2026-07-18T20:00:00+03:00",
+  "genre": "pop",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-017",
+  "title": "Carla's Dreams",
+  "artist": "Carla's Dreams",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-18T20:30:00+03:00",
+  "ends_at": "2026-07-18T21:45:00+03:00",
+  "genre": "pop",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-018",
+  "title": "Alan Walker",
+  "artist": "Alan Walker",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-18T22:15:00+03:00",
+  "ends_at": "2026-07-18T23:45:00+03:00",
+  "genre": "edm",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-019",
+  "title": "Smiley",
+  "artist": "Smiley",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-19T00:15:00+03:00",
+  "ends_at": "2026-07-19T01:45:00+03:00",
+  "genre": "pop",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-020",
+  "title": "Closing set",
+  "artist": "Afrojack",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-19T01:45:00+03:00",
+  "ends_at": "2026-07-19T03:00:00+03:00",
+  "genre": "edm",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-021",
+  "title": "Subcarpați",
+  "artist": "Subcarpați",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-18T20:00:00+03:00",
+  "ends_at": "2026-07-18T21:30:00+03:00",
+  "genre": "folk-electro",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-022",
+  "title": "DJ set",
+  "artist": "Topic",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-18T21:45:00+03:00",
+  "ends_at": "2026-07-18T23:15:00+03:00",
+  "genre": "dance",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-023",
+  "title": "Delia",
+  "artist": "Delia",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-18T23:30:00+03:00",
+  "ends_at": "2026-07-19T01:00:00+03:00",
+  "genre": "pop",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-024",
+  "title": "Late set",
+  "artist": "Imanbek",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-19T01:15:00+03:00",
+  "ends_at": "2026-07-19T02:45:00+03:00",
+  "genre": "slap house",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-025",
+  "title": "Live la Berărie",
+  "artist": "Bucovina",
+  "venue_poi_id": "loc-c",
+  "starts_at": "2026-07-18T19:30:00+03:00",
+  "ends_at": "2026-07-18T21:30:00+03:00",
+  "genre": "folk-metal",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-026",
+  "title": "Fanfară & party",
+  "artist": "Fanfara Transilvania",
+  "venue_poi_id": "loc-c",
+  "starts_at": "2026-07-18T22:00:00+03:00",
+  "ends_at": "2026-07-19T00:30:00+03:00",
+  "genre": "brass",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-027",
+  "title": "Stand-up show",
+  "artist": "Bordea",
+  "venue_poi_id": "loc-d",
+  "starts_at": "2026-07-18T20:00:00+03:00",
+  "ends_at": "2026-07-18T21:15:00+03:00",
+  "genre": "comedy",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-028",
+  "title": "Stand-up show",
+  "artist": "Costel Bojog",
+  "venue_poi_id": "loc-d",
+  "starts_at": "2026-07-18T21:45:00+03:00",
+  "ends_at": "2026-07-18T23:00:00+03:00",
+  "genre": "comedy",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-029",
+  "title": "Late-night open mic",
+  "artist": "Open mic NIBIRU",
+  "venue_poi_id": "loc-d",
+  "starts_at": "2026-07-18T23:30:00+03:00",
+  "ends_at": "2026-07-19T00:30:00+03:00",
+  "genre": "comedy",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-030",
+  "title": "Călătorie spre Nibiru (show imersiv)",
+  "artist": "NIBIRU Space Theatre",
+  "venue_poi_id": "exp-i",
+  "starts_at": "2026-07-18T21:00:00+03:00",
+  "ends_at": "2026-07-18T21:50:00+03:00",
+  "genre": "show",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-031",
+  "title": "Laser show",
+  "artist": "NIBIRU Space Theatre",
+  "venue_poi_id": "exp-i",
+  "starts_at": "2026-07-18T23:00:00+03:00",
+  "ends_at": "2026-07-18T23:50:00+03:00",
+  "genre": "show",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-032",
+  "title": "Acoustic sunset",
+  "artist": "Piațeta Live Band",
+  "venue_poi_id": "music-v",
+  "starts_at": "2026-07-18T20:00:00+03:00",
+  "ends_at": "2026-07-18T22:00:00+03:00",
+  "genre": "acoustic",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-033",
+  "title": "Party pe The Bus",
+  "artist": "DJ Bus Crew",
+  "venue_poi_id": "music-t",
+  "starts_at": "2026-07-18T22:00:00+03:00",
+  "ends_at": "2026-07-19T02:00:00+03:00",
+  "genre": "afro house",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-034",
+  "title": "Eclipse Night",
+  "artist": "Eclipse Residents",
+  "venue_poi_id": "music-r",
+  "starts_at": "2026-07-18T23:30:00+03:00",
+  "ends_at": "2026-07-19T03:00:00+03:00",
+  "genre": "techno",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-035",
+  "title": "Wine & vinyl",
+  "artist": "Domeniile Mitroi Sessions",
+  "venue_poi_id": "music-s",
+  "starts_at": "2026-07-18T19:00:00+03:00",
+  "ends_at": "2026-07-18T22:00:00+03:00",
+  "genre": "lounge",
+  "description": "MOCK — program fictiv pentru demo (ziua 2)."
+ },
+ {
+  "id": "ev-036",
+  "title": "Antonia",
+  "artist": "Antonia",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-19T19:00:00+03:00",
+  "ends_at": "2026-07-19T20:00:00+03:00",
+  "genre": "pop",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-037",
+  "title": "Andra",
+  "artist": "Andra",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-19T20:30:00+03:00",
+  "ends_at": "2026-07-19T21:45:00+03:00",
+  "genre": "pop",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-038",
+  "title": "Sean Paul",
+  "artist": "Sean Paul",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-19T22:15:00+03:00",
+  "ends_at": "2026-07-19T23:45:00+03:00",
+  "genre": "dancehall",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-039",
+  "title": "Felix Jaehn",
+  "artist": "Felix Jaehn",
+  "venue_poi_id": "loc-a",
+  "starts_at": "2026-07-20T00:15:00+03:00",
+  "ends_at": "2026-07-20T01:45:00+03:00",
+  "genre": "dance",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-040",
+  "title": "Alex Velea",
+  "artist": "Alex Velea",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-19T20:00:00+03:00",
+  "ends_at": "2026-07-19T21:30:00+03:00",
+  "genre": "pop",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-041",
+  "title": "DJ set",
+  "artist": "Dirty Nano",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-19T21:45:00+03:00",
+  "ends_at": "2026-07-19T23:15:00+03:00",
+  "genre": "dance",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-042",
+  "title": "Extended set",
+  "artist": "Armin van Buuren",
+  "venue_poi_id": "loc-b",
+  "starts_at": "2026-07-19T23:30:00+03:00",
+  "ends_at": "2026-07-20T02:00:00+03:00",
+  "genre": "trance",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-043",
+  "title": "Live la Berărie",
+  "artist": "Trooper",
+  "venue_poi_id": "loc-c",
+  "starts_at": "2026-07-19T19:30:00+03:00",
+  "ends_at": "2026-07-19T21:30:00+03:00",
+  "genre": "rock",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-044",
+  "title": "Muzică de petrecere",
+  "artist": "Taraf de Costinești",
+  "venue_poi_id": "loc-c",
+  "starts_at": "2026-07-19T22:00:00+03:00",
+  "ends_at": "2026-07-20T00:00:00+03:00",
+  "genre": "folk",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-045",
+  "title": "Gala de stand-up",
+  "artist": "Best of NIBIRU Comedy",
+  "venue_poi_id": "loc-d",
+  "starts_at": "2026-07-19T20:30:00+03:00",
+  "ends_at": "2026-07-19T22:00:00+03:00",
+  "genre": "comedy",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-046",
+  "title": "Călătorie spre Nibiru (show imersiv)",
+  "artist": "NIBIRU Space Theatre",
+  "venue_poi_id": "exp-i",
+  "starts_at": "2026-07-19T21:00:00+03:00",
+  "ends_at": "2026-07-19T21:50:00+03:00",
+  "genre": "show",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-047",
+  "title": "Ultimul party pe The Bus",
+  "artist": "DJ Bus Crew",
+  "venue_poi_id": "music-t",
+  "starts_at": "2026-07-19T22:00:00+03:00",
+  "ends_at": "2026-07-20T02:00:00+03:00",
+  "genre": "afro house",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ },
+ {
+  "id": "ev-048",
+  "title": "Eclipse Closing",
+  "artist": "Eclipse Residents",
+  "venue_poi_id": "music-r",
+  "starts_at": "2026-07-19T23:00:00+03:00",
+  "ends_at": "2026-07-20T02:00:00+03:00",
+  "genre": "techno",
+  "description": "MOCK — program fictiv pentru demo (ziua 3)."
+ }
+]
