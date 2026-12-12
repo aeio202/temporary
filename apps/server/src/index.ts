@@ -4,6 +4,7 @@ import { cache, reloadCache } from "./data.ts";
 import { now, isDemoClock } from "./clock.ts";
 import { ZodError } from "zod";
 import { adminRouter } from "./routes/admin.ts";
+import { chatRouter } from "./routes/chat.ts";
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -38,6 +39,7 @@ app.get("/api/config", (_req, res) => {
 });
 
 app.use("/api", adminRouter);
+app.use("/api", chatRouter);
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof ZodError) return void res.status(400).json({ error: "invalid input", issues: err.issues });

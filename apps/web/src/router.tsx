@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Home } from "./pages/Home.tsx";
 import { AdminPois } from "./pages/AdminPois.tsx";
+import { FanApp } from "./pages/FanApp.tsx";
 
 // Tiny path router (no react-router dependency).
 const routes: Record<string, () => ReactNode> = {
   "/": () => <Home />,
   "/admin/pois": () => <AdminPois />,
+  "/app": () => <FanApp />,
 };
 
 export function navigate(to: string) {

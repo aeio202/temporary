@@ -20,7 +20,8 @@ export const env = {
   supabaseUrl: process.env.SUPABASE_URL || "",
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   corsOrigins: (process.env.CORS_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean),
-  demoClock: process.env.DEMO_CLOCK || "",
+  // Unset -> demo night (Saturday 22:30). Set to empty string -> real time.
+  demoClock: process.env.DEMO_CLOCK ?? "2026-07-18T22:30:00+03:00",
   pxToM: num(process.env.PX_TO_M, DEFAULT_PX_TO_M),
   signalIntervalSec: num(process.env.SIGNAL_INTERVAL_SEC, 30),
   signalWindowMin: num(process.env.SIGNAL_WINDOW_MIN, 5),
