@@ -8,6 +8,7 @@ import { DENSITY_SCALE } from './HeatLayer.jsx';
 import { metersPerDegLon } from '../lib/geo.js';
 import { PERIMETER, LANDMARKS, MAP_IMAGE, landmarkName, landmarkPosition } from '../data/venue.js';
 import { alertLabel, hotspotKey, layerByKey, clockAt } from '../lib/format.js';
+import { isPhone as phoneNow, PHONE_QUERY, panToVisible } from '../lib/device.js';
 
 const landmarkIcon = (name) =>
   L.divIcon({ className: 'landmark', html: `<span>${name}</span>`, iconSize: null });
@@ -44,7 +45,7 @@ export function Basemap({ variant = 'night' }) {
 function PhoneFit({ bounds }) {
   const map = useMap();
   useEffect(() => {
-    if (!window.matchMedia('(max-width: 760px)').matches) return;
+    if (!window.matchMedia(PHONE_QUERY).matches) return;
     const t = setTimeout(() => {
       map.invalidateSize();
       const slider = document.querySelector('.timeslider')?.getBoundingClientRect();
@@ -57,11 +58,25 @@ function PhoneFit({ bounds }) {
   return null;
 }
 
+// Marks the container with `zoomed-out` while the whole venue is in view, so CSS can declutter
+// (smaller labels, no incident ID chips) on small screens.
+function ZoomClass({ threshold = 16.25 }) {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    const update = () => el.classList.toggle('zoomed-out', map.getZoom() < threshold);
+    update();
+    map.on('zoomend', update);
+    return () => map.off('zoomend', update);
+  }, [map, threshold]);
+  return null;
+}
+
 // Pans to the focused hotspot and clears focus when the empty map is clicked.
 function FocusController({ focusedPos, onClear }) {
   const map = useMap();
   useEffect(() => {
-    if (focusedPos) map.panTo(focusedPos, { animate: true });
+    if (focusedPos) panToVisible(map, focusedPos);
   }, [map, focusedPos?.[0], focusedPos?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   useMapEvents({ click: () => onClear() });
   return null;
@@ -111,7 +126,7 @@ export default function MapView({ tick, layerKey, layerOpacity, cameras, blindZo
   const bounds = useMemo(() => L.latLngBounds(PERIMETER).pad(0.04), []);
   // Phone layout: fit the venue into the strip between the Demo pill and the time slider + bottom sheet,
   // and let the view go past the map's south edge (that part sits under the sheet).
-  const isPhone = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
+  const isPhone = phoneNow();
   const maxBounds = useMemo(() => L.latLngBounds(MAP_IMAGE.bounds).pad(isPhone ? 3 : 0.03), [isPhone]);
 
   const points = tick?.straturi?.[layerKey];
@@ -148,6 +163,7 @@ export default function MapView({ tick, layerKey, layerOpacity, cameras, blindZo
     >
       <Basemap variant="day" />
       <PhoneFit bounds={bounds} />
+      <ZoomClass />
       <FocusController focusedPos={focusedPos} onClear={() => onFocusHotspot(null)} />
 
       <Polygon positions={PERIMETER} interactive={false} pathOptions={{ color: '#4A5565', weight: 1.5, opacity: 0.6, dashArray: '2 7', fill: false }} />
@@ -217,7 +233,7 @@ export default function MapView({ tick, layerKey, layerOpacity, cameras, blindZo
               },
             }}
           >
-            <Tooltip permanent={isFocused} direction="right" offset={[14, 0]} className={`hotspot-tip ${isFocused ? 'focused' : ''}`}>
+            <Tooltip permanent={isFocused} direction={isPhone ? 'top' : 'right'} offset={isPhone ? [0, -14] : [14, 0]} className={`hotspot-tip ${isFocused ? 'focused' : ''}`}>
               <AlertCard h={h} ts={tick?.ts} />
             </Tooltip>
           </Marker>

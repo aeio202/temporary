@@ -6,6 +6,7 @@ import { isResolved } from '../incidents/incidentLogic.js';
 import { typeLabel, priorityLabel, priorityClass, typeGlyph } from '../incidents/labels.js';
 import { landmarkName } from '../data/venue.js';
 import IncidentDetails from './IncidentDetails.jsx';
+import { isPhone, panToVisible } from '../lib/device.js';
 
 // Report warning marker: pulsing ring by priority + warning badge + ID chip, anchored at (lat, lon).
 const icon = (inc, focused) =>
@@ -24,8 +25,9 @@ function IncidentMarker({ inc, staffById, focused, focusNonce }) {
 
   useEffect(() => {
     if (!focused || !ref.current) return;
-    map.panTo([inc.lat, inc.lon], { animate: true });
-    ref.current.openPopup();
+    panToVisible(map, [inc.lat, inc.lon]);
+    // On a phone the bottom sheet already shows this incident; a popup would cover the whole map.
+    if (!isPhone()) ref.current.openPopup();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused, focusNonce]);
 
@@ -34,7 +36,7 @@ function IncidentMarker({ inc, staffById, focused, focusNonce }) {
       <Tooltip direction="top" className="inc-tip">
         ⚠ {typeLabel(inc.tip)} · {priorityLabel(inc.prioritate)} · {landmarkName(inc.reper)}
       </Tooltip>
-      <Popup className="inc-popup" autoPan maxWidth={320} minWidth={280}>
+      <Popup className="inc-popup" autoPan maxWidth={320} minWidth={isPhone() ? 240 : 280} maxHeight={isPhone() ? 260 : undefined}>
         <IncidentDetails incident={inc} staffById={staffById} />
       </Popup>
     </Marker>

@@ -337,7 +337,9 @@ main { flex: 1; display: flex; min-height: 0; }
 .leaflet-tooltip.cam-tip.help::before { border-top-color: var(--warn); }
 .leaflet-tooltip.blind-tip { max-width: 280px; white-space: normal; }
 .blind-tip .suggest { color: var(--ok); font-weight: 600; }
-.leaflet-heatmap-layer { pointer-events: none; } /* let hovers reach blind zones / confidence circles under the heatmap */
+/* Pre-rendered heatmap canvas: scaled by Leaflet like an image, never redrawn on pan or zoom.
+   pointer-events: none lets hovers reach blind zones / confidence circles under it. */
+.heat-layer { pointer-events: none; transition: opacity 300ms ease; }
 
 .danger-marker { position: relative; }
 .danger-marker i { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--bad); animation: pulse 1s ease-out infinite; }
@@ -962,4 +964,38 @@ kbd {
   .side { height: 30dvh; }
   .timeslider { bottom: calc(30dvh + 8px); }
   .demo-dock { max-height: calc(100% - 30dvh - 110px); }
+}
+
+/* =====================================================================
+   Phone polish (touch, notches, small map)
+   ===================================================================== */
+@media (max-width: 760px) {
+  /* clear the notch / status bar when installed full screen */
+  .topbar { padding-top: max(10px, env(safe-area-inset-top)); }
+  .staff-top { padding-top: max(12px, env(safe-area-inset-top)); }
+
+  /* iOS zooms the whole page into inputs under 16px */
+  .chat-input input { font-size: 16px; }
+
+  /* the whole venue fits in ~370px: smaller labels, no duplicate ID chips until you zoom in */
+  .landmark span { font-size: 10px; padding: 2px 7px; }
+  .zoomed-out .landmark span { font-size: 9px; padding: 1px 6px; opacity: 0.92; }
+  .zoomed-out .inc-warn .chip { display: none; }
+
+  /* map popups and tips sized to the screen */
+  .leaflet-tooltip.hotspot-tip { width: min(240px, 68vw); font-size: 12px; }
+  .leaflet-tooltip.danger-tip { max-width: 62vw; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+  .inc-popup .leaflet-popup-content { width: min(260px, calc(100vw - 72px)) !important; margin: 10px 12px; font-size: 12.5px; }
+  .inc-popup .leaflet-popup-content-wrapper { border-radius: 16px; }
+
+  /* bigger touch targets for small map controls */
+  .ts-labels button { min-height: 36px; }
+  .chat-back { min-height: 40px; }
+}
+
+/* Touch screens: no sticky hover colors after a tap */
+@media (hover: none) {
+  .staff-link:hover { background: var(--ink); transform: none; }
+  .cta:hover { background: var(--ink); }
+  .alert:hover, .incident:hover, .chat-row:hover, .demo-act:hover, .pselect-btn:hover, .chat-back:hover { background: var(--panel-2); }
 }
