@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { MapCard, Zone } from "../../../../packages/shared/types.ts";
 import { zoneForPoint } from "../../../../packages/shared/geo.ts";
 import { useLang } from "../lib/i18n.ts";
@@ -111,6 +112,10 @@ export function FanApp() {
     <div className="mx-auto flex h-[100dvh] max-w-md flex-col bg-gradient-to-b from-night-2 via-night to-night">
       {/* Header */}
       <header className="flex items-center gap-2 border-b border-white/10 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <Link href="/" title={t.home} aria-label={t.home}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-night-3 text-lg leading-none hover:bg-night-3/70">
+          ←
+        </Link>
         <div className="shrink-0 leading-tight">
           <span className="block text-lg font-bold tracking-wide">NIBIRU</span>
           <span className="block text-[11px] uppercase tracking-[0.2em] text-pink-soft">Live Copilot</span>

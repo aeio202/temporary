@@ -22,6 +22,7 @@ const STRINGS = {
     reportHint: "Alege tipul. Dacă e o urgență, sună întâi la 112.",
     reported: "Raport trimis echipei NIBIRU",
     newChat: "Conversație nouă",
+    home: "Meniu principal",
     offline: "Nu mă pot conecta la server.",
     tools: {
       search_events: "Caut în program…",
@@ -69,6 +70,7 @@ const STRINGS = {
     reportHint: "Pick a type. If it's an emergency, call 112 first.",
     reported: "Report sent to the NIBIRU team",
     newChat: "New chat",
+    home: "Main menu",
     offline: "Can't reach the server.",
     tools: {
       search_events: "Checking the line-up…",
