@@ -8,6 +8,7 @@ import { MapView } from "../components/MapView.tsx";
 import { toLatLng } from "../lib/map.ts";
 import { useOpsData } from "../lib/useOpsData.ts";
 import { DemoPanel } from "../components/DemoPanel.tsx";
+import { HomeButton } from "../components/HomeButton.tsx";
 
 const WINDOW_MIN = 5;
 const TYPE_META: Record<IncidentType, { icon: string; label: string }> = {
@@ -85,6 +86,7 @@ export function Staff() {
     <div className="flex h-full flex-col overflow-hidden bg-night text-sm">
       {/* Top bar + KPIs */}
       <header className="flex items-center gap-4 border-b border-white/10 bg-night-2 px-5 py-3">
+        <HomeButton />
         <div className="leading-tight">
           <p className="text-lg font-bold">NIBIRU <span className="text-pink">Ops</span></p>
           <p className="text-[11px] uppercase tracking-widest text-white/50">Live Copilot · staff</p>

@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from "react";
 import type { MapCard, Poi } from "../../../../packages/shared/types.ts";
 import { api } from "../lib/api.ts";
 import { PRESETS } from "../lib/session.ts";
+import { HomeButton } from "../components/HomeButton.tsx";
 
 const Map3D = lazy(() => import("../components/Map3D.tsx"));
 
@@ -40,7 +41,10 @@ export function Map3DTest() {
         <div className="grid h-full place-items-center text-white/60">{err ?? "Se încarcă…"}</div>
       )}
       <div className="absolute bottom-3 left-3 z-10 space-y-2 rounded-2xl bg-night-2/90 p-3 text-sm shadow-xl">
-        <p className="font-semibold">NIBIRU 3D <span className="text-pink-soft">(test)</span></p>
+        <div className="flex items-center gap-2">
+          <HomeButton />
+          <p className="font-semibold">NIBIRU 3D <span className="text-pink-soft">(test)</span></p>
+        </div>
         <label className="flex items-center gap-2">De la
           <select value={from} onChange={(e) => setFrom(e.target.value)} className="rounded bg-night px-2 py-1">
             {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.id}</option>)}
