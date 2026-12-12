@@ -176,6 +176,16 @@ against capacity). A worker becomes `ocupat` when active tasks reach capacity.
   zone coordinator is added (the head coordinator if the zone coordinator is already on it); one more period → head
   coordinator. Each escalation is a system message in the incident channel and in the `coordonatori` group.
 
+### Staff chatbot ("Asistent staff")
+`POST /api/staff/assistant {staff_id, session_id, message}` → `{reply, actions[]}` (`apps/server/src/staff/assistant.ts`;
+UI pinned at the top of the **Chat** tab on `/staff`). claude-sonnet-5-5 with tool use, acting as the person picked in
+"Scrii ca": `my_status`, `list_tasks`, `get_task`, `create_task` (place/zone name → position, then the normal
+dispatcher), `resolve_task` (assignees or coordinators only), `set_my_status`, `find_staff` (walking distance, like the
+dispatcher), `read_messages`, `send_message` (membership and broadcast rules enforced by `postMessage`),
+`queue_and_report`, `search_procedures` (the KB). Writes go through the same functions as the JSON API, so they take
+the dispatch lock. History is in memory per `staff_id:session_id` (4 h idle TTL); the browser keeps its copy in
+sessionStorage.
+
 ## MCP endpoint for external agents
 
 `POST /api/mcp` (also `/mcp` on the Express port; apps/server/src/mcp.ts) is a stateless Streamable HTTP MCP server so other people's agents

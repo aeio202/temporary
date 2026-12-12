@@ -162,6 +162,50 @@ export const staffApi = {
   setStatus: (staffId: string, status: StaffStatus) => api(`/api/staff/people/${encodeURIComponent(staffId)}/status`, { method: "PATCH", json: { status } }),
 };
 
+// ---------------------------------------------------------------- staff chatbot (AI)
+export interface AssistantAction { tool: string; ok: boolean; summary: string; task_id?: string; channel_id?: string }
+export interface AssistantEntry { role: "user" | "assistant"; text: string; actions?: AssistantAction[]; error?: boolean }
+
+const convKey = (me: string) => `nibiru.staff.assistant.${me}`;
+function loadConv(me: string): { sessionId: string; entries: AssistantEntry[] } {
+  try {
+    const raw = sessionStorage.getItem(convKey(me));
+    if (raw) return JSON.parse(raw);
+  } catch { /* ignore */ }
+  return { sessionId: `web-${Math.random().toString(36).slice(2, 10)}`, entries: [] };
+}
+
+/** Conversation with the staff assistant, per identity, kept for the browser tab (sessionStorage). */
+export function useStaffAssistant(me: string) {
+  const [conv, setConv] = useState(() => loadConv(me));
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setConv(loadConv(me)); }, [me]);
+  useEffect(() => { sessionStorage.setItem(convKey(me), JSON.stringify(conv)); }, [conv, me]);
+
+  const send = useCallback(async (text: string) => {
+    const t = text.trim();
+    if (!t || busy) return;
+    setBusy(true);
+    setConv((c) => ({ ...c, entries: [...c.entries, { role: "user", text: t }] }));
+    try {
+      const r = await api<{ reply: string; actions: AssistantAction[] }>("/api/staff/assistant", {
+        method: "POST", json: { staff_id: me, session_id: conv.sessionId, message: t },
+      });
+      setConv((c) => ({ ...c, entries: [...c.entries, { role: "assistant", text: r.reply, actions: r.actions }] }));
+    } catch (e) {
+      setConv((c) => ({ ...c, entries: [...c.entries, { role: "assistant", text: (e as Error).message, error: true }] }));
+    }
+    setBusy(false);
+  }, [busy, me, conv.sessionId]);
+
+  const reset = useCallback(() => {
+    api("/api/staff/assistant/reset", { method: "POST", json: { staff_id: me, session_id: conv.sessionId } }).catch(() => {});
+    setConv({ sessionId: `web-${Math.random().toString(36).slice(2, 10)}`, entries: [] });
+  }, [me, conv.sessionId]);
+
+  return { entries: conv.entries, busy, send, reset };
+}
+
 const ME_KEY = "nibiru.staff.me";
 export function useStaffIdentity() {
   const [me, setMeState] = useState<string>(() => (typeof window !== "undefined" && localStorage.getItem(ME_KEY)) || "stf-001");

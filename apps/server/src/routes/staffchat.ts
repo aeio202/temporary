@@ -11,6 +11,7 @@ import {
 } from "../staff/dispatch.ts";
 import { available, onShift, people, person, state, zoneName } from "../staff/state.ts";
 import { HttpError, STAFF_STATUSES, TASK_TYPES, type StaffProfile } from "../staff/types.ts";
+import { resetAssistant, runAssistant } from "../staff/assistant.ts";
 import { adjacencyMap, assignZone, neighbourZones, resolveZone, updateGps } from "../staff/zones.ts";
 
 export const staffChatRouter = Router();
@@ -186,6 +187,24 @@ staffChatRouter.get("/staff/ops", (_req, res) => {
     queue: sortedQueue().map((t) => t.id),
     channels: [...state.channels.values()].map((c) => ({ ...c, message_count: state.messages.filter((m) => m.channel_id === c.id).length })),
   });
+});
+
+// ---------- staff chatbot (AI) ----------
+staffChatRouter.post("/staff/assistant", async (req, res) => {
+  const body = z.object({
+    staff_id: z.string().min(1),
+    session_id: z.string().min(4).max(100),
+    message: z.string().trim().min(1).max(2000),
+  }).parse(req.body);
+  const abort = new AbortController();
+  res.on("close", () => { if (!res.writableEnded) abort.abort(); });
+  res.json(await runAssistant({ staffId: body.staff_id, sessionId: body.session_id, text: body.message, signal: abort.signal }));
+});
+
+staffChatRouter.post("/staff/assistant/reset", (req, res) => {
+  const { staff_id, session_id } = z.object({ staff_id: z.string(), session_id: z.string() }).parse(req.body);
+  resetAssistant(`${staff_id}:${session_id}`);
+  res.json({ ok: true });
 });
 
 staffChatRouter.post("/staff/reset", async (_req, res) => {

@@ -3,8 +3,9 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import { CircleMarker, Polyline, Tooltip } from "react-leaflet";
 import { toLatLng } from "../lib/map.ts";
+import { RichText } from "./RichText.tsx";
 import {
-  DEPT_COLOR, STATUS_LABEL, TASK_META, clockTime, staffApi, useChannelMessages,
+  DEPT_COLOR, STATUS_LABEL, TASK_META, clockTime, staffApi, useChannelMessages, useStaffAssistant,
   type StaffChannel, type StaffOps, type StaffPerson, type StaffTask,
 } from "../lib/staffChat.ts";
 
@@ -149,6 +150,7 @@ export function ChatPanel({ ops, me, channels, open, setOpen, reloadChannels }: 
   reloadChannels: () => void;
 }) {
   const byId = useMemo(() => new Map((ops?.people ?? []).map((p) => [p.id, p])), [ops]);
+  if (open === ASSISTANT_ID) return <AssistantView me={me} meP={byId.get(me)} onBack={() => setOpen(null)} onOpenChannel={setOpen} />;
   if (open) return <ChannelView id={open} known={channels.find((c) => c.id === open) ?? null} me={me} byId={byId} onBack={() => { setOpen(null); reloadChannels(); }} />;
   return <ChannelList channels={channels} me={me} ops={ops} onOpen={setOpen} />;
 }
@@ -168,6 +170,13 @@ function ChannelList({ channels, me, ops, onOpen }: { channels: StaffChannel[]; 
           className="rounded-lg bg-pink px-3 py-1 font-semibold disabled:opacity-40">Deschide</button>
       </div>
       <div className="flex-1 overflow-y-auto p-2">
+        <button onClick={() => onOpen(ASSISTANT_ID)} className="mb-2 flex w-full items-center gap-3 rounded-xl border border-pink/40 bg-pink/10 px-3 py-2 text-left hover:bg-pink/20">
+          <span className="text-xl">🤖</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Asistent staff (AI)</span>
+            <span className="block truncate text-[11px] text-white/55">Întreabă de sarcini, colegi liberi, mesaje · raportează, rezolvă, anunță</span>
+          </span>
+        </button>
         {channels.length === 0 && <p className="p-4 text-center text-white/50">Niciun canal pentru această persoană.</p>}
         {KIND_ORDER.map((kind) => {
           const list = channels.filter((c) => c.kind === kind && (showArchived || !c.archived));
@@ -323,5 +332,70 @@ export function StaffLayer({ ops }: { ops: StaffOps }) {
         </CircleMarker>
       ))}
     </>
+  );
+}
+
+// ---------------------------------------------------------------- staff chatbot (AI)
+export const ASSISTANT_ID = "__assistant__";
+
+const SUGGEST_COORD = ["Ce sarcini active avem?", "Cine e liber la Medical lângă Arena?", "Raportează: toaletă înfundată la Food Corner", "Ce e în coadă?", "Raportul de noapte, pe scurt"];
+const SUGGEST_EMP = ["Ce sarcini am?", "Am mesaje necitite?", "Am rezolvat sarcina", "Intru în pauză", "Raportează: cineva a leșinat lângă mine"];
+
+function AssistantView({ me, meP, onBack, onOpenChannel }: { me: string; meP?: StaffPerson; onBack: () => void; onOpenChannel: (id: string) => void }) {
+  const { entries, busy, send, reset } = useStaffAssistant(me);
+  const [text, setText] = useState("");
+  const bottom = useRef<HTMLDivElement>(null);
+  useEffect(() => { bottom.current?.scrollIntoView({ block: "end" }); }, [entries.length, busy]);
+  const suggestions = meP?.role === "coordinator" ? SUGGEST_COORD : SUGGEST_EMP;
+  const submit = (t: string) => { setText(""); void send(t); };
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center gap-2 border-b border-white/10 px-2 py-2">
+        <button onClick={onBack} className="rounded-lg px-2 py-1 hover:bg-white/10" aria-label="Înapoi">←</button>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">🤖 Asistent staff (AI)</p>
+          <p className="truncate text-[11px] text-white/45">Acționează ca {meP?.name ?? me} · sarcinile și mesajele sunt reale în dashboard</p>
+        </div>
+        {entries.length > 0 && <button onClick={reset} className="rounded-lg px-2 py-1 text-xs text-white/60 hover:bg-white/10">Conversație nouă</button>}
+      </div>
+      <div className="flex-1 space-y-2 overflow-y-auto p-3">
+        {entries.length === 0 && (
+          <div className="space-y-2 text-center">
+            <p className="text-white/50">Întreabă orice despre tură, sarcini și echipă, sau cere-i să facă ceva.</p>
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {suggestions.map((q) => (
+                <button key={q} onClick={() => submit(q)} className="rounded-full bg-night-3 px-3 py-1 text-xs hover:bg-white/10">{q}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {entries.map((e, i) => (
+          <div key={i} className={`flex ${e.role === "user" ? "justify-end" : ""}`}>
+            <div className={`max-w-[88%] rounded-2xl px-3 py-1.5 ${e.role === "user" ? "rounded-br-sm bg-pink/80" : e.error ? "rounded-bl-sm bg-red-500/20 text-red-200" : "rounded-bl-sm bg-night-3"}`}>
+              {e.role === "assistant" ? <RichText text={e.text} /> : <p className="whitespace-pre-wrap break-words">{e.text}</p>}
+              {!!e.actions?.length && (
+                <div className="mt-1.5 space-y-1">
+                  {e.actions.map((a, j) => (
+                    <div key={j} className={`flex items-center gap-2 rounded-lg px-2 py-1 text-[11px] ${a.ok ? "bg-emerald-500/15 text-emerald-200" : "bg-red-500/15 text-red-200"}`}>
+                      <span>{a.ok ? "✓" : "✗"}</span>
+                      <span className="min-w-0 flex-1">{a.summary}</span>
+                      {a.channel_id && <button onClick={() => onOpenChannel(a.channel_id!)} className="rounded bg-white/15 px-1.5 py-0.5 font-semibold text-white">💬</button>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+        {busy && <p className="text-xs text-white/50">Asistentul lucrează…</p>}
+        <div ref={bottom} />
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); submit(text); }} className="flex gap-2 border-t border-white/10 p-2">
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Ex: cine e liber la Securitate lângă Poarta 1?"
+          className="min-w-0 flex-1 rounded-lg bg-night px-3 py-1.5" />
+        <button disabled={busy || !text.trim()} className="rounded-lg bg-pink px-3 py-1.5 font-semibold disabled:opacity-40">Trimite</button>
+      </form>
+    </div>
   );
 }

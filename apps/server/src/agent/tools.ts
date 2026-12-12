@@ -79,7 +79,7 @@ function nightStart(t: Date): Date {
   return new Date(day.getTime() + (18 - 3) * 3600_000);
 }
 
-function rankPois(query: string, pool: Poi[]) {
+export function rankPois(query: string, pool: Poi[]) {
   return pool
     .map((p) => ({
       p,
