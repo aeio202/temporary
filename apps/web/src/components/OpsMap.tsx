@@ -1,4 +1,5 @@
 // Ops map (zones coloured by live pressure, AI alerts, open incidents, staff layer). Used by /staff and /embed/ops.
+import type { ReactNode } from "react";
 import L from "leaflet";
 import { Marker, Polygon, Tooltip } from "react-leaflet";
 import type { Alert, Incident, IncidentType, Zone } from "../../../../packages/shared/types.ts";
@@ -51,7 +52,7 @@ function alertIcon() {
   });
 }
 
-export function OpsMap({ zones, pressure, activeAlerts, openIncidents, isNew, staffOps, showStaff, draft, focusZone, focusPoint, onMapClick }: {
+export function OpsMap({ zones, pressure, activeAlerts, openIncidents, isNew, staffOps, showStaff, draft, focusZone, focusPoint, focusOverride, onMapClick, children }: {
   zones: Zone[];
   pressure: Record<string, ZonePressure | undefined>;
   activeAlerts: Alert[];
@@ -62,13 +63,17 @@ export function OpsMap({ zones, pressure, activeAlerts, openIncidents, isNew, st
   draft: { x: number; y: number } | null;
   focusZone: string | null;
   focusPoint: { x: number; y: number } | null;
+  /** Image-pixel points to frame instead of the zone / point (e.g. a camera or a blind zone picked in the cameras panel). */
+  focusOverride?: { x: number; y: number }[] | null;
   onMapClick: (p: { x: number; y: number }) => void;
+  /** Extra layers drawn under the incidents and staff (the CCTV layer). */
+  children?: ReactNode;
 }) {
   const ops = { zones, isNew };
   const staff = { ops: staffOps };
   return (
-        <MapView onMapClick={onMapClick} focusMaxZoom={0}
-          focus={focusZone ? ops.zones.find((z) => z.id === focusZone)?.polygon.map(([x, y]) => ({ x, y }))
+        <MapView onMapClick={onMapClick} focusMaxZoom={focusOverride ? 1.25 : 0}
+          focus={focusOverride ? focusOverride : focusZone ? ops.zones.find((z) => z.id === focusZone)?.polygon.map(([x, y]) => ({ x, y }))
             : focusPoint ? [{ x: focusPoint.x - 160, y: focusPoint.y - 110 }, { x: focusPoint.x + 160, y: focusPoint.y + 110 }] : undefined}>
           {ops.zones.filter((z) => z.polygon.length >= 3).map((z) => {
             const p = pressure[z.id];
@@ -83,6 +88,7 @@ export function OpsMap({ zones, pressure, activeAlerts, openIncidents, isNew, st
               </Polygon>
             );
           })}
+          {children}
           {activeAlerts.map((a) => {
             const z = ops.zones.find((zz) => zz.id === a.zone_id);
             if (!z || z.polygon.length < 3) return null;

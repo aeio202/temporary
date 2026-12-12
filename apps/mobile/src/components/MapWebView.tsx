@@ -1,4 +1,4 @@
-// The maps (2D/3D, routes, ops map) run in a WebView on the site's /embed/* pages, reusing the web code.
+// The ops map (zones, alerts, incidents, staff, CCTV layer + crowd heatmap) runs in a WebView on the site's /embed/ops page.
 // Messages: page -> app via onMessage (JSON); app -> page via send(cmd) -> window.__nibiru(cmd) (apps/web/src/lib/bridge.ts).
 import { forwardRef, useImperativeHandle, useRef, useState, type ComponentType, type Ref } from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -14,7 +14,7 @@ const WebView = RNWebView as unknown as ComponentType<WebViewProps & { ref?: Ref
 export interface MapWebViewHandle { send: (cmd: Record<string, unknown>) => void }
 
 export const MapWebView = forwardRef<MapWebViewHandle, {
-  path: "/embed/map" | "/embed/ops" | "/staff/cameras";
+  path: "/embed/ops";
   /** Called with the new path when the page navigates away (e.g. a "back" link inside the page). */
   onLeave?: (path: string) => void;
   params?: Record<string, string | number | undefined | null>;

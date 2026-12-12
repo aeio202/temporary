@@ -10,11 +10,10 @@ export function Home() {
   return (
     <main className="mx-auto max-w-xl px-4 py-10 space-y-6">
       <h1 className="text-3xl font-bold">NIBIRU <span className="text-pink">Live Copilot</span></h1>
-      <p className="text-white/70">Un singur creier, două fețe: asistentul pentru fani și dashboard-ul pentru staff.</p>
+      <p className="text-white/70">Dashboard-ul de operațiuni pentru staff: hartă live, alerte AI, incidente, sarcini, chat, camere CCTV și aglomerație.</p>
       <nav className="grid gap-3">
-        <a href="/app" className="rounded-2xl bg-pink px-4 py-3 font-semibold">📱 Fan app — /app</a>
-        <a href="/staff" className="rounded-2xl bg-night-3 px-4 py-3 font-semibold">🖥️ Staff dashboard — /staff</a>
-        <a href="/staff/cameras" className="rounded-2xl bg-night-3 px-4 py-3 font-semibold">📹 Camere CCTV: acoperire (simulat) — /staff/cameras</a>
+        <a href="/staff" className="rounded-2xl bg-pink px-4 py-3 font-semibold">🖥️ Staff dashboard — /staff</a>
+        <a href="/staff?tab=cameras" className="rounded-2xl bg-night-3 px-4 py-3 font-semibold">📹 Camere CCTV și aglomerație (simulat) — în dashboard</a>
       </nav>
       <section className="rounded-2xl bg-night-2 p-4 text-sm">
         {err && <p className="text-pink-soft">Server indisponibil: {err}</p>}

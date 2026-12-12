@@ -1,12 +1,6 @@
-"use client";
-import dynamic from "next/dynamic";
+import { redirect } from "next/navigation";
 
-// Leaflet touches `window` at import time: render client-side only.
-const Cameras = dynamic(() => import("../../../views/Cameras.tsx").then((m) => m.Cameras), {
-  ssr: false,
-  loading: () => <div className="grid h-full place-items-center text-white/60">Se încarcă planul de camere…</div>,
-});
-
+// The CCTV planner now lives in the staff dashboard: the "Camere" tab and the CCTV layer of the ops map.
 export default function Page() {
-  return <Cameras />;
+  redirect("/staff?tab=cameras");
 }

@@ -1,5 +1,9 @@
 # Architecture
 
+> **12 Dec:** the fan app (`/app`) and its visitor chat (`POST /api/chat`, `agent/chat.ts`) were removed. The staff
+> dashboard is the product; its AI assistant is `staff/assistant.ts`. The tool set in `agent/tools.ts` stays (MCP endpoint +
+> staff assistant). Fan messages now come from the simulator (`recordFanMessage`). The diagram below still shows the old fan side.
+
 ```
  Fan (mobile web /app)                      Staff (desktop /staff)
    |        apps/web: Next.js 16, client-rendered views (Leaflet / three.js)

@@ -125,6 +125,3 @@ export async function recordFanMessage(msg: {
   return { id, ...c };
 }
 
-export function onFanMessage(msg: { sessionId: string; text: string; user: { x: number; y: number } | null; uiLang: string }) {
-  recordFanMessage(msg).catch((err) => console.error("[classify] store failed:", (err as Error).message));
-}

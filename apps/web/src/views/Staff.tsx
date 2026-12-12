@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { INCIDENT_TYPES, type Alert, type Incident, type IncidentType, type Zone } from "../../../../packages/shared/types.ts";
 import { pointInPolygon } from "../../../../packages/shared/geo.ts";
 import { zonePressure } from "../../../../packages/shared/pressure.ts";
@@ -8,11 +8,22 @@ import { DemoPanel } from "../components/DemoPanel.tsx";
 import { HomeButton } from "../components/HomeButton.tsx";
 import { ChatPanel, IdentityPicker, TasksPanel } from "../components/StaffChat.tsx";
 import { useMyChannels, useStaffIdentity, useStaffOps, type StaffTask } from "../lib/staffChat.ts";
+import { CamerasLayers2D, CamerasLegend, CamerasPanel, CamerasToolbar, useCameras } from "../components/CamerasLayer.tsx";
+
+const Map3D = lazy(() => import("../components/Map3D.tsx"));
+const NO_FILTERS = new Set<string>();
+type Tab = "alerts" | "incidents" | "tasks" | "chat" | "cameras" | "signals";
 
 export function Staff() {
   const ops = useOpsData();
   const demo = new URLSearchParams(window.location.search).has("demo");
-  const [tab, setTab] = useState<"alerts" | "incidents" | "tasks" | "chat" | "signals">("alerts");
+  const [tab, setTabState] = useState<Tab>(() => (new URLSearchParams(window.location.search).get("tab") as Tab | null) ?? "alerts");
+  // CCTV layer (simulated plan: coverage, blind zones, crowd heatmap) and the 2D / 3D view of the ops map.
+  const [camsOn, setCamsOn] = useState(() => new URLSearchParams(window.location.search).get("tab") === "cameras");
+  const [mode, setMode] = useState<"2d" | "3d">("2d");
+  const cams = useCameras(camsOn || mode === "3d");
+  const setTab = (t: Tab) => { setTabState(t); if (t === "cameras") setCamsOn(true); };
+  const [opsFocusAt, setOpsFocusAt] = useState(0);
   const staff = useStaffOps();
   const [me, setMe] = useStaffIdentity();
   const myChannels = useMyChannels(me);
@@ -27,6 +38,9 @@ export function Staff() {
   const [draft, setDraft] = useState<{ x: number; y: number } | null>(null);
   const [filter, setFilter] = useState<{ status: "active" | "all"; type: IncidentType | "all" }>({ status: "active", type: "all" });
   const [focusZone, setFocusZone] = useState<string | null>(null);
+  useEffect(() => { setOpsFocusAt(Date.now()); }, [focusZone, focusPoint]);
+  // The camera panel moves the map too (camera, blind zone, suggestion): the most recent request wins.
+  const camFocus = camsOn && cams.focus && cams.focusPts && cams.focus.key > opsFocusAt ? cams.focusPts : null;
   const [, tick] = useState(0);
   useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(id); }, []);
 
@@ -59,8 +73,6 @@ export function Staff() {
           <p className="text-lg font-bold">NIBIRU <span className="text-pink">Ops</span></p>
           <p className="text-[11px] uppercase tracking-widest text-white/50">Live Copilot · staff</p>
         </div>
-        <a href="/staff/cameras" title="Camere CCTV: acoperire, zone oarbe și heatmap de aglomerație (simulat)"
-          className="shrink-0 rounded-xl bg-night-3 px-3 py-2 text-sm font-semibold hover:bg-white/10">📹 Camere</a>
         <div className="ml-4 grid min-w-0 flex-1 grid-cols-5 gap-3">
           <Kpi label="Incidente deschise" value={String(openIncidents.length)} accent={openIncidents.some((i) => i.severity === 3) ? "text-red-400" : undefined} />
           <Kpi label="Alerte active" value={String(activeAlerts.length)} accent={activeAlerts.length ? "text-pink" : undefined} />
@@ -82,27 +94,63 @@ export function Staff() {
       <div className="flex min-h-0 flex-1">
         {/* Map */}
         <main className="relative min-w-0 flex-1">
-          <OpsMap zones={ops.zones} pressure={pressure} activeAlerts={activeAlerts} openIncidents={openIncidents} isNew={ops.isNew}
-            staffOps={staff.ops} showStaff={showStaff} draft={draft} focusZone={focusZone} focusPoint={focusPoint} onMapClick={(p) => setDraft(p)} />
-          <div className="pointer-events-none absolute bottom-3 left-3 z-[1000] rounded-xl bg-night/85 px-3 py-2 text-xs text-white/80">
-            Click pe hartă = incident nou · culoarea zonei = presiune live ({WINDOW_MIN} min)
+          {mode === "2d" ? (
+            <OpsMap zones={ops.zones} pressure={pressure} activeAlerts={activeAlerts} openIncidents={openIncidents} isNew={ops.isNew}
+              staffOps={staff.ops} showStaff={showStaff} draft={draft} focusZone={focusZone} focusPoint={focusPoint} focusOverride={camFocus}
+              onMapClick={(p) => { if (camsOn && cams.cellClick(p)) { setTabState("cameras"); return; } setDraft(p); }}>
+              {camsOn && <CamerasLayers2D cams={cams} />}
+            </OpsMap>
+          ) : (
+            <Suspense fallback={<div className="grid h-full place-items-center text-white/60">Se încarcă 3D…</div>}>
+              {cams.plan ? <Map3D active={NO_FILTERS} overlay={cams.overlay} procedural={false} official={false} /> : <div className="grid h-full place-items-center text-white/60">Se încarcă planul de camere…</div>}
+            </Suspense>
+          )}
+
+          {/* Map toolbar: 2D / 3D, CCTV layer and its layer chips */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex flex-wrap items-start gap-2 p-3 pl-14">
+            <div className="pointer-events-auto flex overflow-hidden rounded-full border border-white/15 bg-night-2/95 text-xs font-semibold shadow-xl">
+              {(["2d", "3d"] as const).map((m) => (
+                <button key={m} onClick={() => setMode(m)} className={`px-3 py-1.5 ${mode === m ? "bg-pink text-white" : "text-white/70 hover:text-white"}`}>{m.toUpperCase()}</button>
+              ))}
+            </div>
+            <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl bg-night-2/95 p-1.5 text-xs shadow-xl">
+              <button onClick={() => setCamsOn(!camsOn)} aria-pressed={camsOn}
+                className={`rounded-full border px-2.5 py-1 font-semibold ${camsOn ? "border-pink bg-pink/25 text-white" : "border-white/15 text-white/70 hover:text-white"}`}>
+                📹 Camere CCTV <span className="ml-1 rounded bg-pink px-1 text-[9px] uppercase">simulat</span>
+              </button>
+              {(camsOn || mode === "3d") && <CamerasToolbar cams={cams} mode={mode} />}
+            </div>
           </div>
-          <label className="absolute bottom-3 right-3 z-[1000] flex cursor-pointer items-center gap-2 rounded-xl bg-night/85 px-3 py-2 text-xs text-white/80">
-            <input type="checkbox" checked={showStaff} onChange={(e) => setShowStaff(e.target.checked)} />
-            Personal pe hartă{staff.ops ? ` (${staff.ops.people.filter((p) => p.on_shift).length} în tură)` : ""}
-          </label>
+
+          {(camsOn || mode === "3d") && cams.outage && (
+            <div className="pointer-events-none absolute bottom-14 left-3 z-[1000] max-w-[min(92%,36rem)] rounded-xl bg-night-2/90 px-3 py-2 text-[11px] text-white/80 shadow-xl">
+              <CamerasLegend cams={cams} mode={mode} />
+            </div>
+          )}
+          {mode === "2d" && (
+            <>
+              <div className="pointer-events-none absolute bottom-3 left-3 z-[1000] rounded-xl bg-night/85 px-3 py-2 text-xs text-white/80">
+                Click pe hartă = incident nou{camsOn && cams.layers.grid !== "off" ? " (cu grid-ul afișat: detaliile celulei)" : ""} · culoarea zonei = presiune live ({WINDOW_MIN} min)
+              </div>
+              <label className="absolute bottom-3 right-3 z-[1000] flex cursor-pointer items-center gap-2 rounded-xl bg-night/85 px-3 py-2 text-xs text-white/80">
+                <input type="checkbox" checked={showStaff} onChange={(e) => setShowStaff(e.target.checked)} />
+                Personal pe hartă{staff.ops ? ` (${staff.ops.people.filter((p) => p.on_shift).length} în tură)` : ""}
+              </label>
+            </>
+          )}
           {draft && <IncidentForm draft={draft} zoneName={zoneName} zones={ops.zones} onCancel={() => setDraft(null)} onCreate={async (b) => { await ops.createIncident({ ...b, ...draft }); setDraft(null); setTab("incidents"); }} />}
           {demo && <DemoPanel onChanged={ops.reload} />}
         </main>
 
         {/* Right panel */}
-        <aside className="flex w-[440px] shrink-0 flex-col border-l border-white/10 bg-night-2">
+        <aside className="flex w-[460px] shrink-0 flex-col border-l border-white/10 bg-night-2">
           <div className="flex gap-1 border-b border-white/10 p-2">
             {([
               ["alerts", `Alerte (${activeAlerts.length})`],
               ["incidents", `Incidente (${openIncidents.length})`],
               ["tasks", `Sarcini (${activeTasks})`],
               ["chat", "Chat"],
+              ["cameras", `Camere${cams.hot.length ? ` ⚠${cams.hot.length}` : ""}`],
               ["signals", "Semnale"],
             ] as const).map(([k, label]) => (
               <button key={k} onClick={() => setTab(k)} className={`relative flex-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-xs font-medium ${tab === k ? "bg-pink" : "text-white/70 hover:bg-white/5"}`}>
@@ -150,6 +198,8 @@ export function Staff() {
             <ChatPanel ops={staff.ops} me={me} channels={myChannels.channels} open={openChannel} setOpen={setOpenChannel} reloadChannels={myChannels.reload} />
           )}
           {tab === "chat" && staff.error && <p className="px-3 pb-2 text-xs text-red-400">Serverul de staff nu răspunde: {staff.error}</p>}
+
+          {tab === "cameras" && <CamerasPanel cams={cams} mode={mode} />}
 
           {tab === "signals" && (
             <div className="flex-1 overflow-y-auto p-3">

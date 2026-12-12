@@ -8,7 +8,7 @@ import { C } from "../theme.ts";
 
 interface Health { ok: boolean; supabase: boolean; anthropic: boolean; data_source: string; counts: Record<string, number> }
 
-export function Home({ onOpen }: { onOpen: (screen: "fan" | "staff") => void }) {
+export function Home({ onOpen }: { onOpen: (screen: "staff") => void }) {
   const insets = useSafeAreaInsets();
   const { creds, logout } = useAuth();
   const [health, setHealth] = useState<Health | null>(null);
@@ -18,14 +18,10 @@ export function Home({ onOpen }: { onOpen: (screen: "fan" | "staff") => void }) 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.night }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 28, gap: 16 }}>
       <T bold size={32}>NIBIRU <T bold size={32} color={C.pink}>Live Copilot</T></T>
-      <T dim>Un singur creier, două fețe: asistentul pentru fani și dashboard-ul pentru staff.</T>
-      <Pressable onPress={() => onOpen("fan")} style={({ pressed }) => ({ backgroundColor: C.pink, borderRadius: 18, padding: 18, opacity: pressed ? 0.8 : 1 })}>
-        <T bold size={18}>📱 Fan app</T>
-        <T color="rgba(255,255,255,0.85)" style={{ marginTop: 4 }}>Chat cu ghidul NIBIRU, harta 3D, rute „Mergi la”, raportări.</T>
-      </Pressable>
-      <Pressable onPress={() => onOpen("staff")} style={({ pressed }) => ({ backgroundColor: C.night3, borderRadius: 18, padding: 18, opacity: pressed ? 0.8 : 1 })}>
+      <T dim>Dashboard-ul de operațiuni pentru staff: hartă live, alerte AI, incidente, sarcini, chat și camere CCTV.</T>
+      <Pressable onPress={() => onOpen("staff")} style={({ pressed }) => ({ backgroundColor: C.pink, borderRadius: 18, padding: 18, opacity: pressed ? 0.8 : 1 })}>
         <T bold size={18}>🖥️ Staff</T>
-        <T dim style={{ marginTop: 4 }}>Hartă ops, alerte AI, incidente, sarcini, chat staff și asistentul AI.</T>
+        <T color="rgba(255,255,255,0.85)" style={{ marginTop: 4 }}>Hartă ops cu camere CCTV și heatmap, alerte AI, incidente, sarcini, chat staff și asistentul AI.</T>
       </Pressable>
       <Card>
         {err && <T color={C.pinkSoft}>Server indisponibil: {err}</T>}

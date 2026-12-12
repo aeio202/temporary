@@ -1,11 +1,10 @@
 // Staff chatbot ("Asistent staff"): claude-sonnet-5-5 with tool use over the staff dispatch + chat backend.
 // It acts as the staff member picked in the /staff UI ("Scrii ca"): reads tasks, creates and resolves them,
 // finds free colleagues, reads and sends channel messages. Every write goes through the same functions as the
-// JSON API (dispatch lock, membership and broadcast rules). Manual tool loop, like the visitor chat (agent/chat.ts).
+// JSON API (dispatch lock, membership and broadcast rules). Manual tool loop with streaming + server-side fallback.
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { centroid, distancePx } from "../../../../packages/shared/geo.ts";
-import { CHAT_MODEL } from "../agent/chat.ts";
 import { rankPois, runTool, type ToolContext } from "../agent/tools.ts";
 import { fuzzyScore } from "../agent/fuzzy.ts";
 import { fmtLocal, now } from "../clock.ts";
@@ -18,6 +17,7 @@ import { available, displayName, onShift, people, person, state, zoneName } from
 import { HttpError, STAFF_STATUSES, TASK_TYPES, type Channel, type StaffProfile, type Task } from "./types.ts";
 import { resolveZone } from "./zones.ts";
 
+const CHAT_MODEL = "claude-sonnet-5-5";
 const MAX_TOOL_ROUNDS = 8;
 const MAX_HISTORY = 40;
 const client = hasAnthropic ? new Anthropic() : null;

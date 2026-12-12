@@ -38,10 +38,23 @@ export function MapView({ children, className, onMapClick, focus, focusMaxZoom =
     >
       <ImageOverlay url={MAP_IMAGE.url} bounds={IMAGE_BOUNDS} />
       <FitView focus={focus} maxZoom={focusMaxZoom} />
+      <AutoResize />
       {onMapClick && <ClickHandler onMapClick={onMapClick} />}
       {children}
     </MapContainer>
   );
+}
+
+/** Keeps Leaflet in step with its container (a panel opening below the map, a phone rotating). */
+function AutoResize() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    const ro = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [map]);
+  return null;
 }
 
 function ClickHandler({ onMapClick }: { onMapClick: (p: { x: number; y: number }) => void }) {

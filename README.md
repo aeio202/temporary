@@ -1,10 +1,13 @@
 # NIBIRU Live Copilot
 
-AI layer for the NIBIRU resort app (HACKSTAGE 2026 · Live & Festivals). **One brain, two faces:**
+AI ops layer for the NIBIRU resort (HACKSTAGE 2026 · Live & Festivals), for the **staff**:
 
-- **Fan app** (`/app`, mobile web): chat assistant (RO/EN) that answers schedule, directions, food and transport questions, shows the walking route on the map (2D, or an experimental 3D view), and takes problem reports.
-- **Staff dashboard** (`/staff`, desktop): live map with incidents, crowd pressure per zone and AI alerts.
-- **The pitch:** every fan message is a sensor. Messages are classified (intent, zone, urgency); spikes per zone raise alerts for the ops team.
+- **Staff dashboard** (`/staff`, desktop + the Expo app in `apps/mobile`): live map (2D / 3D with the official buildings) with
+  incidents, crowd pressure per zone, AI alerts, auto-assigned tasks, staff chat + AI assistant, and the **CCTV layer**
+  (simulated camera plan: coverage, blind zones, camera-down simulation, crowd density heatmap).
+- **Signals:** fan messages (from the simulator, or external agents through the MCP endpoint's tools) are classified
+  (intent, zone, urgency); spikes per zone raise alerts for the ops team.
+- The fan app (`/app`, visitor chat + fan map) was removed on 12 Dec: the staff side has its own AI assistant.
 
 ```
 apps/web             Next.js 16 (App Router) + TS + Tailwind v4 + react-leaflet + three.js (3D test)   (Netlify)
@@ -52,11 +55,11 @@ Pages at <http://localhost:5173>:
 
 | path | what |
 |---|---|
-| `/app` | fan chat (mobile); full-screen map with **3D / 2D** toggle |
-| `/staff` | ops dashboard · `/staff?demo=1` adds the hidden simulator panel |
+| `/staff` | ops dashboard · `/staff?demo=1` adds the hidden simulator panel · `/staff?tab=cameras` opens the CCTV layer |
+| `/embed/ops` | the ops map (with the CCTV layer) for the mobile app's WebView |
 | `/map3d` | standalone 3D map test with a route picker |
 
-Without Supabase the fan chat still works from `data/*.json` (writes go to server memory). Without an Anthropic key the chat runs on the offline keyword router and classification on keyword rules.
+Without Supabase the dashboard works from `data/*.json` (writes go to server memory). Without an Anthropic key classification runs on keyword rules and the staff assistant is off.
 
 ## Scripts
 

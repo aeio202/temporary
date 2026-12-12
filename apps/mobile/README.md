@@ -1,7 +1,7 @@
 # NIBIRU Live Copilot: mobile app (Expo)
 
-Expo SDK 58 / React Native 0.88. One app, two faces like the website: **Fan** (visitor chat, map, routes, reports)
-and **Staff** (ops map, AI alerts, incidents, auto-assigned tasks, staff chat + AI assistant, fan signals).
+Expo SDK 58 / React Native 0.88. The **staff** dashboard on phones: ops map with the CCTV layer and crowd heatmap,
+AI alerts, incidents, auto-assigned tasks, staff chat + AI assistant, fan signals.
 It talks to the same server as the website (default `https://beacon.andreitutea.com`).
 
 ## Run it (Expo Go)
@@ -17,10 +17,9 @@ against `/api/health` and stored on the phone with `expo-secure-store`. "Alt ser
 (e.g. a local `http://<PC-IP>:5173`).
 
 ## How it is built
-- **Native screens** (`src/screens`): login, home, fan chat (SSE streaming via `expo/fetch`), staff tabs.
-- **Maps in a WebView** (`src/components/MapWebView.tsx`): the website's `/embed/map` (fan 3D/2D map, search,
-  filters, "Mergi la" routes, position) and `/embed/ops` (staff ops map). Same code as the web, so the cubes and
-  animations stay identical. Page ↔ app messages: `apps/web/src/lib/bridge.ts`.
+- **Native screens** (`src/screens`): login, home, staff tabs.
+- **Map in a WebView** (`src/components/MapWebView.tsx`): the website's `/embed/ops` (ops map + 📹 CCTV layer, its
+  layer chips and the cameras panel). Same code as the web. Page ↔ app messages: `apps/web/src/lib/bridge.ts`.
 - **Shared code**: `packages/shared/*` (types, geo, UI strings) is bundled by Metro (`metro.config.js`).
 - Staff data is polled (`src/lib/staff.ts`): incidents/alerts every 4 s, staff ops 4 s, channels 3 s, messages 2 s.
 
