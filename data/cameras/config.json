@@ -1,0 +1,108 @@
+{
+  "_nota": "Toți parametrii sistemului de camere (SIMULAT). După orice modificare rulează: npm run cameras:build",
+
+  "grid": {
+    "_nota": "Celule pătrate aliniate cu harta. O celulă e păstrată dacă are liber cel puțin arie_minima_utila din suprafața ei.",
+    "celula_m": 5,
+    "esantioane_pe_latura": 3,
+    "arie_minima_utila": 0.2
+  },
+
+  "harta": {
+    "_nota": "Alinierea hărții oficiale (metri reali) pe imaginea hărții: obținută prin suprapunerea clădirilor oficiale peste imagine. Metrii locali au x spre dreapta și y în sus pe imagine, cu originea în origine_px.",
+    "imagine": "/map/nibiru-map-2026.webp",
+    "latime_px": 3840,
+    "inaltime_px": 2016,
+    "px_pe_m": 3.70804,
+    "rotatie_fata_de_nord_deg": 20.059,
+    "tx": 2649.1,
+    "ty": 1027.0,
+    "origine_px": [1490, 1960]
+  },
+
+  "georef": {
+    "_nota": "Origine GPS FICTIVĂ (cea din exemplele echipei), cu nordul = susul hărții. Pentru georeferențierea reală a hărții oficiale pune valorile din _real.",
+    "origine": { "lat": 43.929, "lon": 28.616 },
+    "rotatie_nord_deg": 0,
+    "_real": { "origine": { "lat": 43.963512, "lon": 28.639214 }, "rotatie_nord_deg": 20.059 }
+  },
+
+  "contur": {
+    "_nota": "Conturul festivalului = suprafețele și clădirile hărții oficiale aflate în interiorul anvelopei (pixeli pe imagine). Fără parcare, stație de autobuz și camping.",
+    "anvelopa_px": [[1495, 359], [2219, 359], [2219, 532], [3153, 532], [3153, 369], [3378, 369], [3378, 490], [3530, 490], [3530, 951], [3357, 951], [3357, 1764], [3457, 1790], [3457, 1953], [3121, 1953], [3121, 1775], [1506, 1775]],
+    "inchidere_goluri_m": 1.5,
+    "simplificare_m": 0.4,
+    "gaura_minima_m2": 150,
+    "suprafete_excluse": ["sine"]
+  },
+
+  "camera": {
+    "_nota": "Un singur tip de cameră fixă. distanta_max_m = până unde un om mai are ~40 px înălțime la 1080p.",
+    "model": "cameră fixă 1080p (simulată)",
+    "rezolutie_px": [1920, 1080],
+    "fov_h_deg": 90,
+    "fov_v_deg": 55,
+    "distanta_max_m": 40,
+    "tilt_min_deg": 20,
+    "tilt_max_deg": 60
+  },
+
+  "montaj": {
+    "_nota": "Locuri de montare realiste, generate din structurile hărții oficiale. stalp_nou = stâlp care NU există pe hartă (folosit doar pentru sugestii, dacă activ = false).",
+    "distanta_minima_intre_puncte_m": 3,
+    "max_camere_pe_punct": 2,
+    "unghi_minim_intre_camere_deg": 90,
+    "decalaj_m": 0.4,
+    "colt_cladire": { "activ": true, "catarg_m": 1.0, "inaltime_min_cladire_m": 2.5, "deschidere_deg": 270 },
+    "scena": { "activ": true, "inaltime_mare_m": 12, "inaltime_mica_m": 6, "prag_arie_m2": 300, "deschidere_deg": 270 },
+    "intrare": { "activ": true, "catarg_m": 1.0 },
+    "turn": { "activ": true, "catarg_m": 1.0, "inaltime_min_m": 9 },
+    "gard_incinta": { "activ": true, "inaltime_m": 5, "pas_m": 30, "deschidere_deg": 180 },
+    "gard_perimetru": { "activ": true, "inaltime_m": 4, "pas_m": 40, "deschidere_deg": 180 },
+    "totem": { "activ": true, "inaltime_m": 5 },
+    "stalp_nou": { "activ": false, "inaltime_m": 7, "pas_m": 15, "distanta_fata_de_obstacole_m": 2 }
+  },
+
+  "obstacole": {
+    "_nota": "Înălțimile clădirilor vin din harta oficială. Aici sunt doar regulile pentru ce nu are înălțime utilă acolo.",
+    "copaci": { "activ": true, "inaltime_m": 6, "baza_coroana_m": 2, "raza_m": 1.6 },
+    "sfere": { "activ": true },
+    "modele_deschise": ["perimeter", "court_b", "court_p", "skate", "dedicat"],
+    "modele_fara_montaj": ["wheel", "track", "vending"],
+    "inaltime_implicita_m": 3.6,
+    "suprascrieri": {
+      "nib-002": { "inaltime_m": 4, "montaj": false, "nota": "Hype Play: loc de joacă în aer liber, structuri joase" }
+    }
+  },
+
+  "calitate": {
+    "_nota": "Calitatea = pixeli pe m² de sol (scară logaritmică între min și bună), redusă spre marginea imaginii. Peste prag_principala celula e în zona principală a camerei.",
+    "densitate_min_px_m2": 40,
+    "densitate_buna_px_m2": 1500,
+    "penalizare_margine": 0.3,
+    "prag_principala": 0.5,
+    "procent_min": 0.05
+  },
+
+  "ponderi": {
+    "_nota": "Cât contează fiecare celulă la optimizare și la procentul ponderat.",
+    "suprafete": { "alee": 1, "piațetă": 1, "beton": 1, "terasă": 1, "nisip": 0.5, "iarbă": 0.3 },
+    "implicit": 0.5,
+    "zone_fierbinti": { "pondere": 2, "incinte": true, "raza_scena_m": 40, "raza_intrare_m": 25 }
+  },
+
+  "optimizare": {
+    "_nota": "Greedy maximum coverage: se oprește la max_camere sau când acoperirea ponderată atinge tinta_acoperire.",
+    "max_camere": 120,
+    "tinta_acoperire": 0.85,
+    "pas_yaw_deg": 15,
+    "tilt_suplimentar_deg": [0, 12],
+    "pondere_calitate": 0.5,
+    "castig_minim_m2": 15,
+    "rezolutie_raster_m": 0.5
+  },
+
+  "zone_oarbe": { "arie_minima_m2": 10, "simplificare_m": 0.3 },
+
+  "sugestii": { "numar": 8 }
+}

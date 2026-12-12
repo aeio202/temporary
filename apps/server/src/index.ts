@@ -11,6 +11,7 @@ import { demoRouter } from "./routes/demo.ts";
 import { staffChatRouter } from "./routes/staffchat.ts";
 import { startStaffTicker } from "./staff/dispatch.ts";
 import { mcpRouter } from "./mcp.ts";
+import { camerasRouter } from "./routes/cameras.ts";
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -52,6 +53,7 @@ app.use("/api", demoRouter);
 // MCP for external agents (see src/mcp.ts). /api/mcp is the public URL: the web app only proxies /api/*.
 app.use(mcpRouter);
 app.use("/api", mcpRouter);
+app.use("/api", camerasRouter);
 
 app.post("/api/signals/run", async (_req, res) => void res.json(await runSignals()));
 app.get("/api/signals/status", (_req, res) => void res.json(engineStatus()));
