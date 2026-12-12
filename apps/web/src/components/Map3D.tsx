@@ -136,7 +136,7 @@ async function voxelize(url: string) {
       const y = (j + 0.5) * SAMPLE;
       if (x < 1335 && y > 600) continue; // the printed legend panel stays flat
       if (x > 2700 && y < 420) continue; // so does the printed "NIBIRU · HARTA OFICIALA 2026" title
-      if (x < 200) continue; // and the DN39 road strip
+      if (x < 200 || x > 3560) continue; // and the DN39 road strip / the sea (its pink boats are not buildings)
       const k = (j * w + i) * 4;
       const r = px[k], gg = px[k + 1], b = px[k + 2];
       const pink = r > 170 && b > 120 && gg < r - 45;
@@ -150,12 +150,15 @@ async function voxelize(url: string) {
   return { buildings, trees };
 }
 
-/** Light rig for an hour of the day: day, sunset (the official 3D view defaults to 18:00) and festival night. */
+/**
+ * Light rig for an hour of the day. Night is the original NIBIRU look (purple sky, soft violet fill);
+ * day and sunset only brighten / warm it. Never darker than night, so the cubes keep their shading.
+ */
 function lightFor(hour: number) {
   const h = ((hour % 24) + 24) % 24;
-  if (h >= 7 && h < 17) return { sky: "#8fb8ff", fog: "#a9c4ff", hemi: ["#ffffff", "#7a5aa8", 1.6], sun: ["#fff6e6", 2.6], sunPos: [-500, 1500, 700], night: 0 } as const;
-  if (h >= 17 && h < 20.5) return { sky: "#f58a7a", fog: "#f2a08c", hemi: ["#ffd2b3", "#5a2a6e", 1.3], sun: ["#ffb27a", 2.2], sunPos: [-1400, 600, 300], night: 0.35 } as const;
-  return { sky: "#120626", fog: "#1d0a3a", hemi: ["#8a6cff", "#1a0833", 0.9], sun: ["#9fb4ff", 0.7], sunPos: [-700, 1400, 900], night: 1 } as const;
+  if (h >= 7 && h < 17) return { sky: "#3b1d6e", fog: "#3b1d6e", hemi: ["#e6d9ff", "#3a1a5c", 1.6], sun: ["#fff6e6", 2.5], sunPos: [-700, 1400, 900] } as const;
+  if (h >= 17 && h < 20.5) return { sky: "#3a1450", fog: "#3a1450", hemi: ["#ffd6e8", "#2f0f4a", 1.45], sun: ["#ffc59a", 2.3], sunPos: [-1300, 900, 500] } as const;
+  return { sky: "#1d0a3a", fog: "#1d0a3a", hemi: ["#c9a6ff", "#2a0f4a", 1.4], sun: ["#fff1dc", 2.2], sunPos: [-700, 1400, 900] } as const;
 }
 
 type Props = {
@@ -268,8 +271,6 @@ export default function Map3D({ card, user, className, active: activeProp, selec
     Object.assign(sun.shadow.camera, { left: -1400, right: 1400, top: 900, bottom: -900, near: 100, far: 4000 });
     sun.shadow.bias = -0.0005;
     scene.add(sun);
-    let nightGlow = 0;
-    let buildingMat: THREE.MeshStandardMaterial | null = null;
     const setLight = (h: number) => {
       const L = lightFor(h);
       (scene.background as THREE.Color).set(L.sky);
@@ -280,8 +281,6 @@ export default function Map3D({ card, user, className, active: activeProp, selec
       sun.color.set(L.sun[0]);
       sun.intensity = L.sun[1];
       sun.position.set(L.sunPos[0], L.sunPos[1], L.sunPos[2]);
-      nightGlow = L.night;
-      if (buildingMat) buildingMat.emissiveIntensity = 0.45 * nightGlow;
     };
 
     // Purple world + grid
@@ -435,8 +434,7 @@ export default function Map3D({ card, user, className, active: activeProp, selec
       const venueSpots = [toWorld(2584, 1623), toWorld(3209, 683), toWorld(1773, 731)];
       const box = track(new THREE.BoxGeometry(1, 1, 1));
       box.translate(0, 0.5, 0);
-      buildingMat = track(new THREE.MeshStandardMaterial({ roughness: 0.8, emissive: "#ff4fb8", emissiveIntensity: 0.45 * nightGlow }));
-      const bMesh = new THREE.InstancedMesh(box, buildingMat, buildings.length);
+      const bMesh = new THREE.InstancedMesh(box, track(new THREE.MeshStandardMaterial({ roughness: 0.8 })), buildings.length);
       const m = new THREE.Matrix4();
       const q = new THREE.Quaternion();
       const vox = SAMPLE * K * 0.98;
