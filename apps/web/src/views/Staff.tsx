@@ -16,7 +16,7 @@ type Tab = "alerts" | "incidents" | "tasks" | "chat" | "cameras" | "signals";
 export function Staff() {
   const ops = useOpsData();
   const demo = new URLSearchParams(window.location.search).has("demo");
-  const [tab, setTabState] = useState<Tab>(() => (new URLSearchParams(window.location.search).get("tab") as Tab | null) ?? "alerts");
+  const [tab, setTabState] = useState<Tab>(() => (new URLSearchParams(window.location.search).get("tab") as Tab | null) ?? "chat");
   // CCTV layer (simulated plan: coverage, blind zones, crowd heatmap) and the 2D / 3D view of the ops map.
   const [camsOn, setCamsOn] = useState(() => new URLSearchParams(window.location.search).get("tab") === "cameras");
   const [mode, setMode] = useState<"2d" | "3d">("2d");
@@ -144,10 +144,10 @@ export function Staff() {
         <aside className="flex w-[460px] shrink-0 flex-col border-l border-white/10 bg-night-2">
           <div className="flex gap-1 border-b border-white/10 p-2">
             {([
+              ["chat", "Chat"],
               ["alerts", `Alerte (${activeAlerts.length})`],
               ["incidents", `Incidente (${openIncidents.length})`],
               ["tasks", `Sarcini (${activeTasks})`],
-              ["chat", "Chat"],
               ["cameras", `Camere${cams.hot.length ? ` ⚠${cams.hot.length}` : ""}`],
               ["signals", "Semnale"],
             ] as const).map(([k, label]) => (
