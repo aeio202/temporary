@@ -2,7 +2,7 @@
 // schedule, places, knowledge base, incident reports. Same tools/implementations as the visitor chat
 // (src/agent/tools.ts), minus show_on_map, which only makes sense inside our own map UI.
 //
-// Connect: POST {server}/mcp   (e.g. http://localhost:8787/mcp)
+// Connect: POST {site}/api/mcp (proxied by Next like the rest of /api), or {server}/mcp directly.
 // Auth:    if MCP_TOKEN is set, clients must send `Authorization: Bearer <MCP_TOKEN>`.
 import { randomUUID } from "node:crypto";
 import { Router, type Request, type Response } from "express";

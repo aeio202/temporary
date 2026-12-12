@@ -178,7 +178,7 @@ against capacity). A worker becomes `ocupat` when active tasks reach capacity.
 
 ## MCP endpoint for external agents
 
-`POST /mcp` (apps/server/src/mcp.ts) is a stateless Streamable HTTP MCP server so other people's agents
+`POST /api/mcp` (also `/mcp` on the Express port; apps/server/src/mcp.ts) is a stateless Streamable HTTP MCP server so other people's agents
 (Claude Managed Agents, the Agent SDK, Claude apps) can use NIBIRU data. It exposes the visitor chat's tools
 from `src/agent/tools.ts` (same schemas and implementations): `search_events`, `whats_on_now`, `get_poi`,
 `find_nearest`, `search_pois`, `search_kb`, `report_incident`. `show_on_map` is left out (it drives our own map UI).

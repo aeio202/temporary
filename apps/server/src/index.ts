@@ -49,7 +49,9 @@ app.use("/api", chatRouter);
 app.use("/api", staffRouter);
 app.use("/api", staffChatRouter);
 app.use("/api", demoRouter);
-app.use(mcpRouter); // POST /mcp: tools for external agents (see src/mcp.ts)
+// MCP for external agents (see src/mcp.ts). /api/mcp is the public URL: the web app only proxies /api/*.
+app.use(mcpRouter);
+app.use("/api", mcpRouter);
 
 app.post("/api/signals/run", async (_req, res) => void res.json(await runSignals()));
 app.get("/api/signals/status", (_req, res) => void res.json(engineStatus()));
