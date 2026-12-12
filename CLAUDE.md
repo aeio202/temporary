@@ -16,7 +16,7 @@ Hackathon demo, 24h. Prefer fewer, working features. Keep the app runnable after
 - Shared code lives in `packages/shared/*.ts` and is imported by relative path from both apps.
 - Walking routes: `packages/shared/route.ts` (A*) over `data/walkgrid.bin`. Rebuild the grid with `python scripts/build-walkgrid.py` whenever the map image changes.
 - 3D view (`apps/web/src/components/Map3D.tsx`, three.js) is experimental; keep it lazy-loaded (`React.lazy`) so three.js never lands in the main bundle.
-- Coordinates are **image pixels** `{x, y}` on `apps/web/public/map/nibiru-map.png`, origin top-left. Convert to Leaflet with `toLatLng` (`[-y, x]`). Zones are `[[x,y],...]`.
+- Coordinates are **image pixels** `{x, y}` on `apps/web/public/map/nibiru-map-2026.webp` (official map 2026, 3840×2016), origin top-left. Convert to Leaflet with `toLatLng` (`[-y, x]`). Zones are `[[x,y],...]`.
 - Secrets: `ANTHROPIC_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are server-only. The browser only gets `NEXT_PUBLIC_*` vars (anon key, read-only via RLS). All writes go through the server API.
 - Times are `timestamptz`; display in `Europe/Bucharest`. "Now" for schedule logic comes from `apps/server/src/clock.ts` (demo clock, overridable).
 - UI copy is Romanian first, English via the toggle (`apps/web/src/lib/i18n.ts`).

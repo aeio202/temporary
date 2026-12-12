@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
 
 export const PRESETS = [
-  { id: "arena", x: 1700, y: 1040 },
-  { id: "promenada", x: 1700, y: 440 },
-  { id: "food", x: 1830, y: 540 },
-  { id: "parcare", x: 620, y: 330 },
+  { id: "arena", x: 2569, y: 1539 },
+  { id: "promenada", x: 2569, y: 651 },
+  { id: "food", x: 2762, y: 799 },
+  { id: "parcare", x: 985, y: 507 },
 ] as const;
 
 function read<T>(key: string, fallback: T): T {
@@ -35,17 +35,17 @@ export function useSession() {
     write("nibiru.session", id);
     return id;
   });
-  const [position, setPositionState] = useState<{ x: number; y: number } | null>(() => read(`nibiru.pos.${sessionId}`, null));
+  const [position, setPositionState] = useState<{ x: number; y: number } | null>(() => read(`nibiru.pos2.${sessionId}`, null));
 
   const setPosition = useCallback((p: { x: number; y: number } | null) => {
     setPositionState(p);
-    write(`nibiru.pos.${sessionId}`, p);
+    write(`nibiru.pos2.${sessionId}`, p);
   }, [sessionId]);
 
   const resetSession = useCallback(() => {
     const id = newSessionId();
     write("nibiru.session", id);
-    write(`nibiru.pos.${id}`, position);
+    write(`nibiru.pos2.${id}`, position);
     setSessionId(id);
     return id;
   }, [position]);

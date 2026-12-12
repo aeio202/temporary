@@ -190,8 +190,9 @@ export function FanApp() {
           user={position}
           mode={sheet.mode}
           t={t}
+          lang={lang}
           onClose={() => setSheet(null)}
-          onPickPosition={(p) => { setPosition(p); setSheet(null); }}
+          onPickPosition={(p) => { setPosition(p); if (sheet.mode === "pick") setSheet(null); }}
         />
       )}
     </div>

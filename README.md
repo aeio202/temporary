@@ -66,7 +66,6 @@ Without Supabase the fan chat still works from `data/*.json` (writes go to serve
 | `npm run typecheck` / `npm run build` | typecheck both, `next build` the web app (`apps/web/.next`) |
 | `npm run seed` | upsert `data/` into Supabase (idempotent) |
 | `npm run simulate` | start the scripted demo timeline on the running server (`-- --speed 2 --reset`) |
-| `python scripts/stitch-map.py` | rebuild the map image from the screenshots in `assets/` |
 | `python scripts/build-walkgrid.py` | rebuild `data/walkgrid.bin` from the map image (`--preview out.png --route x1,y1,x2,y2` to check routes) |
 | `python scripts/gen-events.py` | regenerate the mock schedule `data/events.json` |
 
@@ -93,10 +92,10 @@ or run `npm run simulate -- --speed 2 --reset` against a running server.
 
 ## The map
 
-The official map only exists as app screenshots (`assets/`). `scripts/stitch-map.py` stitches them into
-`apps/web/public/map/nibiru-map.png` (2414×1363). Leaflet uses `CRS.Simple`; POIs and zones are stored as image
-pixels `x,y` (origin top-left) and converted to `[-y, x]` for Leaflet. Nothing is geo-referenced on purpose.
-Distances are walking distances along the route grid × `PX_TO_M` (default 0.5 m/px, rough).
+The base map is the official NIBIRU 2026 map from nibiru.net/harta (v2), saved as
+`apps/web/public/map/nibiru-map-2026.webp` (3840×2016). Leaflet uses `CRS.Simple`; POIs and zones are stored as image
+pixels `x,y` (origin top-left) and converted to `[-y, x]` for Leaflet. `assets/` keeps the old app screenshots for reference only.
+Distances are walking distances along the route grid × `PX_TO_M` (default 0.338 m/px, rough).
 
 The 3D view (`apps/web/src/components/Map3D.tsx`) is generated from the same image: the map is draped on the ground,
 pink/purple stall areas are extruded into buildings and tree areas into instanced trees. It is not the official OMNIS 3D model.

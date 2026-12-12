@@ -1,4 +1,4 @@
-"""Builds data/walkgrid.bin from the stitched map: a coarse walkability grid used for routing (A*).
+"""Builds data/walkgrid.bin from the official map (nibiru-map-2026.webp): a coarse walkability grid used for routing (A*).
 
 Each CELL x CELL block of the map image becomes one byte:
   0 = blocked (stalls, buildings, trees, water, labels)
@@ -16,10 +16,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-MAP = ROOT / "apps/web/public/map/nibiru-map.png"
+MAP = ROOT / "apps/web/public/map/nibiru-map-2026.webp"
 OUT_BIN = ROOT / "data/walkgrid.bin"
 OUT_META = ROOT / "data/walkgrid.json"
-CELL = 4
+CELL = 6  # ~2 m per cell at 0.338 m/px
 
 im = np.asarray(Image.open(MAP).convert("RGB")).astype(np.int16)
 R, G, B = im[..., 0], im[..., 1], im[..., 2]
@@ -36,8 +36,11 @@ grid[(fw + fl) >= 0.6] = 4
 grid[fw >= 0.5] = 1
 
 # The rail crossing (between the west strip and the resort) is drawn grey with rails on top: force it open.
-for (x0, y0, x1, y1) in [(880, 318, 1000, 372)]:
+for (x0, y0, x1, y1) in [(1344, 490, 1533, 550)]:
     grid[y0 // CELL : y1 // CELL + 1, x0 // CELL : x1 // CELL + 1] = 1
+# The printed legend panel (bottom-left) is green like a lawn, but it is not a place: block it.
+for (x0, y0, x1, y1) in [(0, 600, 1335, H)]:
+    grid[y0 // CELL : y1 // CELL + 1, x0 // CELL : x1 // CELL + 1] = 0
 
 # Keep only the largest connected walkable region (8-connected), so endpoints never snap into isolated pockets.
 def largest_component(g):

@@ -10,6 +10,7 @@ export const dataRouter = Router();
 
 dataRouter.get("/pois", (_req, res) => void res.json(cache.pois));
 dataRouter.get("/zones", (_req, res) => void res.json(cache.zones));
+dataRouter.get("/events", (_req, res) => void res.json(cache.events)); // mock schedule (data/events.json)
 
 // Walking route between two image-pixel points: /api/route?from=x,y&to=x,y
 dataRouter.get("/route", (req, res) => {

@@ -1,9 +1,10 @@
 import type { Zone } from "./types.ts";
 
-export const MAP_IMAGE = { url: "/map/nibiru-map.png", width: 2414, height: 1363 } as const;
+/** Official NIBIRU map 2026 (nibiru.net/harta, v2). Every coordinate in the app is a pixel on this image. */
+export const MAP_IMAGE = { url: "/map/nibiru-map-2026.webp", width: 3840, height: 2016 } as const;
 
 /** Default metres per pixel; the server can override via PX_TO_M. */
-export const DEFAULT_PX_TO_M = 0.5;
+export const DEFAULT_PX_TO_M = 0.338;
 
 export function distancePx(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -31,7 +32,7 @@ export function zoneForPoint(x: number, y: number, zones: Zone[]): Zone | null {
     const d = Math.hypot(c.x - x, c.y - y);
     if (d < bestD) { bestD = d; best = z; }
   }
-  return bestD < 250 ? best : null;
+  return bestD < 370 ? best : null; // ~125 m
 }
 
 export function centroid(poly: [number, number][]): { x: number; y: number } {

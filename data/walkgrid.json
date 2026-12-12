@@ -1,7 +1,7 @@
 {
- "cell": 4,
- "width": 603,
- "height": 340,
+ "cell": 6,
+ "width": 640,
+ "height": 336,
  "costs": {
   "blocked": 0,
   "walkway": 1,
