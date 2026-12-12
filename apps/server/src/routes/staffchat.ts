@@ -1,4 +1,4 @@
-// Staff chat + task dispatch API (JSON only; the UI comes later). Runtime state is in memory (staff/state.ts).
+// Staff chat + task dispatch API (JSON; UI in apps/web/src/components/StaffChat.tsx on /staff). Runtime state is in memory (staff/state.ts).
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { z, ZodError } from "zod";
 import { now } from "../clock.ts";
@@ -173,7 +173,7 @@ staffChatRouter.get("/staff/queue", (_req, res) => {
 
 staffChatRouter.get("/staff/report/night", (_req, res) => void res.json(nightReport()));
 
-// Snapshot for the future UI (/api/staff/state stays the dashboard's incidents/alerts endpoint).
+// Snapshot for the /staff UI (/api/staff/state stays the dashboard's incidents/alerts endpoint).
 staffChatRouter.get("/staff/ops", (_req, res) => {
   res.json({
     now: now().toISOString(),

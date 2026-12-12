@@ -26,7 +26,7 @@ docs/                ARCHITECTURE.md (design decisions), DEMO.md (golden path), 
 - Staff dashboard, signal engine and the full 3-minute simulator (verified with the in-memory store and polling).
 
 **Not yet verified / open items**
-1. ~~Supabase migration not run~~ **Done (2 Dec):** migration run, `npm run seed` loaded 12 zones / 182 POIs / 48 events / 36 KB chunks.
+1. ~~Supabase migration not run~~ **Done (12 Dec):** migration run, `npm run seed` loaded 12 zones / 182 POIs / 48 events / 36 KB chunks.
    Verified against the real project: `search_kb()` full-text ranking, anon read allowed / anon write refused (RLS), Realtime
    (fan_messages, incidents, alerts) on the anon key, and the full simulator (76/76 messages, 3 alerts with Haiku-written copy).
 2. **POI positions** are estimates from the screenshots. To fix one, edit its `x`/`y` (image pixels) in `data/pois.json`, then run `npm run seed`.

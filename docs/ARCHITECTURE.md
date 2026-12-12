@@ -106,7 +106,11 @@ or > 1500 units away hidden).
 
 ## Staff chat & dispatch
 
-Backend only (JSON API under `/api/staff/*`, `apps/server/src/routes/staffchat.ts`); the chat UI comes later.
+JSON API under `/api/staff/*` (`apps/server/src/routes/staffchat.ts`). UI on `/staff` (`apps/web/src/components/StaffChat.tsx`,
+`apps/web/src/lib/staffChat.ts`, polling every 2–4 s): **Sarcini** tab (auto-assigned tasks, assignees with walking distance,
+concurrency / escalation / queue badges, resolve), **Chat** tab (pick who you write as; channels with unread counts, DMs,
+broadcast "Am citit" receipts; non-members can read any channel), staff dots on the map (colour = department) with dashed
+lines from each worker to their task, and a "Chat incident" link on every incident card.
 Runtime state lives in server memory (`apps/server/src/staff/`), seeded from MOCK files in `data/staff/`
 (`coordinators.json`, `employees.json` from `python scripts/gen-staff.py`, plus `departments.json`, `routing-rules.json`,
 `zone-aliases.json`). No Supabase tables; a debounced debug snapshot goes to `data/staff/runtime-state.json` (gitignored,
