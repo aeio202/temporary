@@ -14,6 +14,7 @@ export function Home() {
       <nav className="grid gap-3">
         <a href="/app" className="rounded-2xl bg-pink px-4 py-3 font-semibold">📱 Fan app — /app</a>
         <a href="/staff" className="rounded-2xl bg-night-3 px-4 py-3 font-semibold">🖥️ Staff dashboard — /staff</a>
+        <a href="/staff/cameras" className="rounded-2xl bg-night-3 px-4 py-3 font-semibold">📹 Camere CCTV: acoperire (simulat) — /staff/cameras</a>
       </nav>
       <section className="rounded-2xl bg-night-2 p-4 text-sm">
         {err && <p className="text-pink-soft">Server indisponibil: {err}</p>}
