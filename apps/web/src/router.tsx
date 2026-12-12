@@ -1,0 +1,23 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Home } from "./pages/Home.tsx";
+
+// Tiny path router (no react-router dependency). Pages are added per phase.
+const routes: Record<string, () => ReactNode> = {
+  "/": () => <Home />,
+};
+
+export function navigate(to: string) {
+  window.history.pushState({}, "", to);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
+export function Router() {
+  const [path, setPath] = useState(window.location.pathname.replace(/\/+$/, "") || "/");
+  useEffect(() => {
+    const on = () => setPath(window.location.pathname.replace(/\/+$/, "") || "/");
+    window.addEventListener("popstate", on);
+    return () => window.removeEventListener("popstate", on);
+  }, []);
+  const page = routes[path];
+  return page ? <>{page()}</> : <div className="p-8">404 · <a className="underline" href="/">acasă</a></div>;
+}

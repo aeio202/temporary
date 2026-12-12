@@ -1,0 +1,55 @@
+# NIBIRU Live Copilot
+
+AI layer for the NIBIRU resort app (HACKSTAGE 2026 · Live & Festivals). **One brain, two faces:**
+
+- **Fan app** (`/app`, mobile web): chat assistant (RO/EN) that answers schedule, directions, food and transport questions, opens the map on the right POI, and takes problem reports.
+- **Staff dashboard** (`/staff`, desktop): live map with incidents, crowd pressure per zone and AI alerts.
+- **The pitch:** every fan message is a sensor. Messages are classified (intent, zone, urgency); spikes per zone raise alerts for the ops team.
+
+```
+apps/web             React + Vite + TS + Tailwind + react-leaflet   (Netlify)
+apps/server          Node + Express + TS, runs .ts directly         (Railway)
+packages/shared      types + geometry shared by both (plain TS, relative imports)
+supabase/migrations  SQL schema
+data/                pois.json, zones.json, events.json, kb/*.md (seed sources)
+scripts/             dev runner, map stitcher
+```
+
+## Setup
+
+1. **Node >= 22.18** (uses Node's built-in TypeScript type stripping; tested on Node 24).
+2. `npm install`
+3. **Supabase:** create a project, open the SQL editor and run `supabase/migrations/*.sql` (or `supabase db push` with the CLI).
+   Project Settings → API: copy the URL, the `anon` key and the `service_role` key.
+4. `cp .env.example .env` and fill in:
+   - `ANTHROPIC_API_KEY` (server only)
+   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server only)
+   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (browser, read-only via RLS)
+5. `npm run seed` loads zones, POIs, events and the KB into Supabase.
+6. `npm run dev` starts the server on :8787 and the web app on :5173 (Vite proxies `/api`).
+
+Open <http://localhost:5173>: `/app` (fan), `/staff` (dashboard), `/staff?demo=1` (demo controls), `/admin/pois` (POI & zone editor).
+
+Without Supabase the fan chat still works from `data/*.json` (writes are skipped). Without an Anthropic key the chat is disabled and classification falls back to keyword rules.
+
+## Scripts
+
+| command | what |
+|---|---|
+| `npm run dev` | server + web in watch mode |
+| `npm run typecheck` / `npm run build` | typecheck both, build web to `apps/web/dist` |
+| `npm run seed` | upsert `data/` into Supabase |
+| `npm run simulate` | start the scripted demo timeline on the running server (`-- --speed 2`, `-- --reset`) |
+| `python scripts/stitch-map.py` | rebuild the map image from the screenshots in `assets/` |
+
+## Deploy
+
+- **Railway (server):** root = repo, start command `npm run start`, set the server env vars and `CORS_ORIGINS=https://<your-site>.netlify.app`.
+- **Netlify (web):** `netlify.toml` is at the repo root (base `apps/web`). Set `VITE_API_URL=https://<railway-app>.up.railway.app` and the `VITE_SUPABASE_*` vars.
+
+## The map
+
+The official map only exists as app screenshots (`assets/`). `scripts/stitch-map.py` stitches them into
+`apps/web/public/map/nibiru-map.png` (2414×1363). Leaflet uses `CRS.Simple`; POIs and zones are stored as image
+pixels `x,y` (origin top-left) and converted to `[-y, x]` for Leaflet. Nothing is geo-referenced on purpose.
+Distances use `PX_TO_M` (default 0.5 m/px, rough).

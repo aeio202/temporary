@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --color-night: #14051f;
+  --color-night-2: #1f0a30;
+  --color-night-3: #2c1145;
+  --color-plum: #7a1d8c;
+  --color-pink: #ec1c8c;
+  --color-pink-soft: #ff8cc6;
+  --color-lime: #a4f590;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-night text-white font-sans antialiased; }
+.leaflet-container { background: #a4f590; font-family: inherit; }
+.leaflet-div-icon { background: transparent; border: none; }
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }

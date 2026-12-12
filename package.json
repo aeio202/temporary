@@ -1,0 +1,17 @@
+{
+  "name": "nibiru-live-copilot",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*"],
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "npm run dev -w apps/server",
+    "dev:web": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/server && npm run build -w apps/web",
+    "typecheck": "npm run typecheck -w apps/server && npm run typecheck -w apps/web",
+    "start": "npm run start -w apps/server",
+    "seed": "npm run seed -w apps/server",
+    "simulate": "npm run simulate -w apps/server"
+  }
+}
