@@ -71,6 +71,9 @@ Without Supabase the fan chat still works from `data/*.json` (writes go to serve
 | `python scripts/gen-staff.py` | regenerate the mock staff `data/staff/{coordinators,employees}.json` |
 | `npm run staff:demo` | staff chat + task dispatch scenarios (in memory, demo clock, assertions); API in `docs/ARCHITECTURE.md` → "Staff chat & dispatch" |
 
+## Mobile app (Expo)
+`apps/mobile`: the whole site as a phone app (fan + staff), Expo SDK 58. `cd apps/mobile && npm install && npx expo start`, then scan the QR code with Expo Go. Details in `apps/mobile/README.md`.
+
 ## Deploy
 
 - **Railway (server):** root = repo, start command `npm run start`; set the server env vars and `CORS_ORIGINS=https://<your-site>.netlify.app`.

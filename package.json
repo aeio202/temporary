@@ -2,7 +2,7 @@
   "name": "nibiru-live-copilot",
   "private": true,
   "type": "module",
-  "workspaces": ["apps/*"],
+  "workspaces": ["apps/web", "apps/server"],
   "engines": { "node": ">=22.18" },
   "scripts": {
     "dev": "node scripts/dev.mjs",

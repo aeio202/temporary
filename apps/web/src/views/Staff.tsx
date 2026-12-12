@@ -1,58 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import L from "leaflet";
-import { Marker, Polygon, Tooltip } from "react-leaflet";
 import { INCIDENT_TYPES, type Alert, type Incident, type IncidentType, type Zone } from "../../../../packages/shared/types.ts";
-import { centroid, pointInPolygon } from "../../../../packages/shared/geo.ts";
-import { pressureColor, zonePressure } from "../../../../packages/shared/pressure.ts";
-import { MapView } from "../components/MapView.tsx";
-import { toLatLng } from "../lib/map.ts";
+import { pointInPolygon } from "../../../../packages/shared/geo.ts";
+import { zonePressure } from "../../../../packages/shared/pressure.ts";
+import { INTENT_LABEL, OpsMap, SEV_COLOR, TEAMS, TYPE_META, WINDOW_MIN, ago } from "../components/OpsMap.tsx";
 import { useOpsData } from "../lib/useOpsData.ts";
 import { DemoPanel } from "../components/DemoPanel.tsx";
 import { HomeButton } from "../components/HomeButton.tsx";
-import { ChatPanel, IdentityPicker, StaffLayer, TasksPanel } from "../components/StaffChat.tsx";
+import { ChatPanel, IdentityPicker, TasksPanel } from "../components/StaffChat.tsx";
 import { useMyChannels, useStaffIdentity, useStaffOps, type StaffTask } from "../lib/staffChat.ts";
-
-const WINDOW_MIN = 5;
-const TYPE_META: Record<IncidentType, { icon: string; label: string }> = {
-  medical: { icon: "🚑", label: "Medical" },
-  security: { icon: "🛡️", label: "Securitate" },
-  crowd: { icon: "👥", label: "Aglomerație" },
-  lost_person: { icon: "🧒", label: "Persoană pierdută" },
-  technical: { icon: "🔧", label: "Tehnic" },
-  cleanliness: { icon: "🧹", label: "Curățenie" },
-  other: { icon: "❗", label: "Altele" },
-};
-const SEV_COLOR = { 1: "#facc15", 2: "#fb923c", 3: "#ef4444" } as const;
-const TEAMS = ["Echipa Medicală", "Securitate A", "Securitate B", "Staff Arena", "Staff Food Corner", "Staff Transport", "Curățenie", "Help Desk"];
-const INTENT_LABEL: Record<string, string> = {
-  water: "apă", toilet: "toalete", queue: "cozi", crowd: "aglomerație", safety: "siguranță", medical: "medical", transport: "transport",
-  schedule: "program", directions: "direcții", food: "mâncare", drink: "băuturi", lost_found: "pierdute", tickets_payment: "bilete/plată",
-  info: "info", complaint: "plângeri", smalltalk: "small talk", other: "altele",
-};
-
-const ago = (iso: string) => {
-  const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
-  return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`;
-};
-
-function incidentIcon(i: Incident, isNew: boolean) {
-  const c = SEV_COLOR[i.severity] ?? "#fb923c";
-  return L.divIcon({
-    className: "",
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
-    html: `<div style="position:relative;width:34px;height:34px">${isNew || i.severity === 3 ? `<div class="pulse-ring" style="position:absolute;inset:0;border-radius:9999px;background:${c}"></div>` : ""}<div style="position:absolute;inset:2px;border-radius:9999px;background:#14051f;border:3px solid ${c};display:flex;align-items:center;justify-content:center;font-size:15px;opacity:${i.status === "assigned" ? 0.75 : 1}">${TYPE_META[i.type].icon}</div></div>`,
-  });
-}
-
-function alertIcon() {
-  return L.divIcon({
-    className: "",
-    iconSize: [70, 70],
-    iconAnchor: [35, 35],
-    html: `<div style="position:relative;width:70px;height:70px;pointer-events:none"><div class="pulse-ring" style="position:absolute;inset:0;border-radius:9999px;border:4px solid #ec1c8c"></div><div class="pulse-ring" style="position:absolute;inset:0;border-radius:9999px;border:4px solid #ec1c8c;animation-delay:.8s"></div></div>`,
-  });
-}
 
 export function Staff() {
   const ops = useOpsData();
@@ -125,38 +80,8 @@ export function Staff() {
       <div className="flex min-h-0 flex-1">
         {/* Map */}
         <main className="relative min-w-0 flex-1">
-          <MapView onMapClick={(p) => setDraft(p)} focusMaxZoom={0}
-            focus={focusZone ? ops.zones.find((z) => z.id === focusZone)?.polygon.map(([x, y]) => ({ x, y }))
-              : focusPoint ? [{ x: focusPoint.x - 160, y: focusPoint.y - 110 }, { x: focusPoint.x + 160, y: focusPoint.y + 110 }] : undefined}>
-            {ops.zones.filter((z) => z.polygon.length >= 3).map((z) => {
-              const p = pressure[z.id];
-              return (
-                <Polygon key={z.id} positions={z.polygon.map(([x, y]) => toLatLng(x, y))}
-                  pathOptions={{ color: pressureColor(p?.score ?? 0), weight: focusZone === z.id ? 4 : 2, fillColor: pressureColor(p?.score ?? 0), fillOpacity: 0.12 + 0.45 * (p?.score ?? 0) }}>
-                  <Tooltip sticky>
-                    <b>{z.name}</b><br />
-                    Presiune: {Math.round((p?.score ?? 0) * 100)}% · {p?.messages ?? 0} mesaje / {WINDOW_MIN} min · {p?.openIncidents ?? 0} incidente
-                    {p && Object.keys(p.byIntent).length > 0 && <><br />{Object.entries(p.byIntent).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${INTENT_LABEL[k] ?? k} ${v}`).join(", ")}</>}
-                  </Tooltip>
-                </Polygon>
-              );
-            })}
-            {activeAlerts.map((a) => {
-              const z = ops.zones.find((zz) => zz.id === a.zone_id);
-              if (!z || z.polygon.length < 3) return null;
-              const c = a.evidence?.anchor ?? centroid(z.polygon);
-              return <Marker key={a.id} position={toLatLng(c.x, c.y)} icon={alertIcon()} interactive={false} />;
-            })}
-            {openIncidents.filter((i) => i.x != null && i.y != null).map((i) => (
-              <Marker key={i.id} position={toLatLng(i.x!, i.y!)} icon={incidentIcon(i, ops.isNew(i.id))} zIndexOffset={i.severity * 100}>
-                <Tooltip direction="top" offset={[0, -14]}>
-                  <b>{TYPE_META[i.type].label}</b> · sev {i.severity} · {i.status}<br />{i.description}
-                </Tooltip>
-              </Marker>
-            ))}
-            {showStaff && staff.ops && <StaffLayer ops={staff.ops} />}
-            {draft && <Marker position={toLatLng(draft.x, draft.y)} icon={L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: `<div style="width:18px;height:18px;border-radius:9999px;background:#fff;border:4px solid #ec1c8c"></div>` })} />}
-          </MapView>
+          <OpsMap zones={ops.zones} pressure={pressure} activeAlerts={activeAlerts} openIncidents={openIncidents} isNew={ops.isNew}
+            staffOps={staff.ops} showStaff={showStaff} draft={draft} focusZone={focusZone} focusPoint={focusPoint} onMapClick={(p) => setDraft(p)} />
           <div className="pointer-events-none absolute bottom-3 left-3 z-[1000] rounded-xl bg-night/85 px-3 py-2 text-xs text-white/80">
             Click pe hartă = incident nou · culoarea zonei = presiune live ({WINDOW_MIN} min)
           </div>
