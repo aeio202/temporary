@@ -61,7 +61,7 @@ tool), **cheap** (small tool results instead of stuffed context) and **auditable
 | `safety` | ≥ 3 `safety` |
 | `medical` | ≥ 2 `medical`, **or** any fan-reported medical incident with severity 3 |
 | `fan_reports` | ≥ 2 fan-reported incidents in the zone |
-| `spike` | ≥ 8 messages **and** ≥ 3× the zone's own baseline (previous 30 min) |
+| `spike` | ≥ 15 messages **and** ≥ 3× the zone's own baseline (previous 30 min) |
 | `transport_surge` | ≥ 10 `transport` messages resort-wide → crowding *predicted* at the bus stop zone |
 
 The suggested action names the calmest large zone (lowest live pressure) as the place to pull staff from. If Haiku is

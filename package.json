@@ -12,6 +12,6 @@
     "typecheck": "npm run typecheck -w apps/server && npm run typecheck -w apps/web",
     "start": "npm run start -w apps/server",
     "seed": "npm run seed -w apps/server",
-    "simulate": "npm run simulate -w apps/server"
+    "simulate": "npm run simulate -w apps/server --"
   }
 }

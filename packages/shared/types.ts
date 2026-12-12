@@ -101,6 +101,8 @@ export interface AlertEvidence {
   incident_ids?: string[];
   baseline?: number;
   summary?: string;
+  /** Where to draw the alert on the map (defaults to the zone centroid). */
+  anchor?: { x: number; y: number };
 }
 
 /** Payload of an inline map card in the fan chat. */

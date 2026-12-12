@@ -28,7 +28,7 @@ export const RULES = {
 } as const;
 const TRANSPORT_SURGE_MIN = 10; // resort-wide transport questions -> crowding predicted at the bus stop
 const BUS_ZONE = "parcare-autobuz";
-const SPIKE = { min: 8, factor: 3 };
+const SPIKE = { min: 15, factor: 3 };
 const FAN_REPORTS_MIN = 2;
 const BASELINE_MIN = 30;
 
@@ -66,12 +66,15 @@ function evaluate(zones: Zone[], messages: (FanMessage & { simulated: boolean })
   const inWin = messages.filter((m) => Date.parse(m.created_at) >= winStart);
   const before = messages.filter((m) => Date.parse(m.created_at) < winStart);
   const triggers: Trigger[] = [];
+  const simIncidents = new Set(incidents.filter((i) => (i as Incident & { simulated?: boolean }).simulated).map((i) => i.id));
   const mk = (zone: Zone, kind: Kind, msgs: typeof inWin, extra: Partial<AlertEvidence> & { summary: string }): Trigger => {
     const counts: Record<string, number> = {};
     for (const m of msgs) counts[m.intent ?? "other"] = (counts[m.intent ?? "other"] ?? 0) + 1;
     return {
       zone, kind, count: msgs.length,
-      simulated: msgs.length > 0 && msgs.filter((m) => m.simulated).length >= msgs.length / 2,
+      simulated:
+        (msgs.length > 0 && msgs.filter((m) => m.simulated).length >= msgs.length / 2) ||
+        (extra.incident_ids ?? []).some((id) => simIncidents.has(id)),
       evidence: { window_min: windowMin, counts, message_ids: msgs.slice(0, 50).map((m) => m.id), ...extra },
     };
   };
@@ -104,7 +107,11 @@ function evaluate(zones: Zone[], messages: (FanMessage & { simulated: boolean })
   const transport = inWin.filter((m) => m.intent === "transport");
   const bus = zones.find((z) => z.id === BUS_ZONE);
   if (bus && transport.length >= TRANSPORT_SURGE_MIN) {
-    triggers.push(mk(bus, "transport_surge", transport, { summary: `${transport.length} întrebări despre autobuz/transport în ${windowMin} min (din tot resortul)` }));
+    const stop = cache.pois.find((p) => p.id === "transport-bus");
+    triggers.push(mk(bus, "transport_surge", transport, {
+      summary: `${transport.length} întrebări despre autobuz/transport în ${windowMin} min (din tot resortul)`,
+      ...(stop?.x != null && stop.y != null ? { anchor: { x: stop.x, y: stop.y } } : {}),
+    }));
   }
   return triggers;
 }

@@ -127,7 +127,7 @@ export function Staff() {
             {activeAlerts.map((a) => {
               const z = ops.zones.find((zz) => zz.id === a.zone_id);
               if (!z || z.polygon.length < 3) return null;
-              const c = centroid(z.polygon);
+              const c = a.evidence?.anchor ?? centroid(z.polygon);
               return <Marker key={a.id} position={toLatLng(c.x, c.y)} icon={alertIcon()} interactive={false} />;
             })}
             {openIncidents.filter((i) => i.x != null && i.y != null).map((i) => (
