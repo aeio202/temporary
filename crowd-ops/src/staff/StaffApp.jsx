@@ -13,9 +13,9 @@ import PillSelect from '../ui/PillSelect.jsx';
 // changes sync across tabs and devices through IncidentsProvider. All staff are simulated role codes.
 
 const AVAILABILITY = [
-  { value: 'available', label: 'Available', dot: '#74ca3b', hint: 'Gets new tasks' },
-  { value: 'busy', label: 'Busy', dot: '#ffc94d', hint: 'No new tasks' },
-  { value: 'break', label: 'On break', dot: '#a896c0', hint: 'No new tasks' },
+  { value: 'available', label: 'Available', dot: '#0E9384', hint: 'Gets new tasks' },
+  { value: 'busy', label: 'Busy', dot: '#FFB020', hint: 'No new tasks' },
+  { value: 'break', label: 'On break', dot: '#8A94A6', hint: 'No new tasks' },
 ];
 const DOT = Object.fromEntries(AVAILABILITY.map((a) => [a.value, a.dot]));
 const ROLE_GROUP = { medical: 'Medical', security: 'Security', cleaning: 'Cleaning' };

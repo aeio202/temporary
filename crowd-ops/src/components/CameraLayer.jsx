@@ -1,9 +1,9 @@
 import { CircleMarker, Polygon, Rectangle, Tooltip, LayerGroup } from 'react-leaflet';
 import { suggestPlacement } from '../lib/placement.js';
 
-const ONLINE = '#bce7ff';
-const OFFLINE = '#ff453a';
-const TAKEOVER = '#ffc94d';
+const ONLINE = '#2563EB';
+const OFFLINE = '#D63A22';
+const TAKEOVER = '#FFB020';
 
 export default function CameraLayer({ cameras, offlineIds, analysis, showFov, showBlind, blindZones }) {
   const offline = new Set(offlineIds);
@@ -17,7 +17,7 @@ export default function CameraLayer({ cameras, offlineIds, analysis, showFov, sh
           <Polygon
             key={z.id}
             positions={z.poligon}
-            pathOptions={{ color: '#c1a5fc', weight: 1.5, dashArray: '4 4', fillColor: '#c1a5fc', fillOpacity: 0.3 }}
+            pathOptions={{ color: '#7C5CE0', weight: 1.5, dashArray: '4 4', fillColor: '#7C5CE0', fillOpacity: 0.2 }}
           >
             <Tooltip sticky className="blind-tip">
               <b>Blind zone {z.id}</b> · {Math.round(z.suprafata_m2).toLocaleString('en-US')} m²
@@ -73,7 +73,7 @@ export default function CameraLayer({ cameras, offlineIds, analysis, showFov, sh
             key={`cam-${c.camera_id}-${isOff}-${helping || ''}`}
             center={[c.pozitie.lat, c.pozitie.lon]}
             radius={7}
-            pathOptions={{ color: '#0a0613', weight: 2, fillColor: color, fillOpacity: 1 }}
+            pathOptions={{ color: '#FFFFFF', weight: 2, fillColor: color, fillOpacity: 1 }}
           >
             <Tooltip direction="top" offset={[0, -6]} permanent={isOff || !!helping} className={`cam-tip ${isOff ? 'off' : helping ? 'help' : ''}`}>
               {c.camera_id}
