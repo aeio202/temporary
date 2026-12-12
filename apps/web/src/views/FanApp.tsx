@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { HomeButton } from "../components/HomeButton.tsx";
-import type { MapCard, Zone } from "../../../../packages/shared/types.ts";
+import type { MapCard, PoiCategory, Zone } from "../../../../packages/shared/types.ts";
 import { zoneForPoint } from "../../../../packages/shared/geo.ts";
 import { useLang } from "../lib/i18n.ts";
 import { useSession } from "../lib/session.ts";
 import { streamChat } from "../lib/chat.ts";
 import { api } from "../lib/api.ts";
 import { FullMap, MapCardView } from "../components/FanMap.tsx";
+import { LocationDiorama } from "../components/LocationDiorama.tsx";
 import { RichText } from "../components/RichText.tsx";
 
 interface Item {
@@ -41,6 +42,7 @@ export function FanApp() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<null | { mode: "view"; card: MapCard | null } | { mode: "pick" }>(null);
+  const [locationOpen, setLocationOpen] = useState<string | null>(null); // diorama card of a major location
   const [reportOpen, setReportOpen] = useState(false);
   const [zones, setZones] = useState<Zone[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -56,6 +58,15 @@ export function FanApp() {
   }, [items, sessionId]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  /** Open the full-screen map with the walking route to a POI (used by the diorama's nearby chips). */
+  async function openPoiOnMap(poi: { id: string; name: string; category: PoiCategory; x: number; y: number }) {
+    const route = position
+      ? await api<{ points: [number, number][]; distance_m: number } | null>(`/api/route?from=${Math.round(position.x)},${Math.round(position.y)}&to=${poi.x},${poi.y}`).catch(() => null)
+      : null;
+    setLocationOpen(null);
+    setSheet({ mode: "view", card: { user: position, route, pois: [{ ...poi, distance_m: route?.distance_m ?? null }] } });
+  }
 
   const patch = (id: string, fn: (it: Item) => Item) => setItems((xs) => xs.map((x) => (x.id === id ? fn(x) : x)));
 
@@ -146,7 +157,7 @@ export function FanApp() {
             {it.incident && <div className="ml-1 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-xs text-emerald-300">✅ {t.reported}</div>}
             {it.cards.map((c, i) => (
               <div key={i} className="max-w-[92%]">
-                <MapCardView card={c} t={t} onOpen={() => setSheet({ mode: "view", card: c })} />
+                <MapCardView card={c} t={t} onOpen={() => setSheet({ mode: "view", card: c })} onDetails={setLocationOpen} />
               </div>
             ))}
           </div>
@@ -192,6 +203,19 @@ export function FanApp() {
           t={t}
           onClose={() => setSheet(null)}
           onPickPosition={(p) => { setPosition(p); setSheet(null); }}
+          onOpenLocation={setLocationOpen}
+        />
+      )}
+
+      {locationOpen && (
+        <LocationDiorama
+          locationId={locationOpen}
+          user={position}
+          t={t}
+          lang={lang}
+          onClose={() => setLocationOpen(null)}
+          onGo={(card) => { setLocationOpen(null); setSheet({ mode: "view", card }); }}
+          onOpenPoi={openPoiOnMap}
         />
       )}
     </div>

@@ -26,8 +26,9 @@ docs/                ARCHITECTURE.md (design decisions), DEMO.md (golden path), 
 - Staff dashboard, signal engine and the full 3-minute simulator (verified with the in-memory store and polling).
 
 **Not yet verified / open items**
-1. **Supabase migration not run.** The tables don't exist yet, so `npm run seed`, Realtime on `/staff` and persistence are untested
-   against the real project. Run `supabase/migrations/20261126000000_init.sql` in the Supabase SQL editor, then `npm run seed`.
+1. ~~Supabase migration not run~~ **Done (2 Dec):** migration run, `npm run seed` loaded 12 zones / 182 POIs / 48 events / 36 KB chunks.
+   Verified against the real project: `search_kb()` full-text ranking, anon read allowed / anon write refused (RLS), Realtime
+   (fan_messages, incidents, alerts) on the anon key, and the full simulator (76/76 messages, 3 alerts with Haiku-written copy).
 2. **POI positions** are estimates from the screenshots. To fix one, edit its `x`/`y` (image pixels) in `data/pois.json`, then run `npm run seed`.
 3. **Deploy** (Netlify + Railway) is configured but has never been run.
 4. **3D view** is a test: tested on desktop Chrome only, not on phones (shadows + ~10k instanced meshes may be heavy).
