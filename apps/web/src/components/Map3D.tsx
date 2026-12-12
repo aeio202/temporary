@@ -150,15 +150,64 @@ async function voxelize(url: string) {
   return { buildings, trees };
 }
 
-/**
- * Light rig for an hour of the day. Night is the original NIBIRU look (purple sky, soft violet fill);
- * day and sunset only brighten / warm it. Never darker than night, so the cubes keep their shading.
- */
-function lightFor(hour: number) {
+// ---------- light (follows the sun, like the official map's 3D view) ----------
+
+type Rig = { sky: THREE.Color; hemiSky: THREE.Color; hemiGround: THREE.Color; hemiI: number; sunC: THREE.Color; sunI: number };
+const rig = (sky: string, hs: string, hg: string, hi: number, sc: string, si: number): Rig =>
+  ({ sky: new THREE.Color(sky), hemiSky: new THREE.Color(hs), hemiGround: new THREE.Color(hg), hemiI: hi, sunC: new THREE.Color(sc), sunI: si });
+/** Night = the original NIBIRU look. Day / sunset only brighten and warm it, never darker, so the cubes keep their shading. */
+const NIGHT = rig("#1d0a3a", "#c9a6ff", "#2a0f4a", 1.4, "#fff1dc", 2.2);
+const DAY = rig("#3b1d6e", "#e6d9ff", "#3a1a5c", 1.6, "#fff6e6", 2.5);
+const SUNSET = rig("#3a1450", "#ffd6e8", "#2f0f4a", 1.45, "#ffc59a", 2.3);
+
+/** Sun elevation (-1..1) on a July day in Costinești: sunrise ~5:45, sunset ~20:45 (Bucharest time). */
+const sunElevation = (h: number) => Math.sin((Math.PI * (h - 5.75)) / 15);
+
+function lightAt(hour: number) {
   const h = ((hour % 24) + 24) % 24;
-  if (h >= 7 && h < 17) return { sky: "#3b1d6e", fog: "#3b1d6e", hemi: ["#e6d9ff", "#3a1a5c", 1.6], sun: ["#fff6e6", 2.5], sunPos: [-700, 1400, 900] } as const;
-  if (h >= 17 && h < 20.5) return { sky: "#3a1450", fog: "#3a1450", hemi: ["#ffd6e8", "#2f0f4a", 1.45], sun: ["#ffc59a", 2.3], sunPos: [-1300, 900, 500] } as const;
-  return { sky: "#1d0a3a", fog: "#1d0a3a", hemi: ["#c9a6ff", "#2a0f4a", 1.4], sun: ["#fff1dc", 2.2], sunPos: [-700, 1400, 900] } as const;
+  const e = sunElevation(h);
+  const day = Math.min(1, Math.max(0, e / 0.35));
+  const dusk = Math.max(0, 1 - Math.abs(e - 0.1) / 0.18);
+  const mix = (k: keyof Rig) => {
+    const a = NIGHT[k], b = DAY[k], c = SUNSET[k];
+    if (a instanceof THREE.Color) return (a as THREE.Color).clone().lerp(b as THREE.Color, day).lerp(c as THREE.Color, dusk * 0.7);
+    return (a as number) + ((b as number) - (a as number)) * day + ((c as number) - (a as number)) * dusk * 0.5;
+  };
+  // The sun travels east -> west over the day; at night it stays where the original rig had it.
+  const arc = Math.min(Math.PI, Math.max(0, (Math.PI * (h - 5.75)) / 15));
+  const sunPos = e > 0
+    ? new THREE.Vector3(-1500 * Math.cos(arc), 450 + 1100 * e, 800)
+    : new THREE.Vector3(-700, 1400, 900);
+  return { sky: mix("sky") as THREE.Color, hemiSky: mix("hemiSky") as THREE.Color, hemiGround: mix("hemiGround") as THREE.Color, hemiI: mix("hemiI") as number, sunC: mix("sunC") as THREE.Color, sunI: mix("sunI") as number, sunPos };
+}
+
+// ---------- camera views + the official flight (1.4 s, ease-in-out cubic) ----------
+
+type View = { target: THREE.Vector3; dist: number; theta: number; phi: number };
+const FLIGHT_MS = 1400;
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** Official "pitch" is the elevation above the horizon; three.js Spherical.phi is measured from straight up. */
+const phiFromPitch = (pitch: number) => Math.PI / 2 - pitch;
+
+/** Flat ribbon along a polyline (the route band), joints mitred, lying just above the map. */
+function ribbon(points: THREE.Vector3[], halfWidth: number, y: number) {
+  const pts = points.filter((p, i) => i === 0 || p.distanceTo(points[i - 1]) > 0.01);
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const perp = (a: THREE.Vector3, b: THREE.Vector3) => { const d = b.clone().sub(a).setY(0).normalize(); return new THREE.Vector3(-d.z, 0, d.x); };
+  for (let i = 0; i < pts.length; i++) {
+    const nPrev = i > 0 ? perp(pts[i - 1], pts[i]) : null;
+    const nNext = i < pts.length - 1 ? perp(pts[i], pts[i + 1]) : null;
+    let n = (nPrev && nNext ? nPrev.clone().add(nNext) : (nPrev ?? nNext)!).normalize();
+    const cos = nPrev && nNext ? Math.max(0.35, n.dot(nNext)) : 1;
+    n = n.multiplyScalar(halfWidth / cos);
+    pos.push(pts[i].x + n.x, y, pts[i].z + n.z, pts[i].x - n.x, y, pts[i].z - n.z);
+    if (i > 0) { const a = 2 * (i - 1); idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return g;
 }
 
 type Props = {
@@ -167,15 +216,37 @@ type Props = {
   className?: string;
   /** Category filters shown (ids from FILTERS). When omitted, the 3D view shows its own filter bar. */
   active?: Set<string>;
-  /** Place picked in the explorer (search, list or a tapped pin): highlighted, and the camera flies to it. */
+  /** Selected place: pulsing ring + big pin; the camera rotates and zooms in on it. */
   selected?: Poi | null;
-  onSelect?: (p: Poi) => void;
+  /** A pin was tapped (null = tap on empty ground). */
+  onSelect?: (p: Poi | null) => void;
   /** Hour of day for the light (0-24). Defaults to the browser's hour. */
   hour?: number;
+  /** Screen position of the selected place (wide screens float the place card next to it). */
+  onAnchor?: (pt: { x: number; y: number } | null) => void;
+  /** Bump to fly to the user's position ("Locația mea"). */
+  focusUserKey?: number;
+  /** Bump to fly back to the whole map ("Înapoi pe hartă"). */
+  homeKey?: number;
 };
 
-export default function Map3D({ card, user, className, active: activeProp, selected, onSelect, hour }: Props) {
+type Scene3D = {
+  scene: THREE.Scene;
+  track: <T extends { dispose: () => void }>(x: T) => T;
+  makePin: (x: number, y: number, color: string, label: string, highlight?: boolean) => THREE.Sprite;
+  pinLabel: (p: { category: PoiCategory; legend_number?: string | null }) => string;
+  view: () => View;
+  flyTo: (to: Partial<View>) => void;
+  home: () => void;
+  setLight: (hour: number) => void;
+  pulses: Set<{ obj: THREE.Object3D; amp: number; speed: number }>;
+  setSelectedWorld: (p: THREE.Vector3 | null) => void;
+  fitDist: (sx: number, sz: number) => number;
+};
+
+export default function Map3D({ card, user, className, active: activeProp, selected, onSelect, hour, onAnchor, focusUserKey, homeKey }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
   const { lang } = useLang();
   const [ownActive, setOwnActive] = useState<Set<string>>(() => new Set()); // no category highlighted by default
   const active = activeProp ?? ownActive;
@@ -183,15 +254,10 @@ export default function Map3D({ card, user, className, active: activeProp, selec
   activeRef.current = active;
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onAnchorRef = useRef(onAnchor);
+  onAnchorRef.current = onAnchor;
   const groupsRef = useRef(new Map<string, THREE.Group>());
-  /** Handles the scene effect hands to the smaller effects (selection, light). */
-  const api3d = useRef<{
-    scene: THREE.Scene;
-    makePin: (x: number, y: number, color: string, label: string, highlight?: boolean) => THREE.Sprite;
-    flyTo: (x: number, y: number) => void;
-    setLight: (hour: number) => void;
-    track: <T extends { dispose: () => void }>(x: T) => T;
-  } | null>(null);
+  const s3d = useRef<Scene3D | null>(null);
   const [ready, setReady] = useState(0);
 
   // Show / hide category pins without rebuilding the scene.
@@ -207,6 +273,7 @@ export default function Map3D({ card, user, className, active: activeProp, selec
       return next;
     });
 
+  // ---------- the scene (built once) ----------
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -228,7 +295,6 @@ export default function Map3D({ card, user, className, active: activeProp, selec
     labelRenderer.setSize(el.clientWidth, el.clientHeight);
     Object.assign(labelRenderer.domElement.style, { position: "absolute", top: "0", left: "0", pointerEvents: "none" });
     el.appendChild(labelRenderer.domElement);
-    /** Category name tags, decluttered every few frames (the destination's tag is never hidden). */
     const tags: { obj: CSS2DObject; group: THREE.Object3D; w: number }[] = [];
 
     const scene = new THREE.Scene();
@@ -239,29 +305,34 @@ export default function Map3D({ card, user, className, active: activeProp, selec
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.maxPolarAngle = 1.32;
-    controls.minDistance = 120;
+    controls.minDistance = 90;
     controls.maxDistance = 3800;
     controls.screenSpacePanning = false;
 
-    // Frame the route (or the resort) from the south, tilted.
-    const focusPts: Pt[] = [...(card?.route?.points.map(([x, y]) => ({ x, y })) ?? []), ...(card?.pois ?? []), ...(user ? [user] : [])];
-    const fx = focusPts.length ? focusPts.map((p) => p.x) : [1533, 3532];
-    const fy = focusPts.length ? focusPts.map((p) => p.y) : [370, 1924];
-    const cx = (Math.min(...fx) + Math.max(...fx)) / 2;
-    const cy = (Math.min(...fy) + Math.max(...fy)) / 2;
-    const span = Math.max(250, (Math.max(...fx) - Math.min(...fx)) * K, (Math.max(...fy) - Math.min(...fy)) * K);
-    const target = toWorld(cx, cy);
-    controls.target.copy(target);
-    camera.position.copy(target).add(new THREE.Vector3(0, span * 1.05, span * 0.85));
-    controls.update();
-
-    // Smooth camera flight to a place (explorer selection): move the orbit target, keep the viewing angle.
-    let flight: { from: THREE.Vector3; to: THREE.Vector3; t: number } | null = null;
-    const flyTo = (x: number, y: number) => {
-      flight = { from: controls.target.clone(), to: toWorld(x, y), t: 0 };
+    // Camera as (target, distance, azimuth, polar) so flights can rotate and zoom at the same time.
+    const sph = new THREE.Spherical();
+    const view = (): View => {
+      sph.setFromVector3(camera.position.clone().sub(controls.target));
+      return { target: controls.target.clone(), dist: sph.radius, theta: sph.theta, phi: sph.phi };
     };
+    const setView = (v: View) => {
+      controls.target.copy(v.target);
+      camera.position.copy(v.target).add(new THREE.Vector3().setFromSphericalCoords(v.dist, v.phi, v.theta));
+    };
+    const homeView: View = { target: toWorld(2530, 1150), dist: 2050, theta: 0, phi: phiFromPitch(0.88) };
+    setView(homeView);
+    controls.update();
+    let flight: { t0: number; d0: View; d1: View } | null = null;
+    const flyTo = (to: Partial<View>) => {
+      const d0 = view();
+      const d1 = { ...d0, ...to, target: (to.target ?? d0.target).clone() };
+      while (d1.theta - d0.theta > Math.PI) d1.theta -= 2 * Math.PI; // shortest turn
+      while (d1.theta - d0.theta < -Math.PI) d1.theta += 2 * Math.PI;
+      flight = { t0: performance.now(), d0, d1 };
+    };
+    const home = () => flyTo(homeView);
 
-    // Lights (rig changes with the hour)
+    // Lights (follow the hour)
     const hemi = new THREE.HemisphereLight("#c9a6ff", "#2a0f4a", 1.4);
     scene.add(hemi);
     const sun = new THREE.DirectionalLight("#fff1dc", 2.2);
@@ -272,15 +343,15 @@ export default function Map3D({ card, user, className, active: activeProp, selec
     sun.shadow.bias = -0.0005;
     scene.add(sun);
     const setLight = (h: number) => {
-      const L = lightFor(h);
-      (scene.background as THREE.Color).set(L.sky);
-      (scene.fog as THREE.Fog).color.set(L.fog);
-      hemi.color.set(L.hemi[0]);
-      hemi.groundColor.set(L.hemi[1]);
-      hemi.intensity = L.hemi[2];
-      sun.color.set(L.sun[0]);
-      sun.intensity = L.sun[1];
-      sun.position.set(L.sunPos[0], L.sunPos[1], L.sunPos[2]);
+      const L = lightAt(h);
+      (scene.background as THREE.Color).copy(L.sky);
+      (scene.fog as THREE.Fog).color.copy(L.sky);
+      hemi.color.copy(L.hemiSky);
+      hemi.groundColor.copy(L.hemiGround);
+      hemi.intensity = L.hemiI;
+      sun.color.copy(L.sunC);
+      sun.intensity = L.sunI;
+      sun.position.copy(L.sunPos);
     };
 
     // Purple world + grid
@@ -313,59 +384,23 @@ export default function Map3D({ card, user, className, active: activeProp, selec
     glow.position.copy(planet.position);
     scene.add(glow);
 
-    // Route: glowing tube + a dot travelling along it
-    let routeCurve: THREE.CurvePath<THREE.Vector3> | null = null;
-    const pts = card?.route?.points ?? (user && card?.pois[0] ? [[user.x, user.y], [card.pois[0].x, card.pois[0].y]] as [number, number][] : null);
-    const mover = new THREE.Mesh(track(new THREE.SphereGeometry(7, 16, 12)), track(new THREE.MeshBasicMaterial({ color: "#ffffff" })));
-    if (pts && pts.length > 1) {
-      routeCurve = new THREE.CurvePath<THREE.Vector3>();
-      for (let i = 1; i < pts.length; i++) routeCurve.add(new THREE.LineCurve3(toWorld(pts[i - 1][0], pts[i - 1][1], 4), toWorld(pts[i][0], pts[i][1], 4)));
-      const tube = new THREE.Mesh(
-        track(new THREE.TubeGeometry(routeCurve, Math.max(64, pts.length * 12), 4, 8, false)),
-        track(new THREE.MeshStandardMaterial({ color: "#ec1c8c", emissive: "#ec1c8c", emissiveIntensity: 0.8 })),
-      );
-      scene.add(tube);
-      scene.add(mover);
-    }
-
-    // User marker
-    const userGroup = new THREE.Group();
-    if (user) {
-      const dot = new THREE.Mesh(track(new THREE.SphereGeometry(9, 24, 16)), track(new THREE.MeshStandardMaterial({ color: "#3b82f6", emissive: "#1d4ed8", emissiveIntensity: 0.6 })));
-      dot.position.y = 10;
-      dot.castShadow = true;
-      const ring = new THREE.Mesh(track(new THREE.RingGeometry(12, 16, 40)), track(new THREE.MeshBasicMaterial({ color: "#60a5fa", transparent: true, side: THREE.DoubleSide })));
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 2;
-      ring.name = "ring";
-      userGroup.add(dot, ring);
-      userGroup.position.copy(toWorld(user.x, user.y));
-      scene.add(userGroup);
-    }
-
-    // Pins: the chat's destination (and its other suggestions) are always shown, highlighted.
-    // Everything else lives in one hidden group per category filter, toggled from the filters.
+    // Pins keep a readable size at any zoom (official: scale with camera distance).
+    const pins = new Set<THREE.Sprite>();
     const makePin = (x: number, y: number, color: string, label: string, highlight = false) => {
       const sp = new THREE.Sprite(track(new THREE.SpriteMaterial({ map: track(pinTexture(color, label, highlight)), depthWrite: false })));
       const s = highlight ? 1.5 : 1;
+      sp.userData.base = [44 * s, 55 * s];
       sp.scale.set(44 * s, 55 * s, 1);
       sp.center.set(0.5, 0.02);
       sp.position.copy(toWorld(x, y, highlight ? 16 : 10));
       sp.renderOrder = highlight ? 10 : 5;
+      pins.add(sp);
       return sp;
     };
     const pinLabel = (p: { category: PoiCategory; legend_number?: string | null }) => {
       const f = filterFor(p.category);
       return f?.label ?? p.legend_number ?? f?.icon ?? "★";
     };
-    const targetIds = new Set(card?.pois.map((p) => p.id));
-    card?.pois.forEach((p, i) => {
-      const pin = makePin(p.x, p.y, i === 0 ? "#ec1c8c" : "#b02ad1", pinLabel(p), i === 0);
-      scene.add(pin);
-      const tag = nameTag(p.name, i === 0 ? "target" : "suggestion", "#b02ad1");
-      tag.position.copy(toWorld(p.x, p.y, i === 0 ? 100 : 68));
-      scene.add(tag);
-    });
 
     const groups = groupsRef.current;
     groups.clear();
@@ -380,7 +415,7 @@ export default function Map3D({ card, user, className, active: activeProp, selec
       if (disposed) return;
       for (const p of pois) {
         const f = filterFor(p.category);
-        if (!f || p.x == null || p.y == null || targetIds.has(p.id)) continue;
+        if (!f || p.x == null || p.y == null) continue;
         const group = groups.get(f.id)!;
         const pin = makePin(p.x, p.y, f.color, pinLabel(p));
         pin.userData.poi = p;
@@ -393,27 +428,37 @@ export default function Map3D({ card, user, className, active: activeProp, selec
       }
     });
 
-    // Tap a pin -> select that place (a drag that orbits the camera is not a tap).
+    // Picking: tap a pin -> select it; tap empty ground -> clear; a drag (orbit) is not a tap. Touching stops a flight.
     const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const hitPoi = (clientX: number, clientY: number) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObjects(pickable.filter((s) => s.parent?.visible), false)[0];
+      return hit?.object.userData.poi as Poi | undefined;
+    };
     let down: { x: number; y: number } | null = null;
-    const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };
+    const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; flight = null; };
     const onUp = (e: PointerEvent) => {
       if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
-      const r = renderer.domElement.getBoundingClientRect();
-      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-      const hit = ray.intersectObjects(pickable.filter((s) => s.parent?.visible), false)[0];
-      const poi = hit?.object.userData.poi as Poi | undefined;
-      if (poi) onSelectRef.current?.(poi);
+      onSelectRef.current?.(hitPoi(e.clientX, e.clientY) ?? null);
     };
+    // Hover (mouse only): the place's name follows the pointer.
+    let hoverAt: { x: number; y: number } | null = null;
+    const onMove = (e: PointerEvent) => { hoverAt = e.pointerType === "mouse" && !e.buttons ? { x: e.clientX, y: e.clientY } : null; };
+    const onLeave = () => { hoverAt = null; if (tipRef.current) tipRef.current.style.display = "none"; };
     renderer.domElement.addEventListener("pointerdown", onDown);
     renderer.domElement.addEventListener("pointerup", onUp);
+    renderer.domElement.addEventListener("pointermove", onMove);
+    renderer.domElement.addEventListener("pointerleave", onLeave);
 
     // Declutter: nearest tags first; hide a tag if it would overlap one already placed or is too far away.
     const proj = new THREE.Vector3();
     const declutter = () => {
       const w2 = el.clientWidth / 2, h2 = el.clientHeight / 2;
       const placed: [number, number, number, number][] = [];
-      const shown = tags.filter((t) => t.group.visible);
+      const shown = tags.filter((t) => t.group.visible && t.group.parent);
       const dist = new Map(shown.map((t) => [t, camera.position.distanceTo(t.obj.getWorldPosition(proj))]));
       shown.sort((a, b) => dist.get(a)! - dist.get(b)!);
       for (const t of shown) {
@@ -468,33 +513,74 @@ export default function Map3D({ card, user, className, active: activeProp, selec
       scene.add(crowns, trunks);
     });
 
+    // Pulsing objects (selection ring, user ring): scale = 1 + amp * sin(speed * t)
+    const pulses = new Set<{ obj: THREE.Object3D; amp: number; speed: number }>();
+    let selectedWorld: THREE.Vector3 | null = null;
+    /** Phones: the card is a bottom sheet, so the view slides up to keep the place above it (official: 30 %). */
+    let offsetY = 0;
+
     // Render loop
     const timer = new THREE.Timer();
     let frame = 0;
+    const tmp = new THREE.Vector3();
     renderer.setAnimationLoop((now) => {
       timer.update(now);
       const t = timer.getElapsed();
       planet.rotation.y = t * 0.08;
       planet.position.y = 380 + Math.sin(t * 0.6) * 12;
       glow.position.y = planet.position.y;
-      const along = routeCurve?.getPointAt(Math.min(0.999, (t * 0.12) % 1)); // CurvePath can return null at segment edges
-      if (along) mover.position.copy(along).setY(10);
-      const ring = userGroup.getObjectByName("ring");
-      if (ring) {
-        const k = 1 + ((t * 0.8) % 1) * 1.8;
-        ring.scale.set(k, k, k);
-        ((ring as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 1 - ((t * 0.8) % 1);
-      }
+      for (const p of pulses) { const k = 1 + p.amp * Math.sin(p.speed * now); p.obj.scale.set(k, k, k); }
+
       if (flight) {
-        flight.t = Math.min(1, flight.t + timer.getDelta() * 1.6);
-        const e = 1 - Math.pow(1 - flight.t, 3);
-        const next = flight.from.clone().lerp(flight.to, e);
-        camera.position.add(next.clone().sub(controls.target));
-        controls.target.copy(next);
-        if (flight.t >= 1) flight = null;
+        const k = easeInOutCubic(Math.min(1, (performance.now() - flight.t0) / FLIGHT_MS));
+        const { d0, d1 } = flight;
+        setView({
+          target: d0.target.clone().lerp(d1.target, k),
+          dist: d0.dist + (d1.dist - d0.dist) * k,
+          theta: d0.theta + (d1.theta - d0.theta) * k,
+          phi: d0.phi + (d1.phi - d0.phi) * k,
+        });
+        if (k >= 1) flight = null;
       }
       controls.update();
+
+      const w = el.clientWidth, h = el.clientHeight;
+      const wantY = selectedWorld && w < 700 ? 0.12 : 0;
+      offsetY += (wantY - offsetY) * 0.16;
+      if (Math.abs(wantY - offsetY) < 0.001) offsetY = wantY;
+      if (offsetY > 1e-4) camera.setViewOffset(w, h, 0, h * offsetY, w, h);
+      else if (camera.view?.enabled) camera.clearViewOffset();
+
+      for (const sp of pins) {
+        let o: THREE.Object3D | null = sp;
+        while (o && o !== scene) o = o.parent;
+        if (!o) { pins.delete(sp); continue; } // its layer was removed
+        const k = Math.min(2.2, Math.max(0.55, camera.position.distanceTo(sp.getWorldPosition(tmp)) / 800));
+        const [bw, bh] = sp.userData.base as [number, number];
+        sp.scale.set(bw * k, bh * k, 1);
+      }
       if (++frame % 6 === 0) declutter();
+      if (frame % 2 === 0) {
+        // Card anchor + hover tooltip
+        if (onAnchorRef.current) {
+          if (selectedWorld) {
+            tmp.copy(selectedWorld).setY(40).project(camera);
+            onAnchorRef.current({ x: (tmp.x * 0.5 + 0.5) * w, y: (-tmp.y * 0.5 + 0.5) * h });
+          } else onAnchorRef.current(null);
+        }
+        const tip = tipRef.current;
+        if (tip) {
+          const poi = hoverAt ? hitPoi(hoverAt.x, hoverAt.y) : undefined;
+          renderer.domElement.style.cursor = poi ? "pointer" : "";
+          if (poi && hoverAt) {
+            const r = el.getBoundingClientRect();
+            tip.textContent = poi.name;
+            tip.style.display = "block";
+            tip.style.left = `${hoverAt.x - r.left}px`;
+            tip.style.top = `${hoverAt.y - r.top}px`;
+          } else tip.style.display = "none";
+        }
+      }
       renderer.render(scene, camera);
       labelRenderer.render(scene, camera);
     });
@@ -509,15 +595,27 @@ export default function Map3D({ card, user, className, active: activeProp, selec
     });
     ro.observe(el);
 
-    api3d.current = { scene, makePin, flyTo, setLight, track };
+    /** Camera distance that fits a ground box of size (sx, sz) on screen, whatever the aspect (phones are portrait). */
+    const fitDist = (sx: number, sz: number) => {
+      const vf = THREE.MathUtils.degToRad(camera.fov);
+      const hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+      return (Math.max(sx, sz) / 2) / Math.tan(Math.min(vf, hf) / 2) * 1.12;
+    };
+
+    s3d.current = {
+      scene, track, makePin, pinLabel, view, flyTo, home, setLight, pulses, fitDist,
+      setSelectedWorld: (p) => { selectedWorld = p; },
+    };
     setReady((n) => n + 1);
 
     return () => {
       disposed = true;
-      api3d.current = null;
+      s3d.current = null;
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onDown);
       renderer.domElement.removeEventListener("pointerup", onUp);
+      renderer.domElement.removeEventListener("pointermove", onMove);
+      renderer.domElement.removeEventListener("pointerleave", onLeave);
       renderer.setAnimationLoop(null);
       controls.dispose();
       scene.traverse((o) => { if (o instanceof THREE.InstancedMesh) o.dispose(); });
@@ -526,33 +624,129 @@ export default function Map3D({ card, user, className, active: activeProp, selec
       renderer.domElement.remove();
       labelRenderer.domElement.remove();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [card, user?.x, user?.y]);
+  }, []);
 
-  // Light for the hour (no rebuild)
+  // ---------- light for the hour ----------
   useEffect(() => {
-    api3d.current?.setLight(hour ?? new Date().getHours() + new Date().getMinutes() / 60);
+    s3d.current?.setLight(hour ?? new Date().getHours() + new Date().getMinutes() / 60);
   }, [hour, ready]);
 
-  // Selected place: big pin + name tag, camera flies there.
+  // ---------- route / chat card: pink band + start/end rings; the camera frames the whole route ----------
   useEffect(() => {
-    const a = api3d.current;
-    if (!a || !selected || selected.x == null || selected.y == null) return;
-    const f = filterFor(selected.category);
-    const pin = a.makePin(selected.x, selected.y, "#ec1c8c", f?.label ?? selected.legend_number ?? f?.icon ?? "★", true);
+    const a = s3d.current;
+    if (!a || !card) return;
+    const layer = new THREE.Group();
+    card.pois.forEach((p, i) => {
+      layer.add(a.makePin(p.x, p.y, i === 0 ? "#ec1c8c" : "#b02ad1", a.pinLabel(p), i === 0));
+      const tag = nameTag(p.name, i === 0 ? "target" : "suggestion", "#b02ad1");
+      tag.position.copy(toWorld(p.x, p.y, i === 0 ? 100 : 68));
+      layer.add(tag);
+    });
+    const raw = card.route?.points ?? (card.user && card.pois[0] ? [[card.user.x, card.user.y], [card.pois[0].x, card.pois[0].y]] as [number, number][] : null);
+    if (raw && raw.length > 1) {
+      const pts = raw.map(([x, y]) => toWorld(x, y));
+      const halo = new THREE.Mesh(a.track(ribbon(pts, 9, 1.2)), a.track(new THREE.MeshBasicMaterial({ color: "#ff3db8", transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide })));
+      const core = new THREE.Mesh(a.track(ribbon(pts, 4, 1.6)), a.track(new THREE.MeshBasicMaterial({ color: "#ff3db8", side: THREE.DoubleSide })));
+      halo.renderOrder = 7;
+      core.renderOrder = 8;
+      layer.add(halo, core);
+      for (const end of [pts[0], pts[pts.length - 1]]) {
+        const ring = new THREE.Mesh(a.track(new THREE.RingGeometry(12, 17, 48)), a.track(new THREE.MeshBasicMaterial({ color: "#ec4aa4", transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })));
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.copy(end).setY(2);
+        ring.renderOrder = 8;
+        layer.add(ring);
+      }
+      // Frame the route (official: distance grows with its size, pitch 0.95-1.1)
+      // Frame the whole route (official: pitch 0.95-1.1, distance from its size). Turn so its long side runs
+      // along the screen's long side, then pull back until both ends fit.
+      const box = new THREE.Box3().setFromPoints(pts);
+      const size = box.getSize(new THREE.Vector3());
+      const cur = a.view();
+      const portrait = (host.current?.clientHeight ?? 1) > (host.current?.clientWidth ?? 1);
+      const along = size.x > size.z === portrait ? Math.PI / 2 : 0; // camera azimuth so the long side is "up" on portrait
+      let theta = Math.round((cur.theta - along) / Math.PI) * Math.PI + along;
+      if (Math.abs(theta - cur.theta) > Math.PI / 2) theta = cur.theta;
+      const turned = Math.abs(Math.sin(theta)) > 0.7;
+      const [sx, sz] = turned ? [size.z, size.x] : [size.x, size.z];
+      a.flyTo({ target: box.getCenter(new THREE.Vector3()).setY(0), theta, dist: Math.max(260, Math.min(3400, a.fitDist(sx, sz * 0.75) + 80)), phi: phiFromPitch(1.0) });
+    } else if (card.pois[0]) {
+      a.flyTo({ target: toWorld(card.pois[0].x, card.pois[0].y), dist: 420, phi: phiFromPitch(0.92) });
+    }
+    a.scene.add(layer);
+    return () => {
+      a.scene.remove(layer);
+      layer.traverse((o) => { if (o instanceof CSS2DObject) o.element.remove(); });
+    };
+  }, [card, ready]);
+
+  // ---------- user marker: blue dot + pulsing ring ----------
+  useEffect(() => {
+    const a = s3d.current;
+    if (!a || !user) return;
+    const g = new THREE.Group();
+    const dot = new THREE.Mesh(a.track(new THREE.SphereGeometry(9, 24, 16)), a.track(new THREE.MeshStandardMaterial({ color: "#3b82f6", emissive: "#1d4ed8", emissiveIntensity: 0.6 })));
+    dot.position.y = 10;
+    dot.castShadow = true;
+    const ring = new THREE.Mesh(a.track(new THREE.RingGeometry(14, 19, 48)), a.track(new THREE.MeshBasicMaterial({ color: "#d91616", transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 2;
+    g.add(dot, ring);
+    g.position.copy(toWorld(user.x, user.y));
+    a.scene.add(g);
+    // official: 1 + 0.22 * (0.5 + 0.5 sin(0.005 t)) -> ~ 1.11 ± 0.11
+    const pulse = { obj: ring, amp: 0.11, speed: 0.005 };
+    a.pulses.add(pulse);
+    return () => { a.pulses.delete(pulse); a.scene.remove(g); };
+  }, [user?.x, user?.y, ready]);
+
+  // "Locația mea": fly to the user (official: distance 95 m, pitch >= 0.88)
+  useEffect(() => {
+    const a = s3d.current;
+    if (!a || !focusUserKey || !user) return;
+    a.flyTo({ target: toWorld(user.x, user.y), dist: 300, phi: Math.min(a.view().phi, phiFromPitch(0.88)) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusUserKey, ready]);
+
+  // "Înapoi pe hartă" / whole map
+  useEffect(() => {
+    if (homeKey) s3d.current?.home();
+  }, [homeKey]);
+
+  // ---------- selection: pulsing pink ring + big pin; the camera rotates to face the place and zooms in ----------
+  useEffect(() => {
+    const a = s3d.current;
+    if (!a || !selected || selected.x == null || selected.y == null) { a?.setSelectedWorld(null); return; }
+    const at = toWorld(selected.x, selected.y);
+    const g = new THREE.Group();
+    const ring = new THREE.Mesh(a.track(new THREE.RingGeometry(26, 32, 56)), a.track(new THREE.MeshBasicMaterial({ color: "#ec4aa4", transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.copy(at).setY(2.2);
+    const pin = a.makePin(selected.x, selected.y, "#ec1c8c", a.pinLabel(selected), true);
     const tag = nameTag(selected.name, "target", "#ec1c8c");
     tag.position.copy(toWorld(selected.x, selected.y, 100));
-    a.scene.add(pin, tag);
-    a.flyTo(selected.x, selected.y);
+    g.add(ring, pin, tag);
+    a.scene.add(g);
+    const pulse = { obj: ring, amp: 0.07, speed: 0.004 }; // official selection ring: 1 + 0.07 sin(0.004 t)
+    a.pulses.add(pulse);
+    a.setSelectedWorld(at);
+    // Face the place from the resort's centre side (the official map turns to the building's front).
+    const toCentre = toWorld(2530, 1100).sub(at).setY(0);
+    const theta = toCentre.lengthSq() > 1 ? Math.atan2(toCentre.x, toCentre.z) : a.view().theta;
+    a.flyTo({ target: at, dist: 480, theta, phi: phiFromPitch(0.92) });
     return () => {
-      a.scene.remove(pin, tag);
+      a.pulses.delete(pulse);
+      a.scene.remove(g);
       tag.element.remove();
+      a.setSelectedWorld(null);
     };
   }, [selected, ready]);
 
   return (
     <div className={`relative ${className ?? "h-full w-full"}`}>
       <div ref={host} className="h-full w-full overflow-hidden" />
+      <div ref={tipRef} style={{ display: "none" }}
+        className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-[130%] whitespace-nowrap rounded-full bg-night-2/95 px-2.5 py-1 text-xs font-semibold text-white shadow-lg" />
       {/* Own filter bar only when no explorer controls the filters (e.g. the /map3d test page) */}
       {!activeProp && (
         <div className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto px-3 py-3 [scrollbar-width:none]">

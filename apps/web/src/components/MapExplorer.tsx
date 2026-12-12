@@ -1,6 +1,6 @@
 // Explorer overlay for the full map (2D and 3D), after the official NIBIRU map's "Explorează" panel:
 // search, category filters with a count, "clear filters", and a details sheet for the selected place.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import type { EventItem, Poi } from "../../../../packages/shared/types.ts";
 import { CATEGORY_STYLE, FILTERS, searchPois } from "../lib/map.ts";
 import { api } from "../lib/api.ts";
@@ -12,17 +12,19 @@ const loadEvents = () => (eventsPromise ??= api<EventItem[]>("/api/events").catc
 const fmtTime = (iso: string, lang: Lang) =>
   new Date(iso).toLocaleString(lang === "ro" ? "ro-RO" : "en-GB", { timeZone: "Europe/Bucharest", weekday: "short", hour: "2-digit", minute: "2-digit" });
 
-export function MapExplorer({ pois, active, setActive, selected, onSelect, onRoute, now, lang, t }: {
+export function MapExplorer({ pois, active, setActive, selected, onSelect, onRoute, now, lang, t, sheetRef }: {
   pois: Poi[];
   active: Set<string>;
   setActive: (s: Set<string>) => void;
   selected: Poi | null;
   onSelect: (p: Poi | null) => void;
-  /** Ask for a walking route to this place (null = the user has no position yet). */
-  onRoute: ((p: Poi) => void) | null;
+  /** "Mergi la": walking route to this place. */
+  onRoute: (p: Poi) => void;
   now: Date;
   lang: Lang;
   t: Strings;
+  /** Wrapper of the place card: on wide screens the map positions it next to the place. */
+  sheetRef?: RefObject<HTMLDivElement | null>;
 }) {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
@@ -92,18 +94,19 @@ export function MapExplorer({ pois, active, setActive, selected, onSelect, onRou
         )}
       </div>
 
-      {selected && <PlaceSheet poi={selected} onClose={() => onSelect(null)} onRoute={onRoute} now={now} lang={lang} t={t} />}
+      {selected && <PlaceSheet key={selected.id} poi={selected} onClose={() => onSelect(null)} onRoute={onRoute} now={now} lang={lang} t={t} sheetRef={sheetRef} />}
     </>
   );
 }
 
-function PlaceSheet({ poi, onClose, onRoute, now, lang, t }: {
+function PlaceSheet({ poi, onClose, onRoute, now, lang, t, sheetRef }: {
   poi: Poi;
   onClose: () => void;
-  onRoute: ((p: Poi) => void) | null;
+  onRoute: (p: Poi) => void;
   now: Date;
   lang: Lang;
   t: Strings;
+  sheetRef?: RefObject<HTMLDivElement | null>;
 }) {
   const [events, setEvents] = useState<EventItem[]>([]);
   useEffect(() => {
@@ -118,7 +121,9 @@ function PlaceSheet({ poi, onClose, onRoute, now, lang, t }: {
   const st = CATEGORY_STYLE[poi.category];
   const isVenue = poi.category === "venue" || poi.category === "music_spot";
   return (
-    <div className="absolute inset-x-0 bottom-0 z-[1200] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    // Phones: bottom sheet. Wide screens (>= 700 px): a card floating next to the place (left/top set by the map).
+    <div ref={sheetRef}
+      className="sheet-in absolute inset-x-0 bottom-0 z-[1200] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[700px]:inset-x-auto min-[700px]:bottom-auto min-[700px]:right-4 min-[700px]:top-32 min-[700px]:w-80 min-[700px]:p-0">
       <div className="mx-auto max-w-md rounded-2xl border border-white/10 bg-night-2/95 p-4 shadow-2xl backdrop-blur">
         <div className="flex items-start gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold" style={{ background: st.color }}>{poi.legend_number ?? st.icon}</span>
@@ -143,11 +148,7 @@ function PlaceSheet({ poi, onClose, onRoute, now, lang, t }: {
           </div>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
-          {onRoute ? (
-            <button onClick={() => onRoute(poi)} className="rounded-full bg-pink px-4 py-1.5 text-sm font-semibold">🧭 {t.explore.route}</button>
-          ) : (
-            <p className="text-xs text-white/60">{t.explore.needLocation}</p>
-          )}
+          <button onClick={() => onRoute(poi)} className="rounded-full bg-pink px-4 py-1.5 text-sm font-semibold">🧭 {t.explore.route}</button>
           {isVenue && (
             <a href="https://nibiru.net/program" target="_blank" rel="noreferrer" className="rounded-full bg-night-3 px-4 py-1.5 text-sm">{t.explore.program} ↗</a>
           )}

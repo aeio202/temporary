@@ -21,3 +21,9 @@ body { @apply bg-night text-white font-sans antialiased; }
   100% { transform: scale(2.4); opacity: 0; }
 }
 .pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
+
+/* Map explorer: place card / route panel slide in; selection ring pulse (official: 1 + 0.07 sin(0.004 t)) */
+@keyframes sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-in { animation: sheet-in 0.22s ease-out; }
+@keyframes sel-pulse { 0%, 100% { transform: scale(0.93); } 50% { transform: scale(1.07); } }
+.sel-pulse { animation: sel-pulse 1.57s ease-in-out infinite; }

@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import L from "leaflet";
 import { ImageOverlay, MapContainer, useMap, useMapEvents } from "react-leaflet";
 import { IMAGE_BOUNDS, MAP_IMAGE, fromLatLng, toLatLng } from "../lib/map.ts";
@@ -51,11 +51,18 @@ function ClickHandler({ onMapClick }: { onMapClick: (p: { x: number; y: number }
 
 function FitView({ focus, maxZoom }: { focus?: { x: number; y: number }[]; maxZoom: number }) {
   const map = useMap();
+  const first = useRef(true);
   const key = focus?.map((p) => `${p.x},${p.y}`).join("|") ?? "";
   useEffect(() => {
     // Leaflet needs the real container size (cards animate in), so wait a frame.
     const id = requestAnimationFrame(() => {
       map.invalidateSize();
+      // Later changes (a new route) fly there like the official map; the first view just appears.
+      if (!first.current && focus && focus.length > 1) {
+        map.flyToBounds(L.latLngBounds(focus.map((p) => toLatLng(p.x, p.y))).pad(0.35), { maxZoom, padding: [24, 24], duration: 1.4 });
+        return;
+      }
+      first.current = false;
       if (focus && focus.length > 0) {
         const b = L.latLngBounds(focus.map((p) => toLatLng(p.x, p.y)));
         map.fitBounds(b.pad(focus.length === 1 ? 0.5 : 0.35), { maxZoom, animate: false, padding: [24, 24] });

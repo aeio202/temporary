@@ -38,7 +38,7 @@ export const CATEGORY_STYLE: Record<PoiCategory, { color: string; icon: string; 
 export function poiIcon(
   category: PoiCategory,
   label: string | null,
-  opts: { size?: number; highlight?: boolean; dim?: boolean; ring?: string } = {},
+  opts: { size?: number; highlight?: boolean; dim?: boolean; ring?: string; pulse?: boolean } = {},
 ): L.DivIcon {
   const s = opts.size ?? 22;
   const st = CATEGORY_STYLE[category];
@@ -49,7 +49,7 @@ export function poiIcon(
     className: "",
     iconSize: [s, s],
     iconAnchor: [s / 2, s / 2],
-    html: `<div style="width:${s}px;height:${s}px;border-radius:9999px;background:${st.color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:${fontSize}px;line-height:1;font-family:inherit;border:2px solid #fff;${ring}opacity:${opts.dim ? 0.45 : 1}">${text}</div>`,
+    html: `${opts.pulse ? `<div class="sel-pulse" style="position:absolute;left:${-s * 0.45}px;top:${-s * 0.45}px;width:${s * 1.9}px;height:${s * 1.9}px;border-radius:9999px;border:4px solid rgba(236,74,164,.85);box-sizing:border-box;pointer-events:none"></div>` : ""}<div style="position:relative;width:${s}px;height:${s}px;border-radius:9999px;background:${st.color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:${fontSize}px;line-height:1;font-family:inherit;border:2px solid #fff;${ring}opacity:${opts.dim ? 0.45 : 1}">${text}</div>`,
   });
 }
 
