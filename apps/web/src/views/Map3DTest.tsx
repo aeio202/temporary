@@ -39,7 +39,7 @@ export function Map3DTest() {
       ) : (
         <div className="grid h-full place-items-center text-white/60">{err ?? "Se încarcă…"}</div>
       )}
-      <div className="absolute left-3 top-3 z-10 space-y-2 rounded-2xl bg-night-2/90 p-3 text-sm shadow-xl">
+      <div className="absolute bottom-3 left-3 z-10 space-y-2 rounded-2xl bg-night-2/90 p-3 text-sm shadow-xl">
         <p className="font-semibold">NIBIRU 3D <span className="text-pink-soft">(test)</span></p>
         <label className="flex items-center gap-2">De la
           <select value={from} onChange={(e) => setFrom(e.target.value)} className="rounded bg-night px-2 py-1">

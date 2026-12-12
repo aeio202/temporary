@@ -1,7 +1,7 @@
 // Experimental 3D view of the resort (test). Built procedurally from our own 2D map image:
 // the official map is draped on the ground, its pink/purple stall areas are extruded into low-poly buildings,
 // dark-green tree areas become trees, and POIs float as pins. Same pixel coordinates as the 2D map.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { MapCard, Poi, PoiCategory } from "../../../../packages/shared/types.ts";
@@ -17,13 +17,28 @@ const toWorld = (x: number, y: number, h = 0) => new THREE.Vector3(x - W / 2, h,
 let poisPromise: Promise<Poi[]> | null = null;
 const loadPois = () => (poisPromise ??= api<Poi[]>("/api/pois").catch(() => []));
 
-const PIN: Partial<Record<PoiCategory, { color: string; label: string }>> = {
-  facility_toilet: { color: "#4cc3c9", label: "WC" },
-  facility_medical: { color: "#ef4444", label: "+" },
-  entrance: { color: "#f0b429", label: "→" },
-  transport: { color: "#10b981", label: "🚌" },
-  venue: { color: "#8b2fa8", label: "" },
-};
+/**
+ * Category filters (like the official app's top bar). All off by default: the map only highlights the route and the
+ * destination chosen in the chat; tapping a filter shows that category's pins. `label: null` = use the legend number.
+ */
+export const FILTERS: { id: string; icon: string; name: string; color: string; label: string | null; categories: PoiCategory[] }[] = [
+  { id: "venues", icon: "🎤", name: "Scene / arene", color: "#8b2fa8", label: null, categories: ["venue", "music_spot"] },
+  { id: "medical", icon: "➕", name: "Medical", color: "#ef4444", label: "+", categories: ["facility_medical"] },
+  { id: "food", icon: "🍴", name: "Mâncare", color: "#c2410c", label: null, categories: ["food"] },
+  { id: "cafe", icon: "☕", name: "Cafenele", color: "#92400e", label: null, categories: ["cafe"] },
+  { id: "shopping", icon: "🛍️", name: "Shopping", color: "#db2777", label: null, categories: ["fashion"] },
+  { id: "bars", icon: "🍸", name: "Baruri", color: "#6b1b7c", label: "🍸", categories: ["facility_bar"] },
+  { id: "toilets", icon: "🚻", name: "Toalete", color: "#4cc3c9", label: "WC", categories: ["facility_toilet"] },
+  { id: "water", icon: "💧", name: "Apă", color: "#1e9be0", label: "💧", categories: ["facility_water"] },
+  { id: "entrances", icon: "🚪", name: "Intrări", color: "#f0b429", label: "→", categories: ["entrance"] },
+  { id: "transport", icon: "🚌", name: "Transport / parcare", color: "#10b981", label: "🚌", categories: ["transport", "parking"] },
+  { id: "lockers", icon: "🔒", name: "Lockere", color: "#475569", label: "🔒", categories: ["facility_locker"] },
+  { id: "atm", icon: "💳", name: "ATM / Top-up", color: "#475569", label: "💳", categories: ["facility_atm"] },
+  { id: "info", icon: "ℹ️", name: "Info / MAI / VIP", color: "#475569", label: "i", categories: ["facility_info"] },
+  { id: "experiences", icon: "🎡", name: "Experiențe / sport", color: "#9b34c8", label: null, categories: ["experience", "sport"] },
+  { id: "partners", icon: "⭐", name: "Parteneri", color: "#ec1c8c", label: null, categories: ["partner"] },
+];
+const filterFor = (c: PoiCategory) => FILTERS.find((f) => f.categories.includes(c));
 
 function hash(i: number) {
   let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
@@ -130,6 +145,23 @@ async function voxelize(url: string) {
 
 export default function Map3D({ card, user, className }: { card?: MapCard | null; user?: Pt | null; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<Set<string>>(() => new Set()); // no category highlighted by default
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const groupsRef = useRef(new Map<string, THREE.Group>());
+
+  // Show / hide category pins without rebuilding the scene.
+  useEffect(() => {
+    for (const [id, g] of groupsRef.current) g.visible = active.has(id);
+  }, [active]);
+
+  const toggle = (id: string) =>
+    setActive((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   useEffect(() => {
     const el = host.current;
@@ -241,24 +273,38 @@ export default function Map3D({ card, user, className }: { card?: MapCard | null
       scene.add(userGroup);
     }
 
-    // Pins
-    const addPin = (x: number, y: number, color: string, label: string, highlight = false) => {
+    // Pins: the chat's destination (and its other suggestions) are always shown, highlighted.
+    // Everything else lives in one hidden group per category filter, toggled from the top bar.
+    const makePin = (x: number, y: number, color: string, label: string, highlight = false) => {
       const sp = new THREE.Sprite(track(new THREE.SpriteMaterial({ map: track(pinTexture(color, label, highlight)), depthWrite: false })));
       const s = highlight ? 1.5 : 1;
       sp.scale.set(44 * s, 55 * s, 1);
       sp.center.set(0.5, 0.02);
       sp.position.copy(toWorld(x, y, highlight ? 16 : 10));
       sp.renderOrder = highlight ? 10 : 5;
-      scene.add(sp);
+      return sp;
+    };
+    const pinLabel = (p: { category: PoiCategory; legend_number?: string | null }) => {
+      const f = filterFor(p.category);
+      return f?.label ?? p.legend_number ?? f?.icon ?? "★";
     };
     const targetIds = new Set(card?.pois.map((p) => p.id));
-    card?.pois.forEach((p, i) => addPin(p.x, p.y, i === 0 ? "#ec1c8c" : "#b02ad1", PIN[p.category]?.label || "★", i === 0));
+    card?.pois.forEach((p, i) => scene.add(makePin(p.x, p.y, i === 0 ? "#ec1c8c" : "#b02ad1", pinLabel(p), i === 0)));
+
+    const groups = groupsRef.current;
+    groups.clear();
+    for (const f of FILTERS) {
+      const g = new THREE.Group();
+      g.visible = activeRef.current.has(f.id);
+      groups.set(f.id, g);
+      scene.add(g);
+    }
     loadPois().then((pois) => {
       if (disposed) return;
       for (const p of pois) {
-        const style = PIN[p.category];
-        if (!style || p.x == null || p.y == null || targetIds.has(p.id)) continue;
-        addPin(p.x, p.y, style.color, style.label || p.legend_number || "★");
+        const f = filterFor(p.category);
+        if (!f || p.x == null || p.y == null || targetIds.has(p.id)) continue;
+        groups.get(f.id)!.add(makePin(p.x, p.y, f.color, pinLabel(p)));
       }
     });
 
@@ -343,5 +389,22 @@ export default function Map3D({ card, user, className }: { card?: MapCard | null
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card, user?.x, user?.y]);
 
-  return <div ref={host} className={`overflow-hidden ${className ?? "h-full w-full"}`} />;
+  return (
+    <div className={`relative ${className ?? "h-full w-full"}`}>
+      <div ref={host} className="h-full w-full overflow-hidden" />
+      {/* Category filters (official-app style): icon buttons, all off by default */}
+      <div className="absolute inset-x-0 top-0 z-10 flex gap-2 overflow-x-auto px-3 py-3 [scrollbar-width:none]">
+        {FILTERS.map((f) => {
+          const on = active.has(f.id);
+          return (
+            <button key={f.id} onClick={() => toggle(f.id)} title={f.name} aria-label={f.name} aria-pressed={on}
+              className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-xl shadow-lg transition ${on ? "bg-night-2" : "bg-night-2/80 opacity-60 hover:opacity-90"}`}
+              style={{ border: `2px solid ${on ? f.color : "transparent"}`, boxShadow: on ? `0 0 14px ${f.color}` : undefined }}>
+              {f.icon}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
