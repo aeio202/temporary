@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import { adminRouter } from "./routes/admin.ts";
 import { chatRouter } from "./routes/chat.ts";
 import { staffRouter } from "./routes/staff.ts";
+import { engineStatus, runSignals, startSignalEngine } from "./signals/engine.ts";
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -43,6 +44,9 @@ app.use("/api", adminRouter);
 app.use("/api", chatRouter);
 app.use("/api", staffRouter);
 
+app.post("/api/signals/run", async (_req, res) => void res.json(await runSignals()));
+app.get("/api/signals/status", (_req, res) => void res.json(engineStatus()));
+
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof ZodError) return void res.status(400).json({ error: "invalid input", issues: err.issues });
   console.error("[api]", err);
@@ -50,6 +54,7 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 await reloadCache();
+startSignalEngine();
 app.listen(env.port, () => {
   console.log(
     `[server] http://localhost:${env.port}  supabase=${hasSupabase} anthropic=${hasAnthropic} data=${cache.source} (${cache.pois.length} POIs)`,

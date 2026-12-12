@@ -48,7 +48,27 @@ tool), **cheap** (small tool results instead of stuffed context) and **auditable
    water, toilet, queue, crowd, safety and medical intent counts, fan-reported incidents, and spikes against the zone's
    baseline. Rules decide *whether* to alert, so alerts are explainable and testable.
 4. Haiku only writes the human copy (Romanian message + suggested action). A partial unique index enforces one open alert
-   per (zone, kind).
+   per (zone, kind). While an alert is open, its evidence is refreshed each run (no new LLM call).
+
+### Signal rules (`apps/server/src/signals/engine.ts`, window = `SIGNAL_WINDOW_MIN`, default 5 min)
+
+| kind | fires when (per zone, inside the window) |
+|---|---|
+| `water` | ≥ 6 messages with intent `water` (thirst, heat) |
+| `toilet` | ≥ 6 `toilet` |
+| `queue` | ≥ 5 `queue` |
+| `crowd` | ≥ 4 `crowd` |
+| `safety` | ≥ 3 `safety` |
+| `medical` | ≥ 2 `medical`, **or** any fan-reported medical incident with severity 3 |
+| `fan_reports` | ≥ 2 fan-reported incidents in the zone |
+| `spike` | ≥ 8 messages **and** ≥ 3× the zone's own baseline (previous 30 min) |
+| `transport_surge` | ≥ 10 `transport` messages resort-wide → crowding *predicted* at the bus stop zone |
+
+The suggested action names the calmest large zone (lowest live pressure) as the place to pull staff from. If Haiku is
+unavailable, deterministic templates produce the same structure.
+
+Zone pressure (heat map) = `1 − exp(−w/12)`, where `w` sums intent weights (crowd/safety/medical 3, water/queue 1.5,
+toilet 1 …) × (1 + 0.5·urgency) over the window, plus 2.5 × severity per open incident (`packages/shared/pressure.ts`).
 
 ## Map
 `CRS.Simple` + the stitched official 2D map as an `ImageOverlay`. Coordinates are image pixels and nothing is
