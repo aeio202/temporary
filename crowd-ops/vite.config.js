@@ -17,5 +17,8 @@ function nibiruSyncRelay() {
 
 export default defineConfig({
   plugins: [react(), nibiruSyncRelay()],
-  server: { host: true, port: 5173 },
+  // host: reachable from phones on the same Wi-Fi. allowedHosts: accept tunnel hostnames
+  // (e.g. *.trycloudflare.com) so HTTPS testing on a real phone is not blocked by Vite.
+  server: { host: true, port: 5173, allowedHosts: true },
+  preview: { host: true, port: 4173, allowedHosts: true },
 });

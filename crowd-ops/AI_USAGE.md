@@ -17,3 +17,11 @@ Date: toate datele din mock (mulțime, camere, zone oarbe, repere, check-in-uri)
 
 Harta de bază: harta oficială NIBIRU 2026, imagine publicată de NIBIRU (co-organizator al hackathonului). E creditată pe hartă („Map © NIBIRU 2026 official festival map”). Varianta de noapte e doar recolorată automat, nu generată de AI.
 | Claude (Anthropic), Claude Opus 5.5 | Andrei (UI) | 12 dec 2026, 17:00 (ora RO): runda 2 de design, gândită pentru telefon: meniuri dropdown proprii animate (disponibilitate, profil staff grupat pe roluri, cameră), panoul Demo refăcut ca „telecomandă” (butoane pe culori, comutator de cameră, taste afișate), widget-uri noi în sidebar (metrici cu bare la alertele de pericol, bandă de timp la prognoze, inel animat de acoperire, camere ca puncte, plăci pentru straturi, cifre KPI animate) și layout de telefon pentru dashboard (KPI compacte, hartă încadrată deasupra unei foi de jos cu tab-uri). |
+
+## Mobile / PWA step (12 Dec 2026)
+- Tool: Claude (Claude Code, model Opus 5.5).
+- Generated: `public/manifest.webmanifest`, the app icons in `public/icons/` (pink "N" mark drawn with Python/PIL, no third-party images), PWA meta tags in `index.html`, the "Real-phone / PWA fixes" section of `src/styles.css` (100dvh, safe-area insets, 44px tap targets, overscroll), and the `server`/`preview` LAN settings in `vite.config.js`.
+
+## Phone fixes, round 3 (12 Dec 2026, 17:30 RO)
+- Tool: Claude (Claude Code, model Fable 5.2).
+- Generated: the "Phone fixes, round 3" section of `src/styles.css` (4-column KPI row, fixed bottom-sheet head with separate scroll area, collapsed sheet by default, slimmer time slider, `/staff` locked to 100dvh with a scrollable task sheet, dropdown max-height), the head/scroll wrappers in `SidePanel.jsx`, short KPI labels and the "Staff" button in `TopBar.jsx`, touch-scroll fix in `PillSelect.jsx`, dark route casing in `StaffMap.jsx`, and `syncStaffStatus` (staff on an active incident are always Busy) in `incidentLogic.js` / `IncidentsContext.jsx` / `StaffApp.jsx`.

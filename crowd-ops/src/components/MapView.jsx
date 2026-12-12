@@ -44,7 +44,7 @@ export function Basemap({ variant = 'night' }) {
 function PhoneFit({ bounds }) {
   const map = useMap();
   useEffect(() => {
-    if (!window.matchMedia('(max-width: 760px)').matches) return;
+    if (!window.matchMedia('(max-width: 767px)').matches) return;
     const t = setTimeout(() => {
       map.invalidateSize();
       const slider = document.querySelector('.timeslider')?.getBoundingClientRect();
@@ -111,7 +111,7 @@ export default function MapView({ tick, layerKey, layerOpacity, cameras, blindZo
   const bounds = useMemo(() => L.latLngBounds(PERIMETER).pad(0.04), []);
   // Phone layout: fit the venue into the strip between the Demo pill and the time slider + bottom sheet,
   // and let the view go past the map's south edge (that part sits under the sheet).
-  const isPhone = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
+  const isPhone = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
   const maxBounds = useMemo(() => L.latLngBounds(MAP_IMAGE.bounds).pad(isPhone ? 3 : 0.03), [isPhone]);
 
   const points = tick?.straturi?.[layerKey];

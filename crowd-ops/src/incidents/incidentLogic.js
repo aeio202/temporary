@@ -129,3 +129,28 @@ export function resolveIncident(state, incidentId, clock) {
   );
   return processQueue({ ...state, incidents, staff }, { reason: `${incidentId} resolved`, clock });
 }
+
+// Statuses in which the assigned staff are still working on the incident (EN + RO contract values).
+const ACTIVE_STATUSES = new Set(['assigned', 'atribuit', 'en_route', 'in_drum', 'on_site', 'la_fata_locului', 'in_progress', 'in_lucru']);
+export const isActive = (inc) => !isResolved(inc) && !inc.in_coada && ACTIVE_STATUSES.has(inc.status);
+
+// Keeps the roster consistent with the incidents: anyone assigned to an active incident is
+// Busy with it (a manual On break is kept). Returns the same array when nothing changes.
+export function syncStaffStatus(incidents, staff) {
+  const taskOf = {};
+  for (const inc of incidents) {
+    if (!isActive(inc)) continue;
+    for (const id of inc.atribuit_la || []) if (!taskOf[id]) taskOf[id] = inc.incident_id;
+  }
+  let changed = false;
+  const next = staff.map((s) => {
+    const task = taskOf[s.id];
+    if (!task) return s;
+    const availability = s.availability === 'break' ? 'break' : 'busy';
+    const busy_with = s.busy_with && s.busy_with === task ? s.busy_with : s.busy_with || task;
+    if (availability === s.availability && busy_with === s.busy_with) return s;
+    changed = true;
+    return { ...s, availability, busy_with };
+  });
+  return changed ? next : staff;
+}

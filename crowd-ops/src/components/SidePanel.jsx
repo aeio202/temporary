@@ -76,6 +76,9 @@ export default function SidePanel({
 
   return (
     <aside className={`side sheet-${sheet}`}>
+      {/* Head (grip + tabs) and body are separate so that on phones the head stays fixed and
+          only .side-scroll scrolls. On desktop both wrappers are display: contents. */}
+      <div className="side-head">
       {/* Phone layout only: drag handle that expands/collapses the bottom sheet */}
       <button
         type="button"
@@ -97,7 +100,9 @@ export default function SidePanel({
           Chat {chatUnread > 0 && <span className="count">{chatUnread}</span>}
         </button>
       </div>
+      </div>
 
+      <div className="side-scroll">
       {tab === 'chat' && (
         <section className="tab-body" key="chat">
           <ChatPanel viewerId="COORD" />
@@ -287,6 +292,7 @@ export default function SidePanel({
       </section>
 
       <p className="footnote">Forecasts and reasons tagged AI are model-generated. The map shows crowd density only, no identifiable people.</p>
+      </div>
     </aside>
   );
 }

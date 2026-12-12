@@ -52,9 +52,9 @@ export default function StaffMap({ staff, incident }) {
       <Fit staffPos={staffPos} incPos={incPos} />
       {incPos && (
         <>
-          {/* white casing under the dashed route so it reads on the bright map */}
-          <Polyline positions={[staffPos, incPos]} pathOptions={{ color: '#ffffff', weight: 9, opacity: 0.9, lineCap: 'round' }} />
-          <Polyline positions={[staffPos, incPos]} pathOptions={{ color: '#d6247f', weight: 4, dashArray: '2 10', lineCap: 'round' }} />
+          {/* dark casing under the bright dashed route so it reads on the light festival map */}
+          <Polyline positions={[staffPos, incPos]} interactive={false} pathOptions={{ color: '#160818', weight: 10, opacity: 0.88, lineCap: 'round' }} />
+          <Polyline positions={[staffPos, incPos]} interactive={false} pathOptions={{ color: '#ff8fcb', weight: 4, opacity: 1, dashArray: '1 10', lineCap: 'round' }} />
           <Marker position={incPos} icon={incidentIcon(incident)} />
         </>
       )}

@@ -23,8 +23,12 @@ export default function PillSelect({ value, options, onChange, ariaLabel, icon, 
     return () => document.removeEventListener('pointerdown', onDoc);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Keep the active option in view when the menu opens or the keyboard moves it. Pointer/touch
+  // moves must not scroll: on phones that fought the finger and the list could not reach the end.
+  const byPointer = useRef(false);
   useEffect(() => {
-    if (open) listRef.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: 'nearest' });
+    if (open && !byPointer.current) listRef.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: 'nearest' });
+    byPointer.current = false;
   }, [open, active]);
 
   const pick = (o) => {
@@ -83,7 +87,11 @@ export default function PillSelect({ value, options, onChange, ariaLabel, icon, 
                   aria-selected={o.value === value}
                   className={`pselect-opt ${i === active ? 'active' : ''} ${o.value === value ? 'selected' : ''}`}
                   style={{ animationDelay: `${Math.min(i, 8) * 18}ms` }}
-                  onPointerEnter={() => setActive(i)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'mouse') return;
+                    byPointer.current = true;
+                    setActive(i);
+                  }}
                   onClick={() => pick(o)}
                 >
                   {o.dot && <i className="pselect-dot" style={{ background: o.dot }} />}

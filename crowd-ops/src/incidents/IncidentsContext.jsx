@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { INITIAL_INCIDENTS, INITIAL_STAFF } from './mockIncidents.js';
-import { dispatchIncident, resolveIncident, processQueue, isResolved, stampFrom } from './incidentLogic.js';
+import { dispatchIncident, resolveIncident, processQueue, isResolved, stampFrom, syncStaffStatus } from './incidentLogic.js';
 import { createSync } from './sync.js';
 import { LANDMARKS } from '../data/venue.js';
 import { offsetLatLng } from '../lib/geo.js';
@@ -11,7 +11,7 @@ import { offsetLatLng } from '../lib/geo.js';
 
 const IncidentsContext = createContext(null);
 
-const INITIAL = { incidents: INITIAL_INCIDENTS, staff: INITIAL_STAFF, updatedAt: 0, origin: 'init' };
+const INITIAL = { incidents: INITIAL_INCIDENTS, staff: syncStaffStatus(INITIAL_INCIDENTS, INITIAL_STAFF), updatedAt: 0, origin: 'init' };
 
 function apply(state, action) {
   switch (action.type) {
@@ -42,10 +42,12 @@ function reducer(state, action) {
     // Newer state from another tab wins.
     if (action.state.updatedAt <= state.updatedAt) return state;
     const r = action.state;
+    const incidents = Array.isArray(r.incidents) ? r.incidents : state.incidents;
+    // keep the local roster if the sender has none
+    const staff = Array.isArray(r.staff) && r.staff.length ? r.staff : state.staff;
     return {
-      incidents: Array.isArray(r.incidents) ? r.incidents : state.incidents,
-      // keep the local roster if the sender has none
-      staff: Array.isArray(r.staff) && r.staff.length ? r.staff : state.staff,
+      incidents,
+      staff: syncStaffStatus(incidents, staff),
       updatedAt: r.updatedAt,
       origin: 'remote',
     };
@@ -53,7 +55,9 @@ function reducer(state, action) {
   const next = apply(state, action);
   if (!next) return state;
   // max(..., +1): stays newer than any remote state even if the phone's clock is behind the laptop's
-  return { ...next, updatedAt: Math.max(Date.now(), state.updatedAt + 1), origin: 'local' };
+  // staff on an active incident always show as Busy (manual On break is kept)
+  const staff = syncStaffStatus(next.incidents, next.staff);
+  return { ...next, staff, updatedAt: Math.max(Date.now(), state.updatedAt + 1), origin: 'local' };
 }
 
 const incidentNumber = (id) => Number(String(id).replace(/\D/g, '')) || 0;

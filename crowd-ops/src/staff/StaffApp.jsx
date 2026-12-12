@@ -165,7 +165,9 @@ export default function StaffApp() {
   }, [task, me.pos]);
 
   const partners = task ? (task.atribuit_la || []).filter((id) => id !== me.id).map((id) => staffById[id]?.name || id) : [];
-  const availability = me.availability || 'available';
+  // With an active task the status is Busy no matter what was picked by hand; only On break is kept.
+  const picked = me.availability || 'available';
+  const availability = task && picked !== 'break' ? 'busy' : picked;
   const step = task ? STEP_OF[task.status] ?? 0 : 0;
   const prio = task ? priorityClass(task.prioritate) : 'normal';
 
@@ -181,7 +183,7 @@ export default function StaffApp() {
             className="avail"
             tone={availability}
             value={availability}
-            options={AVAILABILITY}
+            options={task ? AVAILABILITY.map((a) => (a.value === 'available' ? { ...a, hint: 'After this task' } : a)) : AVAILABILITY}
             onChange={(v) => setAvailability(me.id, v)}
             ariaLabel="Availability"
           />

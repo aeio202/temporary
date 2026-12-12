@@ -890,7 +890,7 @@ kbd {
 .side-grip { display: none; }
 
 /* ---------- Coordinator dashboard on a phone ---------- */
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .app { height: 100dvh; }
   .topbar { flex-wrap: wrap; gap: 10px 12px; padding: 10px 14px 8px; }
   .brand .wordmark { font-size: 22px; }
@@ -943,7 +943,7 @@ kbd {
 .pselect-opt small { white-space: nowrap; padding-left: 8px; }
 .demo-act.quiet .demo-txt b { white-space: nowrap; }
 .demo-act.quiet { padding: 8px 10px; gap: 8px; }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .kpi, .kpi.ratio, .kpi:nth-child(2) { min-width: 0; padding: 7px 12px; gap: 1px; }
   .kpi small, .kpi .bar { display: none; }
   .kpi strong { font-size: 18px; }
@@ -953,4 +953,123 @@ kbd {
   .side { height: 30dvh; }
   .timeslider { bottom: calc(30dvh + 8px); }
   .demo-dock { max-height: calc(100% - 30dvh - 110px); }
+}
+
+/* =====================================================================
+   Real-phone / PWA fixes (360–430 px, standalone mode)
+   ===================================================================== */
+html, body { overflow-x: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.app { height: 100vh; height: 100dvh; }
+/* the map owns pan/zoom gestures; the page must not bounce or scroll behind it */
+.leaflet-container { touch-action: none; overscroll-behavior: contain; }
+.side, .chat-msgs, .pselect-menu, .demo, .staff-main { overscroll-behavior: contain; }
+/* status bar (black-translucent) and home indicator */
+.topbar { padding-top: max(12px, env(safe-area-inset-top)); padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+.staff-top { padding-top: max(12px, env(safe-area-inset-top)); }
+.staff-chat .chat-input { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+/* 44 px tap targets */
+.tabs button, .seg button, .pselect-btn, .chat-back, .demo-pill, .ts-labels button, .incident .resolve { min-height: 44px; }
+.pselect.mini .pselect-btn { min-height: 40px; }
+.switch { width: 52px; height: 32px; }
+.switch i { width: 24px; height: 24px; }
+.switch.on i { transform: translateX(20px); }
+@media (max-width: 767px) {
+  .topbar { padding: max(10px, env(safe-area-inset-top)) 14px 8px; }
+  .staff-link { width: 44px; height: 44px; }
+  .side { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .timeslider { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); }
+}
+@media (display-mode: standalone) {
+  body { user-select: none; -webkit-user-select: none; }
+  input, textarea { user-select: text; -webkit-user-select: text; }
+}
+.staff-top .seg button { min-height: 44px; }
+@media (max-width: 767px) { .side-grip { height: 32px; } }
+
+/* =====================================================================
+   Phone fixes, round 3 (tested at 360–430 px). Desktop is unchanged:
+   the new wrappers are display: contents and the short labels are hidden.
+   ===================================================================== */
+.side-head, .side-scroll { display: contents; }
+.kpi label .ks, .staff-link .sl-short { display: none; }
+.pselect-menu { max-height: min(340px, 55dvh); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+
+@media (max-width: 767px) {
+  /* height of the collapsed bottom sheet: grip + tabs only */
+  .app { --sheet-peek: calc(94px + env(safe-area-inset-bottom)); }
+
+  /* 1. top bar: everything fits in 360 px, KPIs in one 4-column row with short labels */
+  .topbar { gap: 8px 10px; }
+  .brand { gap: 7px; min-width: 0; }
+  .brand .wordmark { font-size: 20px; }
+  .brand .brand-mark { font-size: 10px; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+    width: 100%; flex-basis: 100%; margin: 0; padding: 0 0 2px; overflow: visible; scroll-snap-type: none;
+  }
+  .kpi, .kpi.ratio, .kpi:nth-child(2) { min-width: 0; padding: 7px 9px; border-radius: 14px; overflow: hidden; }
+  .kpi label { font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
+  .kpi label .kl { display: none; }
+  .kpi label .ks { display: inline; }
+  .kpi strong { font-size: 16px; }
+
+  /* 4. staff button with a visible label */
+  .staff-link { width: auto; height: 44px; padding: 0 14px 0 11px; gap: 6px; font-size: 12px; }
+  .staff-link span.sl-long { display: none; }
+  .staff-link span.sl-short { display: inline; }
+
+  /* 2 + 3. bottom sheet: fixed opaque head, separate scroll area, collapsed by default */
+  .side { height: var(--sheet-peek); padding: 0; gap: 0; overflow: hidden; }
+  .side.sheet-full { height: calc(100% - 60px); }
+  .side-head {
+    display: flex; flex-direction: column; flex-shrink: 0; position: relative; z-index: 3;
+    padding: 0 14px 10px; background: var(--panel); border-radius: 26px 26px 0 0; border-bottom: 1px solid transparent;
+  }
+  .side.sheet-full .side-head { border-bottom-color: var(--line); box-shadow: 0 12px 16px -14px rgba(0, 0, 0, 0.95); }
+  .side-grip { position: static; height: 28px; }
+  .tabs { position: static; }
+  .side-scroll {
+    display: flex; flex-direction: column; gap: 16px; flex: 1; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 14px 14px max(18px, env(safe-area-inset-bottom));
+  }
+  .side.sheet-peek .side-scroll { visibility: hidden; }
+  .tab-body { margin-top: 0; }
+
+  /* 3. slimmer time slider, parked right above the collapsed sheet */
+  .timeslider { bottom: calc(var(--sheet-peek) + 8px); padding: 8px 12px 4px; border-radius: 16px; }
+  .timeslider input[type='range'] { height: 20px; margin: 0; }
+  .ts-labels button { min-height: 34px; padding: 0 8px; }
+  .demo-dock { max-height: calc(100% - var(--sheet-peek) - 110px); }
+
+  .pselect-menu { max-height: 55dvh; }
+}
+
+/* ---------- /staff: page locked to the screen, only the task details scroll ---------- */
+.staff-app { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.staff-top { position: relative; flex-shrink: 0; z-index: 1100; }
+.staff-main { min-height: 0; overflow: hidden; }
+/* own stacking context: Leaflet panes and the attribution (z-index up to 1000) stay inside the map */
+.staff-mapwrap, .staff-app.is-idle .staff-mapwrap { flex: 1 1 0; height: auto; min-height: 28dvh; isolation: isolate; z-index: 0; overflow: hidden; }
+.staff-map .leaflet-control-attribution { max-width: 62%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.staff-actions { position: relative; flex-shrink: 0; box-shadow: 0 -12px 16px -14px rgba(0, 0, 0, 0.95); }
+.staff-chat .chat { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.staff-chat .chat-msgs { flex: 1; min-height: 0; }
+
+/* Narrow phones (360 px): keep the top bar on one line and the staff selector inside the screen */
+.staff-top .pselect.profile { min-width: 0; flex-shrink: 1; }
+.staff-top .pselect.profile .pselect-btn { max-width: 100%; }
+.staff-top .pselect.profile .pselect-val { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 380px) {
+  .topbar { gap: 8px 8px; padding-left: 12px; padding-right: 12px; }
+  .brand .wordmark { font-size: 18px; }
+  .brand .brand-mark { font-size: 9px; }
+  .clock { font-size: 18px; }
+  .staff-link { padding: 0 11px 0 9px; gap: 5px; }
+  .staff-top { padding-left: 12px; padding-right: 12px; }
+  .staff-top .seg button { padding: 8px 8px; }
+  .staff-top .pselect-btn { padding: 0 9px 0 11px; gap: 6px; }
+  .staff-top .pselect.profile .pselect-icon { display: none; }
 }
