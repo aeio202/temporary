@@ -146,11 +146,11 @@ export default function MapView({ tick, layerKey, layerOpacity, cameras, blindZo
       className="map"
       attributionControl
     >
-      <Basemap variant="night" />
+      <Basemap variant="day" />
       <PhoneFit bounds={bounds} />
       <FocusController focusedPos={focusedPos} onClear={() => onFocusHotspot(null)} />
 
-      <Polygon positions={PERIMETER} interactive={false} pathOptions={{ color: '#ffa0d1', weight: 1.5, opacity: 0.55, dashArray: '2 7', fill: false }} />
+      <Polygon positions={PERIMETER} interactive={false} pathOptions={{ color: '#4A5565', weight: 1.5, opacity: 0.6, dashArray: '2 7', fill: false }} />
 
       {show.heat && <HeatLayer points={dimmedPoints} opacity={layerOpacity} />}
 
@@ -160,7 +160,7 @@ export default function MapView({ tick, layerKey, layerOpacity, cameras, blindZo
             key={`lc-${i}-${p.lat}-${p.lon}`}
             center={[p.lat, p.lon]}
             radius={35}
-            pathOptions={{ color: '#e9dcf2', weight: 1, dashArray: '3 4', fillColor: '#bfaed0', fillOpacity: (1 - p.incredere) * 0.5 }}
+            pathOptions={{ color: '#4A5565', weight: 1, dashArray: '3 4', fillColor: '#8A94A6', fillOpacity: (1 - p.incredere) * 0.5 }}
           >
             <Tooltip>Low confidence: {Math.round(p.incredere * 100)}%</Tooltip>
           </Circle>

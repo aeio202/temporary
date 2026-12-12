@@ -54,12 +54,12 @@ export default function StaffMap({ staff, incident }) {
         <>
           {/* white casing under the dashed route so it reads on the bright map */}
           <Polyline positions={[staffPos, incPos]} pathOptions={{ color: '#ffffff', weight: 9, opacity: 0.9, lineCap: 'round' }} />
-          <Polyline positions={[staffPos, incPos]} pathOptions={{ color: '#d6247f', weight: 4, dashArray: '2 10', lineCap: 'round' }} />
+          <Polyline positions={[staffPos, incPos]} pathOptions={{ color: '#1D4ED8', weight: 4, dashArray: '2 10', lineCap: 'round' }} />
           <Marker position={incPos} icon={incidentIcon(incident)} />
         </>
       )}
-      <CircleMarker center={staffPos} radius={18} interactive={false} pathOptions={{ stroke: false, fillColor: '#3aa0e8', fillOpacity: 0.22 }} />
-      <CircleMarker center={staffPos} radius={8} pathOptions={{ color: '#fff', weight: 3, fillColor: '#1f8fe0', fillOpacity: 1 }}>
+      <CircleMarker center={staffPos} radius={18} interactive={false} pathOptions={{ stroke: false, fillColor: '#2563EB', fillOpacity: 0.22 }} />
+      <CircleMarker center={staffPos} radius={8} pathOptions={{ color: '#fff', weight: 3, fillColor: '#2563EB', fillOpacity: 1 }}>
         <Tooltip permanent direction="top" offset={[0, -10]} className="staff-you">
           You
         </Tooltip>

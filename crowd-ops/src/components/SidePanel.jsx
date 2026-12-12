@@ -17,10 +17,10 @@ const gradientCss = `linear-gradient(90deg, ${Object.entries(HEAT_GRADIENT)
 
 const LAYER_TILES = [
   { k: 'heat', label: 'Density', sub: 'Heatmap', icon: Icon.heat, swatch: gradientCss },
-  { k: 'confidence', label: 'Confidence', sub: 'Low areas', icon: Icon.fog, swatch: 'rgba(191, 174, 208, 0.6)' },
-  { k: 'cameras', label: 'Cameras', sub: 'Fields of view', icon: Icon.fov, swatch: '#bce7ff' },
-  { k: 'blind', label: 'Blind zones', sub: 'Not covered', icon: Icon.blind, swatch: 'rgba(193, 165, 252, 0.7)' },
-  { k: 'incidents', label: 'Incidents', sub: 'Pins + routes', icon: Icon.pin, swatch: '#ff453a' },
+  { k: 'confidence', label: 'Confidence', sub: 'Low areas', icon: Icon.fog, swatch: 'rgba(74, 85, 101, 0.45)' },
+  { k: 'cameras', label: 'Cameras', sub: 'Fields of view', icon: Icon.fov, swatch: '#2563EB' },
+  { k: 'blind', label: 'Blind zones', sub: 'Not covered', icon: Icon.blind, swatch: 'rgba(124, 92, 224, 0.6)' },
+  { k: 'incidents', label: 'Incidents', sub: 'Pins + routes', icon: Icon.pin, swatch: '#D63A22' },
 ];
 
 // Danger metric with a small bar: value / max, red above the threshold.

@@ -78,7 +78,7 @@ export default function DemoPanel({ controls, offlineIds, onTriggerIncident }) {
             <PillSelect
               className="mini"
               value={camId}
-              options={controls.cameraIds.map((id) => ({ value: id, label: id, dot: offlineIds.includes(id) ? '#ff453a' : '#74ca3b' }))}
+              options={controls.cameraIds.map((id) => ({ value: id, label: id, dot: offlineIds.includes(id) ? '#D63A22' : '#0E9384' }))}
               onChange={setCamId}
               ariaLabel="Camera"
               align="left"
