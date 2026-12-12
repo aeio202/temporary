@@ -3,7 +3,7 @@
 **Setup (before going on stage)**
 - [ ] One-time: migration run in Supabase, `npm run seed` done, POI positions checked (see README → Status).
 - [ ] `npm run dev` running (or the Railway + Netlify deploy), `/api/health` shows `supabase: true, anthropic: true`.
-- [ ] Laptop: `/staff?demo=1` full screen. Phone: `/app` (same session for the whole demo).
+- [ ] Laptop: `/?demo=1` full screen. Phone: the Expo app, Staff → Hartă.
 - [ ] Demo panel → **↺ Reset** (deletes simulated rows, clock back to Saturday 22:30). Use **Șterge tot** only to wipe test data.
 - [ ] Phone: tap **📍 Sunt aici → la Arena**. Chip shows "NIBIRU Arena".
 - [ ] Backup: if the venue wifi dies, the chat falls back to the offline keyword router (same tools, same map cards).

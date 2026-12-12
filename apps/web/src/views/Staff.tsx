@@ -5,7 +5,6 @@ import { zonePressure } from "../../../../packages/shared/pressure.ts";
 import { INTENT_LABEL, OpsMap, SEV_COLOR, TEAMS, TYPE_META, WINDOW_MIN, ago } from "../components/OpsMap.tsx";
 import { useOpsData } from "../lib/useOpsData.ts";
 import { DemoPanel } from "../components/DemoPanel.tsx";
-import { HomeButton } from "../components/HomeButton.tsx";
 import { ChatPanel, IdentityPicker, TasksPanel } from "../components/StaffChat.tsx";
 import { useMyChannels, useStaffIdentity, useStaffOps, type StaffTask } from "../lib/staffChat.ts";
 import { CamerasLayers2D, CamerasLegend, CamerasPanel, CamerasToolbar, useCameras } from "../components/CamerasLayer.tsx";
@@ -68,7 +67,6 @@ export function Staff() {
     <div className="flex h-full flex-col overflow-hidden bg-night text-sm">
       {/* Top bar + KPIs */}
       <header className="flex items-center gap-4 border-b border-white/10 bg-night-2 px-5 py-3">
-        <HomeButton />
         <div className="leading-tight">
           <p className="text-lg font-bold">NIBIRU <span className="text-pink">Ops</span></p>
           <p className="text-[11px] uppercase tracking-widest text-white/50">Live Copilot · staff</p>

@@ -13,7 +13,7 @@ interface SimStatus {
   clock: string;
 }
 
-/** Hidden demo controls (/staff?demo=1): drives the scripted simulator on the server. */
+/** Hidden demo controls (/?demo=1): drives the scripted simulator on the server. */
 export function DemoPanel({ onChanged }: { onChanged: () => void }) {
   const [s, setS] = useState<SimStatus | null>(null);
   const [open, setOpen] = useState(true);

@@ -2,7 +2,7 @@
 
 AI ops layer for the NIBIRU resort (HACKSTAGE 2026 · Live & Festivals), for the **staff**:
 
-- **Staff dashboard** (`/staff`, desktop + the Expo app in `apps/mobile`): live map (2D / 3D with the official buildings) with
+- **Staff dashboard** (`/`, desktop + the Expo app in `apps/mobile`): live map (2D / 3D with the official buildings) with
   incidents, crowd pressure per zone, AI alerts, auto-assigned tasks, staff chat + AI assistant, and the **CCTV layer**
   (simulated camera plan: coverage, blind zones, camera-down simulation, crowd density heatmap).
 - **Signals:** fan messages (from the simulator, or external agents through the MCP endpoint's tools) are classified
@@ -55,7 +55,7 @@ Pages at <http://localhost:5173>:
 
 | path | what |
 |---|---|
-| `/staff` | ops dashboard · `/staff?demo=1` adds the hidden simulator panel · `/staff?tab=cameras` opens the CCTV layer |
+| `/` | the staff ops dashboard · `/?demo=1` adds the hidden simulator panel · `/?tab=cameras` opens the CCTV layer (old `/staff` links redirect here) |
 | `/embed/ops` | the ops map (with the CCTV layer) for the mobile app's WebView |
 | `/map3d` | standalone 3D map test with a route picker |
 
@@ -93,7 +93,7 @@ real size (`apps/web/src/components/officialBuildings3D.ts`); the cubes guessed 
 
 ## Demo
 
-`docs/DEMO.md` has the golden-path checklist. Open `/staff?demo=1` for the simulator panel (start / pause / reset / speed / clock),
+`docs/DEMO.md` has the golden-path checklist. Open `/?demo=1` for the simulator panel (start / pause / reset / speed / clock),
 or run `npm run simulate -- --speed 2 --reset` against a running server.
 
 ## Resilience and known limits
